@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPNX-MES — System Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2230;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --dim: #484f58;
+  --green: #3fb950;
+  --green-dim: rgba(63,185,80,0.12);
+  --blue: #58a6ff;
+  --blue-dim: rgba(88,166,255,0.12);
+  --amber: #d29922;
+  --amber-dim: rgba(210,153,34,0.12);
+  --red: #f85149;
+  --red-dim: rgba(248,81,73,0.12);
+  --teal: #39c5cf;
+  --teal-dim: rgba(57,197,207,0.1);
+  --purple: #bc8cff;
+  --purple-dim: rgba(188,140,255,0.1);
+  --accent: #3fb950;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Be Vietnam Pro', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;gap:0;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  height:48px;flex-shrink:0;z-index:100;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px;border-right:1px solid var(--border);height:100%}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.brand-name{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.5px}
+.brand-ver{font-size:10px;font-family:var(--mono);color:var(--muted);margin-left:4px}
+.tabs{display:flex;height:100%;overflow-x:auto;flex:1}
+.tab{display:flex;align-items:center;gap:8px;padding:0 18px;font-size:12px;font-weight:500;
+  color:var(--muted);cursor:pointer;border-right:1px solid var(--border);
+  white-space:nowrap;transition:all .15s;position:relative;flex-shrink:0}
+.tab:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.tab.active{color:var(--text);background:rgba(255,255,255,0.05)}
+.tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--green)}
+.tab-icon{font-size:14px;opacity:.7}
+.status-bar{display:flex;align-items:center;gap:16px;padding:0 16px;margin-left:auto;flex-shrink:0}
+.status-pill{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;
+  background:var(--green-dim);color:var(--green);border:1px solid rgba(63,185,80,.25)}
+
+/* ── LAYOUT ── */
+.main{display:flex;flex:1;min-height:0}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);
+  overflow-y:auto;flex-shrink:0;padding:12px 0}
+.sidebar-section{margin-bottom:20px}
+.sidebar-section-title{font-size:10px;font-weight:600;color:var(--muted);
+  letter-spacing:1.2px;text-transform:uppercase;padding:0 14px 8px}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:7px 14px;
+  font-size:12px;color:var(--muted);cursor:pointer;transition:all .12s;
+  border-left:2px solid transparent}
+.sidebar-item:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.sidebar-item.active{color:var(--green);background:var(--green-dim);border-left-color:var(--green)}
+.sidebar-item .ic{width:16px;font-size:13px;text-align:center;opacity:.8}
+.sidebar-badge{margin-left:auto;font-size:9px;padding:1px 5px;border-radius:3px;
+  background:rgba(255,255,255,0.08);color:var(--muted);font-family:var(--mono)}
+
+/* ── CONTENT ── */
+.content{flex:1;display:flex;flex-direction:column;min-height:0;overflow:visible}
+.view{display:none;flex:1;overflow:visible}
+.view.active{display:flex;flex-direction:column}
+.view-scroll{flex:1;overflow-y:auto;padding:24px;-webkit-overflow-scrolling:touch}
+
+/* ── COMPONENTS ── */
+.page-header{margin-bottom:24px}
+.page-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:4px;font-family:var(--mono)}
+.chip-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(63,185,80,.2)}
+.chip-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(88,166,255,.2)}
+.chip-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(210,153,34,.2)}
+.chip-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+.chip-teal{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(57,197,207,.2)}
+.chip-purple{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(188,140,255,.2)}
+.chip-dim{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--text)}
+.card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px}
+.stat-val{font-size:22px;font-weight:700;font-family:var(--mono);margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--muted)}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 12px;font-weight:500;font-size:11px;color:var(--muted);
+  border-bottom:1px solid var(--border);background:var(--bg3);text-transform:uppercase;letter-spacing:.5px}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:none}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;color:var(--muted);font-weight:500}
+input,select,textarea{
+  background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:8px 11px;font-size:12px;color:var(--text);font-family:var(--sans);
+  transition:border-color .15s;outline:none;width:100%
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{resize:none;height:72px}
+select option{background:var(--bg3)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;
+  font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:var(--sans)}
+.btn-primary{background:var(--green);color:#0d1117}
+.btn-primary:hover{background:#4ec660}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+
+.info-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:6px;
+  font-size:11px;margin-bottom:16px;border-left:3px solid}
+.info-bar.info{background:var(--blue-dim);color:var(--blue);border-color:var(--blue)}
+.info-bar.warn{background:var(--amber-dim);color:var(--amber);border-color:var(--amber)}
+.info-bar.danger{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+.info-bar.success{background:var(--green-dim);color:var(--green);border-color:var(--green)}
+
+.progress-bar{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s}
+
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+.uc-section{margin-bottom:28px}
+.uc-section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid var(--border)}
+.uc-section-title{font-size:14px;font-weight:600;color:var(--text)}
+.uc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.uc-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.uc-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.uc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.uc-card.blue::before{background:var(--blue)}
+.uc-card.green::before{background:var(--green)}
+.uc-card.amber::before{background:var(--amber)}
+.uc-card.teal::before{background:var(--teal)}
+.uc-card.purple::before{background:var(--purple)}
+.uc-card.red::before{background:var(--red)}
+.uc-id{font-size:9px;font-family:var(--mono);color:var(--dim);margin-bottom:6px}
+.uc-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.4}
+.uc-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.uc-actors{display:flex;flex-wrap:wrap;gap:4px}
+.uc-flow{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.uc-flow-item{display:flex;align-items:flex-start;gap:6px;font-size:10px;color:var(--muted);margin-bottom:4px}
+.uc-flow-dot{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* UC Diagram */
+.uc-diagram{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  overflow:auto;padding:20px}
+
+/* map */
+.map-container{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  height:240px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--muted);position:relative;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:
+  linear-gradient(rgba(63,185,80,.08) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(63,185,80,.08) 1px, transparent 1px);
+  background-size:30px 30px}
+.map-poly{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:120px;height:80px;border:2px solid var(--green);background:var(--green-dim);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--green)}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:16px;top:32px;
+  bottom:0;width:1px;background:var(--border)}
+.tl-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  font-weight:600;flex-shrink:0;font-family:var(--mono);background:var(--bg2)}
+.tl-body{flex:1;padding-top:4px}
+.tl-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tl-desc{font-size:11px;color:var(--muted);line-height:1.6}
+
+/* Notification dot */
+.notif-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Mobile mockup */
+.mobile-wrap{display:flex;gap:20px;align-items:flex-start}
+.mobile-frame{width:200px;flex-shrink:0;background:var(--bg3);border:2px solid var(--border2);
+  border-radius:20px;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.4)}
+.mobile-header{background:var(--bg2);padding:10px 14px;display:flex;align-items:center;
+  gap:8px;border-bottom:1px solid var(--border)}
+.mobile-content{padding:12px}
+
+/* Lot tree */
+.lot-tree{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:2}
+.lot-tree .lot-node{color:var(--teal)}
+.lot-tree .lot-child{padding-left:20px;color:var(--green)}
+.lot-tree .lot-merge{color:var(--amber)}
+
+/* CCP badge */
+.ccp{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-family:var(--mono);
+  padding:2px 7px;border-radius:3px;border:1px solid;font-weight:600}
+.ccp1{background:rgba(248,81,73,.15);color:var(--red);border-color:rgba(248,81,73,.3)}
+.ccp2{background:var(--amber-dim);color:var(--amber);border-color:rgba(210,153,34,.3)}
+.ccp3{background:var(--blue-dim);color:var(--blue);border-color:rgba(88,166,255,.3)}
+
+/* Auth-specific */
+.login-wrap{max-width:380px;margin:0 auto}
+.shield{width:48px;height:48px;background:var(--green-dim);border:1px solid rgba(63,185,80,.3);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin:0 auto 20px}
+.auth-flow{display:flex;flex-direction:column;gap:2px;margin-top:16px}
+.auth-step{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:6px;background:var(--bg3);border:1px solid var(--border)}
+.auth-step-num{width:20px;height:20px;border-radius:50%;background:var(--green-dim);
+  color:var(--green);font-size:10px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-family:var(--mono);flex-shrink:0}
+.auth-step-body{flex:1}
+.auth-step-title{font-size:11px;font-weight:600;color:var(--text)}
+.auth-step-desc{font-size:10px;color:var(--muted);margin-top:1px}
+.auth-arrow{font-size:10px;color:var(--dim)}
+.offline-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;
+  padding:4px 10px;border-radius:4px;background:var(--amber-dim);color:var(--amber);
+  border:1px solid rgba(210,153,34,.3);font-family:var(--mono)}
+
+/* Breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:16px}
+.breadcrumb span{color:var(--muted);cursor:pointer}
+.breadcrumb span:hover{color:var(--text)}
+.breadcrumb .sep{color:var(--border2)}
+.breadcrumb .current{color:var(--text)}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;padding:6px 10px;flex:1;max-width:280px}
+.search-box input{border:none;background:transparent;padding:0;font-size:12px;color:var(--text)}
+.search-box input:focus{outline:none}
+
+/* SKU version tag */
+.ver-tag{font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:3px;
+  background:rgba(255,255,255,.06);color:var(--dim);border:1px solid var(--border)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">CPNX-MES</span>
+    <span class="brand-ver">v1.0</span>
+  </div>
+  <div class="tabs" id="mainTabs">
+    <div class="tab active" data-tab="uc" onclick="switchTab('uc')">
+      <span class="tab-icon">⬡</span> Sơ đồ Use Case
+    </div>
+    <div class="tab" data-tab="login" onclick="switchTab('login')">
+      <span class="tab-icon">🔐</span> Đăng nhập
+    </div>
+    <div class="tab" data-tab="users" onclick="switchTab('users')">
+      <span class="tab-icon">👥</span> Người dùng & RBAC
+    </div>
+    <div class="tab" data-tab="suppliers" onclick="switchTab('suppliers')">
+      <span class="tab-icon">🌿</span> Nông hộ (EUDR)
+    </div>
+    <div class="tab" data-tab="machines" onclick="switchTab('machines')">
+      <span class="tab-icon">⚙️</span> Thiết bị
+    </div>
+    <div class="tab" data-tab="skus" onclick="switchTab('skus')">
+      <span class="tab-icon">📦</span> SKU / Sản phẩm
+    </div>
+    <div class="tab" data-tab="lots" onclick="switchTab('lots')">
+      <span class="tab-icon">🔗</span> Quản lý Lô
+    </div>
+    <div class="tab" data-tab="qc" onclick="switchTab('qc')">
+      <span class="tab-icon">🧪</span> Kiểm định QC
+    </div>
+    <div class="tab" data-tab="inventory" onclick="switchTab('inventory')">
+      <span class="tab-icon">🏭</span> Kho & Tồn kho
+    </div>
+    <div class="tab" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="tab-icon">📊</span> Dashboard
+    </div>
+  </div>
+  <div class="status-bar">
+    <span class="status-pill"><span class="notif-dot"></span>Online</span>
+  </div>
+</div>
+
+<div class="main">
+<!-- ── SIDEBAR ── -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Auth & System</div>
+    <div class="sidebar-item active" onclick="switchTab('uc')"><span class="ic">⬡</span> Use Case Map <span class="sidebar-badge">10</span></div>
+    <div class="sidebar-item" onclick="switchTab('login')"><span class="ic">🔐</span> Đăng nhập</div>
+    <div class="sidebar-item" onclick="switchTab('users')"><span class="ic">👥</span> RBAC / Users</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Master Data</div>
+    <div class="sidebar-item" onclick="switchTab('suppliers')"><span class="ic">🌿</span> Nông hộ</div>
+    <div class="sidebar-item" onclick="switchTab('machines')"><span class="ic">⚙️</span> Thiết bị</div>
+    <div class="sidebar-item" onclick="switchTab('skus')"><span class="ic">📦</span> SKU</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Sản xuất</div>
+    <div class="sidebar-item" onclick="switchTab('lots')"><span class="ic">🔗</span> Quản lý Lô</div>
+    <div class="sidebar-item" onclick="switchTab('qc')"><span class="ic">🧪</span> Kiểm định KCS</div>
+    <div class="sidebar-item" onclick="switchTab('inventory')"><span class="ic">🏭</span> Kho & Tồn kho</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Báo cáo</div>
+    <div class="sidebar-item" onclick="switchTab('dashboard')"><span class="ic">📊</span> Dashboard BI</div>
+  </div>
+</div>
+
+<!-- ── CONTENT AREA ── -->
+<div class="content">
+
+<!-- ══════════════════════════════════════════════
+     VIEW 1: USE CASE MAP
+══════════════════════════════════════════════ -->
+<div class="view active" id="view-uc">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">Sơ đồ Use Case toàn hệ thống</div>
+    <div class="page-sub">CPNX-MES · 10 Use Case · 5 vai trò actor · 2 module nền tảng + 3 module sản xuất</div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="uc-section">
+    <div class="uc-section-header">
+      <span class="chip chip-blue">Module 1</span>
+      <span class="uc-section-title">Authentication & System</span>
+    </div>
+    <div class="uc-grid">
+      <!-- UC 1 -->
+      <div class="uc-card blue" onclick="switchTab('login')">
+        <div class="uc-id">buc_auth_login</div>
+        <div class="uc-name">Đăng nhập hệ thống</div>
+        <div class="uc-desc">JWT 8–12h, offline grace period, revoke exception escalation, pending_reauth status.</div>
+        <div class="uc-actors">
+          <span class="chip chip-dim">Tất cả người dùng</span>
+          <span class="chip chip-amber">Mobile offline</span>
+        </div>
+        <div class="uc-flow">
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--blue-dim);color:var(--blue)">1</div>
+            <span>Nhập Tenant Code + Username + Password</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--green-dim);color:var(--green)">2</div>
+            <span>Server xác thực → trả JWT + User profile</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--amber-dim);color:var(--amber)">E</div>
+            <span>[Offline] Grace period → pending_reauth</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--red-dim);color:var(--red)">!</div>
+            <span>[Revoke] Escalate → Director 24h timeout</span>
+          </div>
+        </div>
+      </div>
+      <!-- UC 2 -->
+      <div class="uc-card blue" onclick="switchTab('users')">
+        <div class="uc-id">buc_auth_manage_users</div>
+        <div class="uc-name">Quản lý người dùng & phân quyền</div>
+        <div class="uc-desc">RBAC 5 vai trò, cấu hình quyền theo ma trận, mật khẩu bcrypt, audit log mọi thay đổi.</div>
+        <div class="uc-actors">
+          <span class="chip chip-blue">Giám đốc</span>
+          <span class="chip chip-dim">Admin</span>
+        </div>
+        <div class="uc-flow">
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--blue-dim);color:var(--blue)">1</div>
+            <span>Tạo/sửa user → gán vai trò (Worker/KCS/Supervisor/Accountant/Director)</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--green-dim);color:var(--green)">2</div>
+            <span>«include» Cấu hình RBAC permissions per module</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--purple-dim);color:var(--purple)">3</div>
+            <span>Ghi audit log: user, timestamp, old/new value</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="uc-section">
+    <div class="uc-section-header">
+      <span class="chip chip-teal">Module 2</span>
+      <span class="uc-section-title">Master Data & Configuration</span>
+    </div>
+    <div class="uc-grid">
+      <!-- UC 3 -->
+      <div class="uc-card teal" onclick="switchTab('suppliers')">
+        <div class="uc-id">buc_md_manage_suppliers</div>
+        <div class="uc-name">Quản lý nông hộ / nhà cung cấp</div>
+        <div class="uc-desc">GPS polygon KML/GeoJSON upload + nhập tay tọa độ. Preview bản đồ, EUDR compliance, Sync Agritrack 2A với conflict resolution.</div>
+        <div class="uc-actors">
+          <span class="chip chip-teal">Quản đốc</span>
+          <span class="chip chip-blue">Giám đốc</span>
+        </div>
+        <div class="uc-flow">
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--teal-dim);color:var(--teal)">1</div>
+            <span>«include» Upload KML/GeoJSON hoặc chấm polygon tay</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--green-dim);color:var(--green)">2</div>
+            <span>Preview bản đồ → xác nhận lưu</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--amber-dim);color:var(--amber)">E</div>
+            <span>«extend» Sync Agritrack 2A → conflict resolution</span>
+          </div>
+        </div>
+      </div>
+      <!-- UC 4 -->
+      <div class="uc-card teal" onclick="switchTab('machines')">
+        <div class="uc-id">buc_md_manage_machines</div>
+        <div class="uc-name">Quản lý thiết bị & lịch bảo trì</div>
+        <div class="uc-desc">Danh mục máy (sấy, bắn màu, gravity, đánh bóng), lịch PM, block ProcessRun khi PM, override workflow cho supervisor.</div>
+        <div class="uc-actors">
+          <span class="chip chip-teal">Quản đốc</span>
+          <span class="chip chip-blue">Giám đốc</span>
+        </div>
+        <div class="uc-flow">
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--teal-dim);color:var(--teal)">1</div>
+            <span>«include» Tạo lịch PM theo machine_id</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--amber-dim);color:var(--amber)">E</div>
+            <span>«extend» Block ProcessRun khi máy đang PM</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--purple-dim);color:var(--purple)">O</div>
+            <span>Override PM → cần phê duyệt Giám đốc</span>
+          </div>
+        </div>
+      </div>
+      <!-- UC 5 -->
+      <div class="uc-card teal" onclick="switchTab('skus')">
+        <div class="uc-id">buc_md_manage_skus</div>
+        <div class="uc-name">Quản lý SKU / sản phẩm</div>
+        <div class="uc-desc">Grade, screen size, bag type, certifications. SKU versioning có effective_from_date, lock SKU khi đang gán Lot active.</div>
+        <div class="uc-actors">
+          <span class="chip chip-teal">Quản đốc</span>
+          <span class="chip chip-blue">Giám đốc</span>
+        </div>
+        <div class="uc-flow">
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--teal-dim);color:var(--teal)">1</div>
+            <span>«include» SKU versioning → effective_from_date</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--red-dim);color:var(--red)">!</div>
+            <span>«extend» Lock SKU khi Lot đang active</span>
+          </div>
+          <div class="uc-flow-item">
+            <div class="uc-flow-dot" style="background:var(--green-dim);color:var(--green)">2</div>
+            <span>Tạo version mới → không sửa version cũ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3: PRODUCTION -->
+  <div class="uc-section">
+    <div class="uc-section-header">
+      <span class="chip chip-purple">Module 3–5</span>
+      <span class="uc-section-title">Sản xuất · QC · Kho</span>
+    </div>
+    <div class="uc-grid">
+      <div class="uc-card purple" onclick="switchTab('lots')">
+        <div class="uc-id">buc_prod_manage_lots</div>
+        <div class="uc-name">Quản lý Lô (Lot lifecycle)</div>
+        <div class="uc-desc">GMP01–16, split/merge lot, cây phả hệ parent_lot_ids[], Yield tự tính, cảnh báo ngoài ngưỡng.</div>
+        <div class="uc-actors">
+          <span class="chip chip-dim">Công nhân</span>
+          <span class="chip chip-teal">Quản đốc</span>
+        </div>
+      </div>
+      <div class="uc-card green" onclick="switchTab('qc')">
+        <div class="uc-id">buc_qc_inspection</div>
+        <div class="uc-name">Kiểm định chất lượng KCS</div>
+        <div class="uc-desc">CCP1–4 theo HACCP, form KCS chuẩn, ảnh mẫu, quyết định PASS/REWORK/REJECT/DOWNGRADE.</div>
+        <div class="uc-actors">
+          <span class="chip chip-teal">KCS</span>
+          <span class="chip chip-dim">Quản đốc</span>
+        </div>
+      </div>
+      <div class="uc-card amber" onclick="switchTab('inventory')">
+        <div class="uc-id">buc_wh_manage_stock</div>
+        <div class="uc-name">Quản lý kho & tồn kho</div>
+        <div class="uc-desc">Digital Bin Card, FIFO/FEFO, vị trí pallet, inventory movement tự động, cảnh báo tồn thấp.</div>
+        <div class="uc-actors">
+          <span class="chip chip-amber">Kế toán kho</span>
+          <span class="chip chip-teal">Quản đốc</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actor matrix -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Ma trận Actor × Use Case</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Use Case</th>
+            <th>Công nhân</th><th>KCS</th><th>Quản đốc</th><th>Kế toán</th><th>Giám đốc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="chip chip-blue">buc_auth_login</span></td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">✓</span></td></tr>
+          <tr><td><span class="chip chip-blue">buc_auth_manage_users</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="chip chip-green">✓</span></td></tr>
+          <tr><td><span class="chip chip-teal">buc_md_manage_suppliers</span></td><td>—</td><td>Xem</td><td><span class="chip chip-green">✓</span></td><td>Xem</td><td><span class="chip chip-green">✓</span></td></tr>
+          <tr><td><span class="chip chip-teal">buc_md_manage_machines</span></td><td>Xem</td><td>Xem</td><td><span class="chip chip-green">✓</span></td><td>—</td><td>Override</td></tr>
+          <tr><td><span class="chip chip-teal">buc_md_manage_skus</span></td><td>—</td><td>Xem</td><td><span class="chip chip-green">✓</span></td><td>Xem</td><td><span class="chip chip-green">✓</span></td></tr>
+          <tr><td><span class="chip chip-purple">buc_prod_manage_lots</span></td><td>Nhập</td><td>Xem</td><td><span class="chip chip-green">✓</span></td><td>—</td><td>Xem</td></tr>
+          <tr><td><span class="chip chip-green">buc_qc_inspection</span></td><td>—</td><td><span class="chip chip-green">✓</span></td><td>Xem</td><td>—</td><td>Xem</td></tr>
+          <tr><td><span class="chip chip-amber">buc_wh_manage_stock</span></td><td>—</td><td>Kiểm tra</td><td>Xem</td><td><span class="chip chip-green">✓</span></td><td>Duyệt XK</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 2: ĐĂNG NHẬP
+══════════════════════════════════════════════ -->
+<div class="view" id="view-login">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_auth_login — Màn hình Đăng nhập</div>
+    <div class="page-sub">JWT 8–12h · Offline Grace Period · Revoke Exception · Mobile offline-first</div>
+  </div>
+  <div class="grid2">
+    <!-- Form mockup -->
+    <div>
+      <div class="card" style="max-width:380px">
+        <div style="text-align:center;margin-bottom:20px">
+          <div class="shield">🔐</div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">CPNX-MES</div>
+          <div style="font-size:11px;color:var(--muted)">Hệ thống quản lý sản xuất cà phê</div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label>Mã Chi nhánh (Tenant Code)</label>
+          <input type="text" value="XNK29-DAKLAK" placeholder="Nhập mã chi nhánh"/>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label>Tên đăng nhập</label>
+          <input type="text" value="nguyen.kcs" placeholder="username"/>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Mật khẩu</label>
+          <input type="password" value="••••••••" placeholder="password"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center">Đăng nhập</button>
+        <div style="margin-top:12px;text-align:center">
+          <div class="offline-badge">📴 Offline mode: dùng phiên lưu sẵn</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-title" style="margin-bottom:10px;font-size:12px">Trạng thái phiên (Session State)</div>
+        <table>
+          <tr><td style="color:var(--muted);font-size:11px">Token status</td><td><span class="chip chip-green">ACTIVE</span></td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Hết hạn lúc</td><td style="font-family:var(--mono);font-size:11px">22:00 hôm nay (8h)</td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Offline grace</td><td><span class="chip chip-amber">pending_reauth</span></td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Thiết bị</td><td style="font-size:11px">Tablet #03 · Xưởng sấy</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Flow diagram -->
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;font-size:12px">Luồng xác thực đầy đủ</div>
+        <div class="auth-flow">
+          <div class="auth-step">
+            <div class="auth-step-num">1</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">Nhập Tenant + Credentials</div>
+              <div class="auth-step-desc">Validate Tenant Code tồn tại → forward tới Auth Service</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--dim);padding:3px 0">↓</div>
+          <div class="auth-step">
+            <div class="auth-step-num">2</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">Server validate (Online path)</div>
+              <div class="auth-step-desc">bcrypt verify → issue JWT (8–12h) + lưu device token</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--dim);padding:3px 0">↓</div>
+          <div class="auth-step" style="border-color:rgba(88,166,255,.3)">
+            <div class="auth-step-num" style="background:var(--blue-dim);color:var(--blue)">3</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">App lưu JWT local storage</div>
+              <div class="auth-step-desc">Lưu user profile, role, permissions → vào trang chính</div>
+            </div>
+          </div>
+          <div style="padding:8px 0;text-align:center">
+            <span class="chip chip-amber">Nếu offline →</span>
+          </div>
+          <div class="auth-step" style="border-color:rgba(210,153,34,.3)">
+            <div class="auth-step-num" style="background:var(--amber-dim);color:var(--amber)">E1</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">Offline Grace Period</div>
+              <div class="auth-step-desc">JWT hết hạn khi offline → đánh dấu records = pending_reauth, tiếp tục nhập liệu</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--dim);padding:3px 0">↓ có mạng</div>
+          <div class="auth-step" style="border-color:rgba(63,185,80,.3)">
+            <div class="auth-step-num" style="background:var(--green-dim);color:var(--green)">E2</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">Sync & Re-auth</div>
+              <div class="auth-step-desc">Server kiểm tra user còn active → commit pending records</div>
+            </div>
+          </div>
+          <div style="padding:8px 0;text-align:center">
+            <span class="chip chip-red">Nếu bị revoke →</span>
+          </div>
+          <div class="auth-step" style="border-color:rgba(248,81,73,.3)">
+            <div class="auth-step-num" style="background:var(--red-dim);color:var(--red)">!</div>
+            <div class="auth-step-body">
+              <div class="auth-step-title">Revoke Exception</div>
+              <div class="auth-step-desc">Pending records → escalate Director. Auto-reject sau 24h nếu không duyệt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-bar info" style="margin-top:12px">
+        ⚠️ Không dùng Refresh Token dài hạn trên thiết bị xưởng — rủi ro mất thiết bị. Chỉ dùng short-lived JWT 8–12h.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 3: USERS & RBAC
+══════════════════════════════════════════════ -->
+<div class="view" id="view-users">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_auth_manage_users — Quản lý người dùng & RBAC</div>
+    <div class="page-sub">5 vai trò · bcrypt password · Audit log · Phê duyệt bởi Giám đốc</div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box"><span style="color:var(--dim)">🔍</span><input type="text" placeholder="Tìm theo tên, username..."/></div>
+    <button class="btn btn-primary">＋ Tạo người dùng</button>
+    <button class="btn btn-ghost">📥 Import CSV</button>
+  </div>
+
+  <div class="table-wrap card" style="padding:0;margin-bottom:16px">
+    <table>
+      <thead>
+        <tr><th>Người dùng</th><th>Username</th><th>Vai trò</th><th>Thiết bị</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div style="font-weight:600;font-size:12px">Nguyễn Văn An</div><div style="font-size:10px;color:var(--muted)">Công nhân vận hành</div></td>
+          <td><span style="font-family:var(--mono);font-size:11px">an.cong.nhan</span></td>
+          <td><span class="chip chip-dim">Công nhân</span></td>
+          <td style="font-size:11px;color:var(--muted)">Tablet #01</td>
+          <td><span class="chip chip-green">Active</span></td>
+          <td style="font-size:11px;color:var(--muted)">2 giờ trước</td>
+          <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Sửa</button></td>
+        </tr>
+        <tr>
+          <td><div style="font-weight:600;font-size:12px">Trần Thị Bình</div><div style="font-size:10px;color:var(--muted)">KCS Lab</div></td>
+          <td><span style="font-family:var(--mono);font-size:11px">binh.kcs</span></td>
+          <td><span class="chip chip-teal">KCS</span></td>
+          <td style="font-size:11px;color:var(--muted)">Tablet #03 + PC</td>
+          <td><span class="chip chip-green">Active</span></td>
+          <td style="font-size:11px;color:var(--muted)">35 phút trước</td>
+          <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Sửa</button></td>
+        </tr>
+        <tr>
+          <td><div style="font-weight:600;font-size:12px">Lê Minh Cường</div><div style="font-size:10px;color:var(--muted)">Quản đốc SX</div></td>
+          <td><span style="font-family:var(--mono);font-size:11px">cuong.qd</span></td>
+          <td><span class="chip chip-blue">Quản đốc</span></td>
+          <td style="font-size:11px;color:var(--muted)">PC văn phòng</td>
+          <td><span class="chip chip-green">Active</span></td>
+          <td style="font-size:11px;color:var(--muted)">Online ngay</td>
+          <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Sửa</button></td>
+        </tr>
+        <tr>
+          <td><div style="font-weight:600;font-size:12px">Phạm Thị Dung</div><div style="font-size:10px;color:var(--muted)">Kế toán kho</div></td>
+          <td><span style="font-family:var(--mono);font-size:11px">dung.kt</span></td>
+          <td><span class="chip chip-amber">Kế toán</span></td>
+          <td style="font-size:11px;color:var(--muted)">PC văn phòng</td>
+          <td><span class="chip chip-amber">Offline</span></td>
+          <td style="font-size:11px;color:var(--muted)">3 ngày trước</td>
+          <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Sửa</button></td>
+        </tr>
+        <tr>
+          <td><div style="font-weight:600;font-size:12px">Thái Anh Tuấn</div><div style="font-size:10px;color:var(--muted)">Tổng Giám Đốc</div></td>
+          <td><span style="font-family:var(--mono);font-size:11px">tuan.gd</span></td>
+          <td><span class="chip chip-purple">Giám đốc</span></td>
+          <td style="font-size:11px;color:var(--muted)">PC + Tablet</td>
+          <td><span class="chip chip-green">Active</span></td>
+          <td style="font-size:11px;color:var(--muted)">1 giờ trước</td>
+          <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Sửa</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px;font-size:12px">Ma trận quyền theo Module</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Module / Chức năng</th><th style="color:var(--muted)">Công nhân</th><th style="color:var(--teal)">KCS</th><th style="color:var(--blue)">Quản đốc</th><th style="color:var(--amber)">Kế toán</th><th style="color:var(--purple)">Giám đốc</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-weight:500">Nhập phiếu tiếp nhận NL</td><td><span class="chip chip-green">Nhập</span></td><td>Duyệt</td><td>Xem</td><td>Xem</td><td>Xem</td></tr>
+          <tr><td style="font-weight:500">Nhật ký sản xuất ca</td><td><span class="chip chip-green">Nhập</span></td><td>Xem</td><td>Giám sát</td><td>—</td><td>Xem</td></tr>
+          <tr><td style="font-weight:500">KCS / Độ ẩm Kett</td><td>—</td><td><span class="chip chip-teal">Nhập+Duyệt</span></td><td>Xem</td><td>—</td><td>Xem</td></tr>
+          <tr><td style="font-weight:500">Chuyển công đoạn Lot</td><td>—</td><td>Yêu cầu</td><td><span class="chip chip-blue">Phê duyệt</span></td><td>—</td><td>Override</td></tr>
+          <tr><td style="font-weight:500">Split / Merge Lot</td><td>—</td><td>—</td><td><span class="chip chip-blue">Thực hiện</span></td><td>—</td><td>Xem</td></tr>
+          <tr><td style="font-weight:500">Nhập xuất kho TP</td><td>—</td><td>Kiểm tra</td><td>Xem</td><td><span class="chip chip-amber">Thực hiện</span></td><td>Duyệt XK</td></tr>
+          <tr><td style="font-weight:500">Dashboard & BI</td><td>—</td><td>—</td><td>Module SX</td><td>Module Kho</td><td><span class="chip chip-purple">Full</span></td></tr>
+          <tr><td style="font-weight:500">Truy xuất nguồn gốc QR</td><td>Quét</td><td>Quét</td><td>Quét</td><td>Quét</td><td><span class="chip chip-purple">Full</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 4: NÔNG HỘ (EUDR)
+══════════════════════════════════════════════ -->
+<div class="view" id="view-suppliers">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_md_manage_suppliers — Quản lý nông hộ / nhà cung cấp</div>
+    <div class="page-sub">GPS Polygon · EUDR Compliance · Sync Agritrack 2A · Conflict Resolution</div>
+  </div>
+
+  <div class="info-bar warn">🌍 EUDR (EU 2023/1115): Bắt buộc gắn GPS polygon vùng trồng với mọi lô xuất EU từ tháng 12/2025</div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <!-- Form thêm nông hộ -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;font-size:12px">Thêm / Sửa nông hộ</div>
+      <div class="form-row">
+        <div class="form-group"><label>Mã nông hộ</label><input value="NHO-2025-047"/></div>
+        <div class="form-group"><label>Họ tên chủ hộ</label><input value="Trần Văn Khoa"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>CCCD / Mã số thuế</label><input value="0123456789"/></div>
+        <div class="form-group"><label>Vùng trồng</label><input value="Buôn Ma Thuột, Đắk Lắk"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Giống cà phê</label>
+          <select><option>Robusta (Cà phê vối)</option><option>Arabica</option><option>Catimor</option></select>
+        </div>
+        <div class="form-group"><label>Diện tích (ha)</label><input type="number" value="2.4"/></div>
+      </div>
+      <div class="form-row" style="grid-template-columns:1fr">
+        <div class="form-group full"><label>Chứng nhận</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+            <span class="chip chip-green" style="cursor:pointer">✓ 4C</span>
+            <span class="chip chip-green" style="cursor:pointer">✓ Rainforest Alliance</span>
+            <span class="chip chip-dim" style="cursor:pointer">○ Organic</span>
+            <span class="chip chip-dim" style="cursor:pointer">○ Fair Trade</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--teal)">🗺 GPS Polygon (EUDR)</div>
+      <div class="grid2" style="margin-bottom:10px">
+        <button class="btn btn-ghost" style="justify-content:center">📂 Upload KML / GeoJSON</button>
+        <button class="btn btn-ghost" style="justify-content:center">📍 Nhập tọa độ thủ công</button>
+      </div>
+
+      <!-- Map mockup -->
+      <div class="map-container" style="margin-bottom:10px">
+        <div class="map-grid"></div>
+        <div class="map-poly">🌱 2.4 ha</div>
+        <div style="position:absolute;bottom:8px;right:8px;font-size:10px;font-family:var(--mono);
+          background:var(--bg2);padding:3px 7px;border-radius:3px;color:var(--teal)">
+          12°40'N 108°03'E
+        </div>
+        <div style="position:absolute;top:8px;left:8px;font-size:10px;color:var(--green)">
+          ✓ Polygon hợp lệ · 6 đỉnh
+        </div>
+      </div>
+
+      <div class="info-bar success" style="margin-bottom:10px">✓ Preview bản đồ OK — Nhấn Lưu để xác nhận polygon</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary">💾 Lưu nông hộ</button>
+        <button class="btn btn-ghost">Hủy</button>
+      </div>
+    </div>
+
+    <!-- Danh sách + conflict -->
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:10px;font-size:12px">Danh sách nông hộ</div>
+        <table>
+          <thead><tr><th>Mã</th><th>Tên</th><th>Ha</th><th>EUDR</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--mono);font-size:10px">NHO-001</td><td style="font-size:11px">Nguyễn Văn Hùng</td><td>3.2</td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">Active</span></td></tr>
+            <tr><td style="font-family:var(--mono);font-size:10px">NHO-002</td><td style="font-size:11px">Trần Thị Loan</td><td>1.8</td><td><span class="chip chip-green">✓</span></td><td><span class="chip chip-green">Active</span></td></tr>
+            <tr><td style="font-family:var(--mono);font-size:10px">NHO-047</td><td style="font-size:11px">Trần Văn Khoa</td><td>2.4</td><td><span class="chip chip-amber">Pending</span></td><td><span class="chip chip-amber">Draft</span></td></tr>
+            <tr><td style="font-family:var(--mono);font-size:10px">NHO-048</td><td style="font-size:11px">Lê Thị Minh</td><td>4.1</td><td><span class="chip chip-red">✗ Missing</span></td><td><span class="chip chip-amber">Warning</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="border-color:rgba(210,153,34,.3)">
+        <div class="card-title" style="margin-bottom:10px;font-size:12px;color:var(--amber)">⚠ Conflict Resolution — Sync Agritrack 2A</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">
+          Phát hiện 1 xung đột polygon khi đồng bộ từ Agritrack 2A:
+        </div>
+        <div class="grid2" style="gap:8px;margin-bottom:12px">
+          <div style="border:1px solid var(--border);border-radius:6px;padding:10px;font-size:11px">
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px">🖥 Trong hệ thống</div>
+            <div style="color:var(--muted)">NHO-001 · Cập nhật: 2025-09-10</div>
+            <div style="color:var(--muted)">Polygon: 5 đỉnh · 3.2 ha</div>
+          </div>
+          <div style="border:1px solid rgba(57,197,207,.3);border-radius:6px;padding:10px;font-size:11px">
+            <div style="font-weight:600;color:var(--teal);margin-bottom:4px">☁ Agritrack 2A</div>
+            <div style="color:var(--muted)">Cập nhật: 2025-09-15 (mới hơn)</div>
+            <div style="color:var(--muted)">Polygon: 6 đỉnh · 3.4 ha</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" style="font-size:11px">Dùng Agritrack (mới hơn)</button>
+          <button class="btn btn-ghost" style="font-size:11px">Giữ hệ thống</button>
+          <button class="btn btn-ghost" style="font-size:11px">Manual review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 5: THIẾT BỊ
+══════════════════════════════════════════════ -->
+<div class="view" id="view-machines">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_md_manage_machines — Quản lý thiết bị & lịch bảo trì</div>
+    <div class="page-sub">PM scheduling · Block ProcessRun · Override workflow · OEE tracking</div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">12</div><div class="stat-lbl">Thiết bị hoạt động</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--amber)">2</div><div class="stat-lbl">Đang bảo trì PM</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">1</div><div class="stat-lbl">Hỏng / Chờ sửa</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--blue)">87%</div><div class="stat-lbl">OEE trung bình</div></div>
+  </div>
+
+  <div class="info-bar warn" style="margin-bottom:14px">
+    ⚠ Máy sấy Line 01 (DRY-L01-01) đang trong lịch PM — ProcessRun bị BLOCK. Cần phê duyệt Giám đốc để override.
+  </div>
+
+  <div class="table-wrap card" style="padding:0;margin-bottom:16px">
+    <table>
+      <thead><tr><th>Mã máy</th><th>Tên thiết bị</th><th>Loại</th><th>Line</th><th>Công suất</th><th>PM kế tiếp</th><th>Trạng thái</th><th>OEE</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-family:var(--mono);font-size:10px">DRY-L01-01</td>
+          <td style="font-size:11px;font-weight:500">Máy sấy tháp #1</td>
+          <td><span class="chip chip-amber">Sấy</span></td>
+          <td style="font-size:11px">Line 01</td>
+          <td style="font-size:11px">15 tấn/ca</td>
+          <td style="font-size:11px;color:var(--amber)">🔧 Đang PM</td>
+          <td><span class="chip chip-amber">MAINTENANCE</span></td>
+          <td>
+            <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:72%;background:var(--amber)"></div></div>
+            <span style="font-size:10px;color:var(--muted)">72%</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);font-size:10px">CLR-L01-01</td>
+          <td style="font-size:11px;font-weight:500">Máy bắn màu #1 (Sortex)</td>
+          <td><span class="chip chip-blue">Bắn màu</span></td>
+          <td style="font-size:11px">Line 01</td>
+          <td style="font-size:11px">3 tấn/h</td>
+          <td style="font-size:11px;color:var(--muted)">2025-10-15</td>
+          <td><span class="chip chip-green">ACTIVE</span></td>
+          <td>
+            <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div>
+            <span style="font-size:10px;color:var(--muted)">91%</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);font-size:10px">GRV-L02-01</td>
+          <td style="font-size:11px;font-weight:500">Sàng trọng lượng Gravity</td>
+          <td><span class="chip chip-teal">Gravity</span></td>
+          <td style="font-size:11px">Line 02</td>
+          <td style="font-size:11px">5 tấn/h</td>
+          <td style="font-size:11px;color:var(--muted)">2025-11-01</td>
+          <td><span class="chip chip-green">ACTIVE</span></td>
+          <td>
+            <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:85%;background:var(--green)"></div></div>
+            <span style="font-size:10px;color:var(--muted)">85%</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family:var(--mono);font-size:10px">POL-L01-02</td>
+          <td style="font-size:11px;font-weight:500">Máy đánh bóng ướt #2</td>
+          <td><span class="chip chip-purple">Đánh bóng</span></td>
+          <td style="font-size:11px">Line 01</td>
+          <td style="font-size:11px">2 tấn/h</td>
+          <td style="font-size:11px;color:var(--red)">⚠ Quá hạn PM</td>
+          <td><span class="chip chip-red">OVERDUE</span></td>
+          <td>
+            <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:61%;background:var(--red)"></div></div>
+            <span style="font-size:10px;color:var(--muted)">61%</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PM Block + Override -->
+  <div class="grid2">
+    <div class="card" style="border-color:rgba(248,81,73,.2)">
+      <div class="card-title" style="color:var(--red);margin-bottom:10px;font-size:12px">🔒 ProcessRun bị Block</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px">
+        Lô <span style="color:var(--teal);font-family:var(--mono)">LOT-2025-09-20-NHO001-007</span> không thể chuyển sang GMP07 (Sấy bán xô) vì DRY-L01-01 đang PM.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-danger" style="font-size:11px">🔓 Yêu cầu Override</button>
+        <button class="btn btn-ghost" style="font-size:11px">Chờ PM xong</button>
+      </div>
+      <div style="margin-top:10px;font-size:10px;color:var(--dim)">Override cần phê duyệt từ Giám đốc trong 2 giờ</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px;font-size:12px">📅 Lịch bảo trì tháng 9/2025</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--amber);color:var(--amber)">P</div>
+          <div class="tl-body">
+            <div class="tl-title">DRY-L01-01 · Máy sấy #1</div>
+            <div class="tl-desc">PM định kỳ 3 tháng · 20/09–22/09 · KTV: Nguyễn Hòa</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--green);color:var(--green)">✓</div>
+          <div class="tl-body">
+            <div class="tl-title">CLR-L01-01 · Máy bắn màu</div>
+            <div class="tl-desc">Hiệu chỉnh cảm biến màu · Hoàn thành 15/09</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--blue);color:var(--blue)">→</div>
+          <div class="tl-body">
+            <div class="tl-title">GRV-L02-01 · Sàng Gravity</div>
+            <div class="tl-desc">PM dự kiến 01/10 · Bôi trơn + kiểm tra vít</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 6: SKU
+══════════════════════════════════════════════ -->
+<div class="view" id="view-skus">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_md_manage_skus — Quản lý SKU / Sản phẩm</div>
+    <div class="page-sub">Versioning · effective_from_date · Lock khi Lot active · Grade &amp; Screen Size</div>
+  </div>
+
+  <div class="info-bar info" style="margin-bottom:14px">
+    ℹ SKU có Lot đang active (trạng thái IN_PROCESS) sẽ bị LOCK — chỉ được tạo version mới, không được sửa version hiện tại.
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;font-size:12px">Thêm SKU / Tạo version mới</div>
+      <div class="form-row">
+        <div class="form-group"><label>Mã SKU</label><input value="ROB-S18-G1-JUTE60"/></div>
+        <div class="form-group"><label>Version</label>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input value="v2.0" style="width:70px"/>
+            <span class="ver-tag">v1.0 locked</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row cols3">
+        <div class="form-group"><label>Grade</label>
+          <select><option>Grade 1</option><option>Grade 2</option><option>Specialty</option></select>
+        </div>
+        <div class="form-group"><label>Cỡ sàng (Screen)</label>
+          <select><option>S18 (7.1mm)</option><option>S16 (6.3mm)</option><option>S13 (5.25mm)</option></select>
+        </div>
+        <div class="form-group"><label>Phương pháp CB</label>
+          <select><option>Natural</option><option>Washed</option><option>Honey</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Loại bao</label>
+          <select><option>Bao đay 60kg</option><option>Bigbag 1 tấn</option><option>GrainPro</option><option>Vacuum</option></select>
+        </div>
+        <div class="form-group"><label>Có hiệu lực từ</label>
+          <input type="date" value="2025-10-01"/>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label>Chứng nhận đi kèm</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <span class="chip chip-green" style="cursor:pointer">✓ 4C</span>
+          <span class="chip chip-green" style="cursor:pointer">✓ Rainforest Alliance</span>
+          <span class="chip chip-dim" style="cursor:pointer">○ Organic</span>
+          <span class="chip chip-dim" style="cursor:pointer">○ Fair Trade</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Tolerance hạt lỗi tối đa (%)</label>
+        <div class="form-row" style="margin-bottom:0">
+          <div class="form-group"><label>Đen/nâu</label><input type="number" value="3"/></div>
+          <div class="form-group"><label>Mẻ/lép</label><input type="number" value="5"/></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary">💾 Lưu version mới</button>
+        <button class="btn btn-ghost">Hủy</button>
+      </div>
+    </div>
+
+    <!-- SKU list with version history -->
+    <div>
+      <div class="table-wrap card" style="padding:0;margin-bottom:12px">
+        <table>
+          <thead><tr><th>SKU Code</th><th>Grade</th><th>Screen</th><th>Version</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-family:var(--mono);font-size:10px">ROB-S18-G1-JUTE60</td>
+              <td><span class="chip chip-green">Grade 1</span></td>
+              <td style="font-size:11px">S18 (7.1mm)</td>
+              <td>
+                <span class="ver-tag">v1.0</span>
+                <span class="chip chip-amber" style="margin-left:4px;font-size:9px">LOCKED</span>
+              </td>
+              <td><span class="chip chip-blue">Lot active</span></td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--mono);font-size:10px">ROB-S16-G1-JUTE60</td>
+              <td><span class="chip chip-green">Grade 1</span></td>
+              <td style="font-size:11px">S16 (6.3mm)</td>
+              <td><span class="ver-tag">v2.1</span></td>
+              <td><span class="chip chip-green">Active</span></td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--mono);font-size:10px">ROB-S13-G2-PP60</td>
+              <td><span class="chip chip-dim">Grade 2</span></td>
+              <td style="font-size:11px">S13 (5.25mm)</td>
+              <td><span class="ver-tag">v1.0</span></td>
+              <td><span class="chip chip-green">Active</span></td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--mono);font-size:10px">ROB-MIX-G2-BIG1T</td>
+              <td><span class="chip chip-dim">Grade 2</span></td>
+              <td style="font-size:11px">Mixed</td>
+              <td><span class="ver-tag">v1.2</span></td>
+              <td><span class="chip chip-amber">Archived</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="border-color:rgba(248,81,73,.2)">
+        <div class="card-title" style="font-size:12px;color:var(--amber);margin-bottom:8px">⚠ Lý do LOCK SKU v1.0</div>
+        <div style="font-size:11px;color:var(--muted)">
+          SKU <span style="font-family:var(--mono);color:var(--text)">ROB-S18-G1-JUTE60 v1.0</span> đang được gán cho lô:
+        </div>
+        <div class="lot-tree" style="margin:8px 0;font-size:11px">
+          <div class="lot-node">LOT-2025-09-18-NHO001-005 · IN_PROCESS (GMP10)</div>
+          <div class="lot-node">LOT-2025-09-20-NHO002-003 · QC_HOLD</div>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">Sau khi các lô này PACKED → SKU sẽ tự mở khóa.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 7: QUẢN LÝ LÔ
+══════════════════════════════════════════════ -->
+<div class="view" id="view-lots">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_prod_manage_lots — Quản lý Lô hàng (Lot Lifecycle)</div>
+    <div class="page-sub">GMP01–16 · Split/Merge · Yield tự tính · Cây phả hệ truy xuất nguồn gốc</div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="stat-card"><div class="stat-val" style="color:var(--blue)">47</div><div class="stat-lbl">Lô đang xử lý</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--amber)">3</div><div class="stat-lbl">QC Hold</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">92.4%</div><div class="stat-lbl">Yield trung bình</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--teal)">128t</div><div class="stat-lbl">Tổng đang WIP</div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <!-- Lot detail -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="breadcrumb">
+          <span>Danh sách lô</span><span class="sep">›</span>
+          <span class="current" style="font-family:var(--mono);font-size:10px">LOT-2025-09-20-NHO001-007</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span class="chip chip-teal" style="font-family:var(--mono);font-size:11px">LOT-2025-09-20-NHO001-007</span>
+          <span class="chip chip-blue">IN_PROCESS</span>
+          <span class="ccp ccp1">CCP-3 GMP10</span>
+        </div>
+        <table style="margin-bottom:10px">
+          <tr><td style="color:var(--muted);font-size:11px;width:120px">Nông hộ gốc</td><td style="font-size:11px">NHO-001 · Nguyễn Văn Hùng</td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Phiếu nhập</td><td style="font-size:11px;font-family:var(--mono)">IR-2025-09-20-001</td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Phương pháp CB</td><td style="font-size:11px">Natural · Robusta</td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">SL hiện tại</td><td style="font-size:11px;font-weight:600">18.4 tấn</td></tr>
+          <tr><td style="color:var(--muted);font-size:11px">Yield tổng</td><td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div>
+              <span style="font-size:11px;color:var(--green);font-family:var(--mono)">91.2%</span>
+            </div>
+          </td></tr>
+        </table>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-primary" style="font-size:11px">➡ Chuyển sang GMP11</button>
+          <button class="btn btn-ghost" style="font-size:11px">✂ Split lô</button>
+          <button class="btn btn-ghost" style="font-size:11px">🔗 Merge</button>
+        </div>
+      </div>
+
+      <!-- GMP progress -->
+      <div class="card">
+        <div class="card-title" style="font-size:12px;margin-bottom:12px">Tiến trình GMP01–16</div>
+        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px">
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G01</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G02</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G03</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G04</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G05</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G06</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G07</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G08</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G09</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(63,185,80,.15);color:var(--green);font-size:10px">✓</div>
+              <span style="color:var(--green)">G10</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:rgba(88,166,255,.15);color:var(--blue);font-size:10px">11</div>
+              <span style="color:var(--blue)">G11</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:transparent;color:var(--dim);font-size:10px">12</div>
+              <span style="color:var(--dim)">G12</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:transparent;color:var(--dim);font-size:10px">13</div>
+              <span style="color:var(--dim)">G13</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:transparent;color:var(--dim);font-size:10px">14</div>
+              <span style="color:var(--dim)">G14</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:transparent;color:var(--dim);font-size:10px">15</div>
+              <span style="color:var(--dim)">G15</span>
+            </div>
+            <div style="text-align:center;font-size:9px;font-family:var(--mono)">
+              <div style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;background:transparent;color:var(--dim);font-size:10px">16</div>
+              <span style="color:var(--dim)">G16</span>
+            </div>
+          </div>
+        <div style="display:flex;gap:12px;font-size:10px;color:var(--muted)">
+          <span style="color:var(--green)">■ Hoàn thành (10)</span>
+          <span style="color:var(--blue)">■ Đang xử lý</span>
+          <span style="color:var(--dim)">■ Chờ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lot tree -->
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="font-size:12px;margin-bottom:10px">🌳 Cây phả hệ Lot (Traceability)</div>
+        <div class="lot-tree">
+          <div style="color:var(--muted);font-size:10px;margin-bottom:6px">📦 IntakeReceipt IR-2025-09-20-001</div>
+          <div class="lot-node">└─ LOT-2025-09-20-NHO001-007 (gốc · 20.2t)</div>
+          <div class="lot-child">├─ LOT-...-007-S18 (S18 · 8.4t) <span class="chip chip-green" style="font-size:9px">PACKED</span></div>
+          <div class="lot-child">│  ├─ BAG-001 ~ BAG-140 (60kg/bao)</div>
+          <div class="lot-child">├─ LOT-...-007-S16 (S16 · 6.2t) <span class="chip chip-blue" style="font-size:9px">GMP10</span></div>
+          <div class="lot-child">└─ LOT-...-007-S13 (S13 · 3.8t) <span class="chip chip-amber" style="font-size:9px">QC_HOLD</span></div>
+          <br/>
+          <div class="lot-merge">🔀 MERGE: LOT-MERGE-2025-09-22-001</div>
+          <div style="color:var(--muted);padding-left:16px;font-size:10px">← LOT-...-006-S16 + LOT-...-007-S16 (gộp cùng grade)</div>
+        </div>
+      </div>
+
+      <!-- Yield table per GMP -->
+      <div class="card">
+        <div class="card-title" style="font-size:12px;margin-bottom:10px">Hao hụt theo công đoạn</div>
+        <table>
+          <thead><tr><th>GMP</th><th>Vào (kg)</th><th>Ra (kg)</th><th>Hao hụt</th><th>Yield</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:10px;font-family:var(--mono)">GMP03 Sấy</td><td style="font-size:11px">20.200</td><td style="font-size:11px">19.840</td><td style="font-size:11px;color:var(--muted)">360</td><td><span class="chip chip-green">98.2%</span></td></tr>
+            <tr><td style="font-size:10px;font-family:var(--mono)">GMP04 Tạp</td><td style="font-size:11px">19.840</td><td style="font-size:11px">19.450</td><td style="font-size:11px;color:var(--muted)">390</td><td><span class="chip chip-green">98.0%</span></td></tr>
+            <tr><td style="font-size:10px;font-family:var(--mono)">GMP06 Sàng</td><td style="font-size:11px">19.450</td><td style="font-size:11px">18.400</td><td style="font-size:11px;color:var(--amber)">1.050</td><td><span class="chip chip-amber">94.6%</span></td></tr>
+            <tr><td style="font-size:10px;font-family:var(--mono)">GMP10 Màu</td><td style="font-size:11px">18.400</td><td style="font-size:11px">–</td><td style="font-size:11px;color:var(--blue)">đang chạy</td><td><span class="chip chip-blue">—</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 8: QC / KCS
+══════════════════════════════════════════════ -->
+<div class="view" id="view-qc">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_qc_inspection — Kiểm định chất lượng KCS</div>
+    <div class="page-sub">CCP1–4 · HACCP · TCVN 4193:2014 · Quyết định PASS/REWORK/REJECT/DOWNGRADE</div>
+  </div>
+
+  <div class="info-bar success" style="margin-bottom:14px">
+    🧪 Form nhập chuẩn KCS — Tích hợp đọc Kett RS232 tự động
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title" style="font-size:12px;margin-bottom:14px">
+        Form KCS — <span class="ccp ccp1">CCP-3 · GMP10 Color Sorter</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-family:var(--mono)">
+        Lot: LOT-2025-09-20-NHO001-007-S16 · Ca sáng 20/09/2025
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Độ ẩm đo (Kett)</label>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input value="138" style="width:70px"/>
+            <span class="chip chip-green">12.3%</span>
+            <span style="font-size:10px;color:var(--dim)">auto</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Water activity (aw)</label>
+          <input value="0.62"/>
+        </div>
+      </div>
+      <div class="form-row cols3">
+        <div class="form-group"><label>Hạt đen (%)</label><input type="number" value="0.8"/></div>
+        <div class="form-group"><label>Hạt nâu (%)</label><input type="number" value="1.2"/></div>
+        <div class="form-group"><label>Hạt mẻ (%)</label><input type="number" value="2.1"/></div>
+      </div>
+      <div class="form-row cols3">
+        <div class="form-group"><label>Hạt lép (%)</label><input type="number" value="1.5"/></div>
+        <div class="form-group"><label>Tạp chất (%)</label><input type="number" value="0.3"/></div>
+        <div class="form-group"><label>Mốc (%)</label><input type="number" value="0.1"/></div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label>Ghi chú KCS</label>
+        <textarea>Lô đạt chuẩn Grade 1 sau bắn màu lần 1. Tỷ lệ phế 3.4% — trong ngưỡng cho phép S16.</textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Ảnh mẫu</label>
+        <button class="btn btn-ghost" style="font-size:11px;justify-content:flex-start">📸 Chụp ảnh mẫu / Upload (0 ảnh)</button>
+      </div>
+
+      <!-- Decision -->
+      <div style="background:var(--green-dim);border:1px solid rgba(63,185,80,.2);border-radius:6px;padding:12px;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:6px">✓ Kết quả tự động: PASS Grade 1</div>
+        <div style="font-size:10px;color:var(--muted)">Độ ẩm OK · Tổng lỗi 5.9% (ngưỡng: 8%) · Mốc 0.1% (ngưỡng: 1.5%)</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="font-size:11px">✅ PASS — Chuyển GMP11</button>
+        <button class="btn btn-ghost" style="font-size:11px">🔄 REWORK</button>
+        <button class="btn btn-danger" style="font-size:11px">❌ REJECT</button>
+        <button class="btn btn-ghost" style="font-size:11px">⬇ DOWNGRADE</button>
+      </div>
+    </div>
+
+    <!-- QC history -->
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="font-size:12px;margin-bottom:10px">Lịch sử KCS theo Lot</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>GMP</th><th>CCP</th><th>KCS</th><th>Quyết định</th><th>Thời gian</th></tr></thead>
+            <tbody>
+              <tr><td style="font-size:10px">GMP01 Tiếp nhận</td><td>—</td><td style="font-size:10px">Bình.KCS</td><td><span class="chip chip-green">PASS</span></td><td style="font-size:10px;color:var(--muted)">20/09 06:30</td></tr>
+              <tr><td style="font-size:10px">GMP03 Sấy</td><td><span class="ccp ccp1">CCP-1</span></td><td style="font-size:10px">Bình.KCS</td><td><span class="chip chip-green">PASS</span></td><td style="font-size:10px;color:var(--muted)">20/09 10:15</td></tr>
+              <tr><td style="font-size:10px">GMP05 Kim loại</td><td><span class="ccp ccp2">CCP-2</span></td><td style="font-size:10px">Bình.KCS</td><td><span class="chip chip-green">PASS</span></td><td style="font-size:10px;color:var(--muted)">20/09 11:00</td></tr>
+              <tr><td style="font-size:10px">GMP10 Màu</td><td><span class="ccp ccp3">CCP-3</span></td><td style="font-size:10px">Bình.KCS</td><td><span class="chip chip-blue">In progress</span></td><td style="font-size:10px;color:var(--muted)">20/09 14:30</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="font-size:12px;margin-bottom:10px">Giới hạn kiểm soát HACCP</div>
+        <table>
+          <thead><tr><th>Chỉ tiêu</th><th>Giới hạn</th><th>Hiện tại</th><th></th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:11px">Độ ẩm tiếp nhận</td><td style="font-size:11px;font-family:var(--mono)">≤15.2%</td><td style="font-size:11px;font-family:var(--mono)">12.3%</td><td><span class="chip chip-green">OK</span></td></tr>
+            <tr><td style="font-size:11px">Độ ẩm đóng bao</td><td style="font-size:11px;font-family:var(--mono)">≤12.5%</td><td style="font-size:11px;font-family:var(--mono)">12.3%</td><td><span class="chip chip-green">OK</span></td></tr>
+            <tr><td style="font-size:11px">Mốc (Ochratoxin)</td><td style="font-size:11px;font-family:var(--mono)">≤1.5%</td><td style="font-size:11px;font-family:var(--mono)">0.1%</td><td><span class="chip chip-green">OK</span></td></tr>
+            <tr><td style="font-size:11px">Tạp chất</td><td style="font-size:11px;font-family:var(--mono)">≤3%</td><td style="font-size:11px;font-family:var(--mono)">0.3%</td><td><span class="chip chip-green">OK</span></td></tr>
+            <tr><td style="font-size:11px">Tổng hạt lỗi</td><td style="font-size:11px;font-family:var(--mono)">≤8%</td><td style="font-size:11px;font-family:var(--mono)">5.9%</td><td><span class="chip chip-green">OK</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 9: KHO
+══════════════════════════════════════════════ -->
+<div class="view" id="view-inventory">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">buc_wh_manage_stock — Quản lý kho & tồn kho thời gian thực</div>
+    <div class="page-sub">Digital Bin Card · FIFO/FEFO · Vị trí pallet · Inventory movement tự động</div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">284t</div><div class="stat-lbl">Tổng tồn kho NL</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--blue)">156t</div><div class="stat-lbl">Bán thành phẩm WIP</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--teal)">92t</div><div class="stat-lbl">Thành phẩm sẵn xuất</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--amber)">3</div><div class="stat-lbl">Cảnh báo tồn thấp</div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <!-- Digital Bin Card -->
+    <div class="card">
+      <div class="card-title" style="font-size:12px;margin-bottom:10px">📋 Digital Bin Card — Thẻ kho số</div>
+      <div style="margin-bottom:8px;display:flex;gap:8px;align-items:center">
+        <select style="font-size:11px;padding:5px 8px;width:auto">
+          <option>Kho Thành phẩm</option>
+          <option>Kho Nguyên liệu</option>
+          <option>Kho Silo</option>
+        </select>
+        <select style="font-size:11px;padding:5px 8px;width:auto">
+          <option>Tất cả SKU</option>
+          <option>ROB-S18-G1</option>
+          <option>ROB-S16-G1</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lô / SKU</th><th>Vị trí</th><th>Tồn đầu</th><th>Nhập</th><th>Xuất</th><th>Tồn cuối</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="font-size:10px"><div style="font-family:var(--mono);color:var(--teal)">ROB-S18-G1</div><div style="color:var(--dim)">...-007-S18</div></td>
+              <td style="font-size:10px">KTP/A/P03</td>
+              <td style="font-size:11px;font-family:var(--mono)">5.000</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--green)">—</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--red)">2.400</td>
+              <td style="font-size:11px;font-weight:700;font-family:var(--mono)">2.600</td>
+            </tr>
+            <tr>
+              <td style="font-size:10px"><div style="font-family:var(--mono);color:var(--teal)">ROB-S16-G1</div><div style="color:var(--dim)">...-007-S16</div></td>
+              <td style="font-size:10px">KTP/B/P07</td>
+              <td style="font-size:11px;font-family:var(--mono)">—</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--green)">3.200</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--red)">—</td>
+              <td style="font-size:11px;font-weight:700;font-family:var(--mono)">3.200</td>
+            </tr>
+            <tr>
+              <td style="font-size:10px"><div style="font-family:var(--mono);color:var(--amber)">ROB-S13-G2</div><div style="color:var(--dim)">...-006-S13</div></td>
+              <td style="font-size:10px">KTP/C/P01</td>
+              <td style="font-size:11px;font-family:var(--mono)">8.400</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--green)">1.200</td>
+              <td style="font-size:11px;font-family:var(--mono);color:var(--red)">8.400</td>
+              <td style="font-size:11px;font-weight:700;font-family:var(--mono)">1.200</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Movement log -->
+    <div class="card">
+      <div class="card-title" style="font-size:12px;margin-bottom:10px">🔄 Nhật ký Inventory Movement</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Loại</th><th>Lot / SKU</th><th>Số lượng</th><th>Kho</th><th>Thời gian</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="chip chip-green">IN</span></td>
+              <td style="font-size:10px;font-family:var(--mono)">...-007-S16</td>
+              <td style="font-size:11px;color:var(--green)">+3.200 kg</td>
+              <td style="font-size:10px">KTP/B/P07</td>
+              <td style="font-size:10px;color:var(--muted)">14:32</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-red">OUT</span></td>
+              <td style="font-size:10px;font-family:var(--mono)">...-007-S18</td>
+              <td style="font-size:11px;color:var(--red)">-2.400 kg</td>
+              <td style="font-size:10px">KTP/A/P03</td>
+              <td style="font-size:10px;color:var(--muted)">11:00</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-amber">ADJ</span></td>
+              <td style="font-size:10px;font-family:var(--mono)">...-006-S13</td>
+              <td style="font-size:11px;color:var(--amber)">-40 kg</td>
+              <td style="font-size:10px">KTP/C/P01</td>
+              <td style="font-size:10px;color:var(--muted)">09:15</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-blue">IN</span></td>
+              <td style="font-size:10px;font-family:var(--mono)">NL-ROB-PARCH</td>
+              <td style="font-size:11px;color:var(--green)">+20.000 kg</td>
+              <td style="font-size:10px">KNL/SILO-1</td>
+              <td style="font-size:10px;color:var(--muted)">06:00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kett moisture alerts -->
+  <div class="card" style="border-color:rgba(210,153,34,.3)">
+    <div class="card-title" style="font-size:12px;color:var(--amber);margin-bottom:10px">⚠ Cảnh báo Độ ẩm Kho (Kett RS232 auto-read)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vị trí kho</th><th>Lot</th><th>Kett đọc</th><th>% Ẩm</th><th>Ngưỡng</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="font-size:11px">KNL/SILO-1</td>
+            <td style="font-size:10px;font-family:var(--mono)">IR-2025-09-15-NHO002</td>
+            <td style="font-size:11px;font-family:var(--mono)">168</td>
+            <td style="font-size:11px;font-weight:600;color:var(--amber)">14.4%</td>
+            <td style="font-size:11px">≤13%</td>
+            <td><span class="chip chip-amber">CẢNH BÁO</span></td>
+            <td><button class="btn btn-ghost" style="font-size:10px;padding:3px 8px">→ Sấy ngay</button></td>
+          </tr>
+          <tr>
+            <td style="font-size:11px">KNL/PAL-05</td>
+            <td style="font-size:10px;font-family:var(--mono)">IR-2025-09-18-NHO004</td>
+            <td style="font-size:11px;font-family:var(--mono)">148</td>
+            <td style="font-size:11px;font-weight:600;color:var(--green)">12.9%</td>
+            <td style="font-size:11px">≤13%</td>
+            <td><span class="chip chip-green">OK</span></td>
+            <td style="color:var(--dim);font-size:10px">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     VIEW 10: DASHBOARD
+══════════════════════════════════════════════ -->
+<div class="view" id="view-dashboard">
+<div class="view-scroll">
+  <div class="page-header">
+    <div class="page-title">Dashboard BI — Tổng quan sản xuất</div>
+    <div class="page-sub">Real-time · Niên vụ 2025 · Cập nhật: hôm nay 14:32</div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">1.247t</div><div class="stat-lbl">Sản lượng tháng 9</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--blue)">91.2%</div><div class="stat-lbl">Yield tổng (NL → TP)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--amber)">5.4%</div><div class="stat-lbl">Tỷ lệ lô Rework</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">1.1%</div><div class="stat-lbl">Tỷ lệ lô Reject</div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:14px">
+    <!-- Yield by GMP chart (CSS bars) -->
+    <div class="card">
+      <div class="card-title" style="font-size:12px;margin-bottom:14px">Yield theo công đoạn (Tháng 9)</div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP03 Sấy</span>
+          <span style="font-family:var(--mono);color:var(--green)">98.2%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:98%;background:var(--green)"></div></div>
+      </div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP04 Tạp chất</span>
+          <span style="font-family:var(--mono);color:var(--green)">98.0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:98%;background:var(--green)"></div></div>
+      </div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP06 Sàng cỡ</span>
+          <span style="font-family:var(--mono);color:var(--amber)">94.6%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:94.6%;background:var(--amber)"></div></div>
+      </div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP08 Trọng lượng</span>
+          <span style="font-family:var(--mono);color:var(--green)">96.1%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:96.1%;background:var(--green)"></div></div>
+      </div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP10 Bắn màu</span>
+          <span style="font-family:var(--mono);color:var(--amber)">93.8%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:93.8%;background:var(--amber)"></div></div>
+      </div>
+      <div style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <span style="color:var(--muted)">GMP11 Đánh bóng</span>
+          <span style="font-family:var(--mono);color:var(--green)">97.4%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:97.4%;background:var(--green)"></div></div>
+      </div>
+    </div>
+
+    <!-- Top KPI by supplier -->
+    <div class="card">
+      <div class="card-title" style="font-size:12px;margin-bottom:12px">Chất lượng theo nông hộ</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nông hộ</th><th>Số lô</th><th>Pass rate</th><th>% Defect TB</th><th>Rating</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:11px">NHO-001 · Nguyễn Văn Hùng</td><td style="font-size:11px">12</td><td style="font-size:11px;color:var(--green)">100%</td><td style="font-size:11px">4.8%</td><td><span class="chip chip-green">A+</span></td></tr>
+            <tr><td style="font-size:11px">NHO-002 · Trần Thị Loan</td><td style="font-size:11px">8</td><td style="font-size:11px;color:var(--green)">87.5%</td><td style="font-size:11px">6.2%</td><td><span class="chip chip-blue">A</span></td></tr>
+            <tr><td style="font-size:11px">NHO-047 · Trần Văn Khoa</td><td style="font-size:11px">2</td><td style="font-size:11px;color:var(--amber)">50%</td><td style="font-size:11px">9.1%</td><td><span class="chip chip-amber">B</span></td></tr>
+            <tr><td style="font-size:11px">NHO-048 · Lê Thị Minh</td><td style="font-size:11px">5</td><td style="font-size:11px;color:var(--green)">80%</td><td style="font-size:11px">7.4%</td><td><span class="chip chip-blue">A</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tồn kho by grade -->
+  <div class="card">
+    <div class="card-title" style="font-size:12px;margin-bottom:12px">Tồn kho thành phẩm theo Grade & Chứng nhận</div>
+    <div class="grid3">
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center">
+        <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--green);margin-bottom:4px">42.6t</div>
+        <div style="font-size:11px;font-weight:500;margin-bottom:4px">S18 · Grade 1</div>
+        <span class="chip chip-green">4C + RA</span>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center">
+        <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--blue);margin-bottom:4px">28.4t</div>
+        <div style="font-size:11px;font-weight:500;margin-bottom:4px">S16 · Grade 1</div>
+        <span class="chip chip-blue">4C</span>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center">
+        <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--amber);margin-bottom:4px">21.0t</div>
+        <div style="font-size:11px;font-weight:500;margin-bottom:4px">S13 · Grade 2</div>
+        <span class="chip chip-dim">Không</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const view = document.getElementById('view-'+id);
+  if(view) view.classList.add('active');
+  const tab = document.querySelector('[data-tab="'+id+'"]');
+  if(tab) tab.classList.add('active');
+}
+// Ensure initial tab state
+document.addEventListener('DOMContentLoaded', function(){
+  // keep the first .tab with .active state if present, otherwise show 'uc'
+  const activeTab = document.querySelector('.tab.active') || document.querySelector('[data-tab="uc"]');
+  if(activeTab) switchTab(activeTab.getAttribute('data-tab'));
+});
+</script>
+</body>
+</html>
