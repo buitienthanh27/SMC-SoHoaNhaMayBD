@@ -1,9 +1,9 @@
-# MÔ TẢ CHỨC NĂNG MODULE — CPNX-MES v1.1
+# MÔ TẢ CHỨC NĂNG MODULE — CPNX-MES v1.2
 
 **Dự án:** Số hóa Nhà máy Chế biến Cà phê Nhân Xanh  
 **Khách hàng:** SMC (Công ty con của Simexco)  
-**Phiên bản:** v1.1 — 19/05/2026  
-**Cập nhật:** Bổ sung WIP, Xuất ước tính, Sơ đồ kho, Chuyển kho, Đối chiếu tồn kho
+**Phiên bản:** v1.2 — 19/05/2026  
+**Cập nhật:** Bổ sung chi tiết Lô xuất hàng (CargoList, Container, Booking) từ Q&A #11
 
 ---
 
@@ -321,16 +321,86 @@ Chênh lệch ≤2%: Auto approve | >2%: KCS Leader duyệt
 
 ---
 
-### 4.3 Lệnh xuất hàng
+### 4.3 Lệnh xuất hàng (Lô xuất / CargoList) ★ CẬP NHẬT
 
 **Vị trí:** Sidebar > ĐÓNG GÓI & XUẤT > Lệnh xuất hàng  
-**Use Case:** UC-60
+**Use Case:** UC-50, UC-51
+
+#### Vấn đề giải quyết
+- Khách hàng cần quản lý toàn bộ quy trình xuất khẩu từ hợp đồng → container → tàu
+- Cần truy xuất ngược từ lô xuất về nguồn gốc vườn (EUDR compliance)
+- Nhiều chứng từ cần liên kết: Invoice, B/L, C/O, Phyto
+
+#### Mô hình dữ liệu (Cập nhật từ khảo sát Q&A #11)
+
+```
+┌───────────────┐     ┌───────────────┐     ┌───────────────┐
+│   CONTRACT    │ ──▶ │  CARGO LIST   │ ──▶ │   BOOKING     │
+│   (Hợp đồng)  │     │  (Lô xuất)    │     │  (Tàu/Vessel) │
+└───────────────┘     └───────┬───────┘     └───────────────┘
+                              │
+           ┌──────────────────┼──────────────────┐
+           ▼                  ▼                  ▼
+    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+    │ CONTAINER 1 │    │ CONTAINER 2 │    │ CONTAINER N │
+    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘
+           │                  │                  │
+           ▼                  ▼                  ▼
+    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+    │   ITEMS     │    │   ITEMS     │    │   ITEMS     │
+    │ + BAG_QRs   │    │ + BAG_QRs   │    │ + BAG_QRs   │
+    └─────────────┘    └─────────────┘    └─────────────┘
+```
 
 #### Chức năng chính
-- Tạo Dispatch Order (DO) theo PO của khách hàng
-- Chọn bao từ kho (theo FIFO hoặc theo yêu cầu)
-- In chứng từ: Packing List, Certificate of Origin, Phyto, EUDR compliance
-- Gán Container ID, theo dõi đến cảng
+
+| Màn hình | Chức năng |
+|----------|-----------|
+| **Danh sách lô xuất** | Grid hiển thị: Mã lô, Khách hàng, Container, Trạng thái, ETD |
+| **Tạo lô xuất mới** | Chọn hợp đồng → Nhập booking → Assign container |
+| **Chi tiết lô xuất** | Tab: Thông tin chung / Container / Items / Chứng từ / EUDR |
+| **Picking hàng** | Quét QR bao hoặc chọn từ kho → link vào CargoListItem |
+| **Đóng container** | Nhập ContNum, SealNum, SealCompany → Chụp ảnh minh chứng |
+| **In chứng từ** | Invoice, Packing List, C/O, Phyto, Bill of Lading |
+
+#### Trường dữ liệu chính
+
+| Nhóm | Trường |
+|------|--------|
+| **Lô xuất** | Code, LotNumber, StartDate, StuffingDate |
+| **Hợp đồng** | Contract.Code, BuyerContractRef, Customer.Name |
+| **Booking** | BookingNo, VesselName, VesselNo, PortOfLoading, PortOfDischarge, FinalDestination, ETD, ETA, ClosingTime |
+| **Container** | ContNum, SealNum, SealCompany, LicensePlate, Lot |
+| **Chứng từ** | InvoiceNum, BillNo (B/L), CoNo, PhytoNo |
+| **Trạng thái** | Status (DRAFT → STUFFED → SHIPPED), StatusEudr (PENDING_DDS → SUBMITTED → APPROVED) |
+| **Phê duyệt** | ApproveAt, ApproveBy |
+
+#### Quy trình nghiệp vụ
+
+```
+1. Tạo CargoList từ Contract
+   └── Link BookingNo (từ hãng tàu)
+
+2. Picking hàng → Quét QR từng bao hoặc chọn lot
+   └── Hệ thống tự tính: net_weight, gross_weight, bag_count
+
+3. Đóng container → Nhập ContNum + SealNum
+   └── Chụp ảnh đóng cont (minh chứng)
+
+4. Hoàn tất chứng từ
+   └── Nhập InvoiceNum, BillNo, CoNo, PhytoNo
+
+5. Nộp EUDR DDS (nếu đi EU)
+   └── Hệ thống export JSON truy xuất → nộp lên portal EU
+
+6. Xuất cảng → Cập nhật Atd, Status = SHIPPED
+```
+
+#### Giá trị kinh doanh
+- **Truy xuất 2 chiều:** Từ CargoList → BAO → LOT → VƯỜN và ngược lại
+- **EUDR compliance:** Mỗi lô xuất có status_eudr riêng, link tới DDS
+- **Giảm sai sót chứng từ:** Tất cả thông tin tập trung 1 nơi
+- **Audit trail:** Biết ai picking, ai đóng cont, khi nào
 
 ---
 

@@ -8,9 +8,9 @@
 | **Phạm vi** | MVP 2 tháng (8 tuần) — Sản xuất → Chế biến → Chấm công |
 | **Người soạn** | BA — Bùi Tiến Thanh |
 | **Ngày soạn** | 08/05/2026 |
-| **Phiên bản** | 1.1 |
-| **Cập nhật** | 18/05/2026 — Bổ sung Quản lý tồn kho linh hoạt, WIP, Reconciliation |
-| **Tài liệu nguồn** | SRS_CPNX_MES_v2.0, KE_HOACH_TRIEN_KHAI_TRUY_XUAT_EUDR.md v1.1 |
+| **Phiên bản** | 1.3 |
+| **Cập nhật** | 19/05/2026 — Bổ sung mô hình Lô xuất hàng (CargoList, Container, Booking) từ khảo sát Q&A #11 |
+| **Tài liệu nguồn** | SRS_CPNX_MES_v2.0, KE_HOACH_TRIEN_KHAI_TRUY_XUAT_EUDR.md v1.2 |
 
 > **Hướng dẫn xem**: Mở file này bằng VS Code với extension *Markdown Preview Mermaid Support* hoặc xem trên GitHub/GitLab — các sơ đồ Mermaid sẽ render trực quan.
 
@@ -72,6 +72,66 @@
 - **Mobile/Tablet**: PWA cùng codebase, offline-first qua ServiceWorker
 - **Auth**: Cookie (Portal) + JWT (API)
 - **Real-time**: SignalR cho cảnh báo CCP và đồng bộ trạng thái lot
+
+### 1.5 Thông tin vận hành từ khảo sát (19/05/2026)
+
+> Kết quả phỏng vấn trực tiếp khách hàng SMC để làm rõ các chi tiết thiết kế.
+
+#### Thông số kỹ thuật cà phê
+
+| Chỉ tiêu | Giá trị | Công thức/Ghi chú |
+|----------|---------|-------------------|
+| 1 m³ | 1.000 lít | Đơn vị quy đổi chuẩn |
+| Bao jumbo | 1,2m × 1,2m × 1,45m = **2,088 m³** | Chứa được 1 tấn cà phê |
+| Mật độ cà phê | ≈ **479 kg/m³** | 1.000 kg ÷ 2,088 m³ |
+| Chênh 1% ẩm | ≈ **11,36 kg/tấn** | Công thức bên dưới |
+
+**Công thức tính chênh lệch khối lượng do độ ẩm:**
+```
+Weight_new = Weight_old × (100 - Moisture_old) / (100 - Moisture_new)
+
+Ví dụ: 1.000 kg ở 13% → sấy xuống 12%
+Weight_new = 1.000 × (100 - 13) / (100 - 12) = 1.000 × 87/88 = 988,64 kg
+Hao hụt do sấy: 1.000 - 988,64 = 11,36 kg
+```
+
+#### Cấu hình vận hành
+
+| Thông tin | Giá trị | Ảnh hưởng thiết kế |
+|-----------|---------|-------------------|
+| Số dây chuyền | **2** | Entity `ProductionLine` (không phải 2 nhà máy) |
+| Nhân sự mỗi ca | **6** người (1 tổ trưởng + 5 công nhân) | Chỉ tổ trưởng cần account |
+| Người nhập liệu | **Tổ trưởng** | Đơn giản hóa UI cho 1 vai trò |
+| Cuối ca | **Chạy hết** hàng trên máy | WIP cuối ca = 0, không cần track |
+| QR trong SX | **KHÔNG** in giữa quá trình | Chỉ in khi đóng bao |
+| Trộn hàng | **CÓ** | `parent_lot_ids[]` bắt buộc lưu |
+| Lot nhiều vị trí | **CÓ** | Quan hệ N-N Lot ↔ StorageLocation |
+
+#### Cấu trúc mã hàng
+
+```
+[GRADE][SIZE][STATE]  →  R118CL, R213ST, R118WP...
+
+GRADE: R1, R2, R3
+SIZE:  13, 16, 18, 20, Bi, LS
+STATE: XO (Xô), ST (Standard), CL (Clean), WP (Wet Polished), NE (Nestle)
+```
+
+#### Loại bao
+
+| Loại | Dung tích | Dùng khi |
+|------|-----------|----------|
+| PP | 60 kg | Bao tiêu chuẩn xuất khẩu |
+| Jumbo/BBOB | 1.000 kg | Container, bulk |
+
+#### Phân quyền (Đơn giản hóa từ 8 → 3)
+
+| Vai trò | Mô tả | Account cần |
+|---------|-------|-------------|
+| Sếp tổng | Full access | Có |
+| Điều hành | Quản đốc + KCS + Kế toán | Có |
+| Nhân viên | Tổ trưởng nhập liệu | Có |
+| Công nhân | Đứng máy | **KHÔNG** cần account |
 - **Object storage**: MinIO on-prem cho ảnh mẫu, file đính kèm
 - **In nhãn**: Zebra ZPL over TCP/IP
 
@@ -863,15 +923,85 @@ silos(id, tenant_id FK, code UK ['S-01'], capacity_kg,
 | default_intended_use | NVARCHAR(20) | | NO | `sale` / `recycle` / `disposal` |
 | default_price_per_kg | DECIMAL(15,0) | | YES | |
 
+#### 5.3.9b `bag_types` — Loại bao (MỚI v1.1)
+
+> **Từ khảo sát 19/05/2026:** Nhà máy sử dụng 2 loại bao chính.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | INT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(20) | UK | NO | `PP60`, `JUMBO1000` |
+| name | NVARCHAR(100) | | NO | `Bao PP 60kg`, `Bao Jumbo 1 tấn` |
+| capacity_kg | DECIMAL(10,2) | | NO | 60.00 hoặc 1000.00 |
+| dimensions | NVARCHAR(50) | | YES | `60x90cm` hoặc `1.2x1.2x1.45m` |
+| volume_m3 | DECIMAL(8,4) | | YES | 2.088 cho jumbo |
+| is_default | BIT | | NO | Loại bao mặc định khi đóng |
+| is_active | BIT | | NO | |
+
+**Dữ liệu mẫu:**
+| code | name | capacity_kg | dimensions | volume_m3 |
+|------|------|-------------|------------|-----------|
+| PP60 | Bao PP 60kg | 60.00 | 60x90cm | NULL |
+| JUMBO1000 | Bao Jumbo 1 tấn | 1000.00 | 1.2x1.2x1.45m | 2.088 |
+
+#### 5.3.9c `product_codes` — Mã hàng (MỚI v1.1)
+
+> **Từ khảo sát 19/05/2026:** Cấu trúc mã hàng = GRADE + SIZE + STATE. Có danh mục sẵn, cho phép thêm mới.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | INT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(20) | UK | NO | `R118CL`, `R213ST`, `R118WP`... |
+| grade | NVARCHAR(10) | | NO | `R1`, `R2`, `R3` |
+| size | NVARCHAR(10) | | NO | `13`, `16`, `18`, `20`, `Bi`, `LS` |
+| state | NVARCHAR(10) | | NO | `XO`, `ST`, `CL`, `WP`, `NE` |
+| description | NVARCHAR(200) | | YES | |
+| is_active | BIT | | NO | |
+| created_at | DATETIME2 | | NO | |
+| created_by | INT | FK | YES | Ai tạo (nếu tự nhập) |
+
+**Quy tắc cấu trúc mã:**
+```
+[GRADE][SIZE][STATE]
+
+Ví dụ:
+  R118CL = R1 (Grade 1) + 18 (Sàng 18) + CL (Clean/Bắn màu)
+  R213ST = R2 (Grade 2) + 13 (Sàng 13) + ST (Standard)
+  R118WP = R1 + 18 + WP (Wet Polished/Đánh bóng ướt)
+```
+
+| Thành phần | Giá trị | Ý nghĩa |
+|------------|---------|---------|
+| GRADE | R1 | Robusta Grade 1 (cao cấp) |
+| | R2 | Robusta Grade 2 (trung bình) |
+| | R3 | Robusta Grade 3 (thấp) |
+| SIZE | 13 | Sàng 13 (hạt nhỏ) |
+| | 16 | Sàng 16 |
+| | 18 | Sàng 18 |
+| | 20 | Sàng 20 (hạt lớn) |
+| | Bi | Cà bi |
+| | LS | Lọt sàng |
+| STATE | XO | Cà Xô (nguyên liệu thô) |
+| | ST | Standard (qua sàng TL, chưa bắn màu) |
+| | CL | Clean (đã bắn màu) |
+| | WP | Wet Polished (đánh bóng ướt) |
+| | NE | Nestle grade |
+
 #### 5.3.10 `employees` & RBAC
+
+> **CẬP NHẬT 19/05/2026:** Đơn giản hóa từ 8 vai trò xuống 3 vai trò theo thực tế vận hành.
 
 ```sql
 employees(id, tenant_id FK, code UK, full_name, phone, role_default,
           shift_default, signature_image_url, is_active)
 
 roles(id, code UK, name)
-   -- 'guard', 'manager', 'worker', 'kcs', 'packer',
-   -- 'accountant', 'director', 'compliance'
+   -- ĐƠN GIẢN HÓA: 3 vai trò chính
+   -- 'director'  : Sếp tổng (full access, phê duyệt tối cao)
+   -- 'operation' : Điều hành (quản đốc, KCS, duyệt chênh lệch)
+   -- 'staff'     : Nhân viên (tổ trưởng nhập liệu, không duyệt)
 
 permissions(id, code UK, name)
    -- 'truck_receipt.create', 'production_lot.split', 'qc.decide', etc.
@@ -880,6 +1010,23 @@ role_permissions(role_id FK, permission_id FK)  -- composite PK
 
 employee_roles(employee_id FK, role_id FK, valid_from, valid_to)  -- composite PK
 ```
+
+**Ma trận quyền (3 vai trò):**
+
+| Quyền | director | operation | staff |
+|-------|----------|-----------|-------|
+| `truck_receipt.create` | ✓ | ✓ | ✓ |
+| `production_lot.create` | ✓ | ✓ | ✓ |
+| `process_run.record` | ✓ | ✓ | ✓ |
+| `qc.decide` | ✓ | ✓ | ✗ |
+| `reconciliation.approve` | ✓ | ✓ | ✗ |
+| `lot.split` | ✓ | ✓ | ✗ |
+| `lot.merge` | ✓ | ✓ | ✗ |
+| `master_data.edit` | ✓ | ✗ | ✗ |
+| `reports.export` | ✓ | ✓ | ✗ |
+| `settings.manage` | ✓ | ✗ | ✗ |
+
+> **Ghi chú:** Công nhân đứng máy KHÔNG cần tài khoản. Chỉ tổ trưởng (staff) nhập liệu.
 
 #### 5.3.11 `erp_mappings` — Cầu nối với ERP
 
@@ -1124,34 +1271,213 @@ bag_items(
 
 **Index**: `IX_inv_warehouse_lot_time`, `IX_inv_bag_item`, `IX_inv_reference`, `IX_inv_from_location` (v1.1), `IX_inv_to_location` (v1.1)
 
-#### 5.4.9 `sales_orders` & `sales_order_items`
+#### 5.4.9 Mô hình Lô xuất hàng (Export Shipment)
 
-```sql
-sales_orders(
-   id BIGINT PK,
-   tenant_id INT FK,
-   code NVARCHAR(40) UK,            -- 'PO-EU-2026-08'
-   customer_name NVARCHAR(200),
-   customer_country NVARCHAR(10),
-   contract_no NVARCHAR(50),
-   container_no NVARCHAR(30),
-   incoterm NVARCHAR(10),           -- 'FOB', 'CIF'
-   phyto_cert_no NVARCHAR(50),
-   ico_mark NVARCHAR(50),
-   status NVARCHAR(20),             -- 'draft/booked/loaded/shipped/cleared'
-   shipped_at DATETIME2,
-   created_at DATETIME2
-)
+> **CẬP NHẬT 19/05/2026**: Thiết kế lại theo cấu trúc nghiệp vụ thực tế từ khảo sát khách hàng SMC. Mô hình bao gồm: Hợp đồng → Đơn hàng (CargoList) → Container → Items.
 
-sales_order_items(
-   id BIGINT PK,
-   sales_order_id BIGINT FK,
-   sku_id INT FK,
-   qty_kg DECIMAL(12,2),
-   bag_count INT,
-   unit_price DECIMAL(15,2),
-   currency NVARCHAR(5)
-)
+**Sơ đồ quan hệ:**
+
+```mermaid
+erDiagram
+    customers ||--o{ contracts : has
+    contracts ||--o{ contract_items : contains
+    contract_items }o--|| products : references
+    
+    cargo_lists }o--|| contracts : fulfills
+    cargo_lists ||--o{ cargo_list_containers : has
+    cargo_list_containers }o--|| export_containers : uses
+    cargo_list_containers ||--o{ cargo_list_items : contains
+    cargo_list_items }o--|| contract_items : from
+    cargo_list_items }o--o{ bag_items : picks
+    
+    cargo_lists }o--o| bookings : assigned
+```
+
+##### 5.4.9a `customers` — Khách hàng
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | INT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(20) | UK | NO | Mã khách hàng |
+| name | NVARCHAR(200) | | NO | Tên công ty |
+| country | NVARCHAR(50) | | YES | Quốc gia |
+| address | NVARCHAR(500) | | YES | Địa chỉ |
+| contact_person | NVARCHAR(100) | | YES | Người liên hệ |
+| contact_email | NVARCHAR(100) | | YES | |
+| contact_phone | NVARCHAR(20) | | YES | |
+| is_active | BIT | | NO | Default 1 |
+| created_at | DATETIME2 | | NO | |
+
+##### 5.4.9b `contracts` — Hợp đồng xuất khẩu
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(40) | UK | NO | Số hợp đồng nội bộ `HD-2026-001` |
+| buyer_contract_ref | NVARCHAR(50) | | YES | Số HĐ phía khách (BuyerContractRef) |
+| customer_id | INT | FK → customers | NO | |
+| incoterm | NVARCHAR(10) | | YES | `FOB`, `CIF`, `CFR` |
+| total_qty_kg | DECIMAL(14,2) | | YES | Tổng khối lượng HĐ |
+| currency | NVARCHAR(5) | | NO | Default `USD` |
+| unit_price | DECIMAL(12,4) | | YES | Giá/kg |
+| sign_date | DATE | | YES | Ngày ký |
+| valid_until | DATE | | YES | Hiệu lực đến |
+| status | NVARCHAR(20) | | NO | `DRAFT/ACTIVE/COMPLETED/CANCELLED` |
+| created_at | DATETIME2 | | NO | |
+| created_by_employee_id | INT | FK → employees | NO | |
+
+##### 5.4.9c `contract_items` — Chi tiết hợp đồng theo sản phẩm
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| contract_id | BIGINT | FK → contracts | NO | |
+| product_id | INT | FK → products | NO | Mã hàng (R118CL, R213ST...) |
+| qty_kg | DECIMAL(14,2) | | NO | Khối lượng theo HĐ |
+| qty_fulfilled_kg | DECIMAL(14,2) | | NO | Đã giao |
+| unit_price | DECIMAL(12,4) | | YES | Giá riêng nếu khác HĐ |
+| note | NVARCHAR(500) | | YES | |
+
+##### 5.4.9d `bookings` — Thông tin booking tàu
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| booking_no | NVARCHAR(50) | UK | NO | Số booking hãng tàu |
+| vessel_name | NVARCHAR(100) | | YES | Tên tàu |
+| vessel_no | NVARCHAR(50) | | YES | Số hiệu chuyến (voyage) |
+| port_of_loading | NVARCHAR(100) | | YES | Cảng xếp hàng (VD: `Cat Lai`) |
+| port_of_discharge | NVARCHAR(100) | | YES | Cảng dỡ hàng |
+| final_destination | NVARCHAR(100) | | YES | Điểm đến cuối (nếu khác POD) |
+| etd | DATETIME2 | | YES | Estimated Time of Departure |
+| eta | DATETIME2 | | YES | Estimated Time of Arrival |
+| atd | DATETIME2 | | YES | Actual Time of Departure |
+| closing_time | DATETIME2 | | YES | Giờ đóng cont tại cảng |
+| shipping_line | NVARCHAR(100) | | YES | Hãng tàu |
+| created_at | DATETIME2 | | NO | |
+
+##### 5.4.9e `cargo_lists` — Lô xuất hàng (CargoList)
+
+> **Entity chính**: Đại diện cho 1 lô hàng xuất, có thể chứa nhiều container, thuộc 1 hợp đồng, link tới 1 booking.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(40) | UK | NO | Mã lô xuất `LX-2026-05-001` |
+| lot_number | NVARCHAR(50) | | YES | Số lô phía khách (LotNumber) |
+| contract_id | BIGINT | FK → contracts | NO | Hợp đồng gốc |
+| booking_id | BIGINT | FK → bookings | YES | Booking tàu |
+| start_date | DATE | | YES | Ngày bắt đầu chuẩn bị |
+| stuffing_date | DATE | | YES | Ngày đóng hàng vào container |
+| invoice_num | NVARCHAR(50) | | YES | Số invoice thương mại |
+| bill_no | NVARCHAR(50) | | YES | Số vận đơn B/L |
+| co_no | NVARCHAR(50) | | YES | Số C/O (Certificate of Origin) |
+| phyto_no | NVARCHAR(50) | | YES | Số Phytosanitary Certificate |
+| ico_mark | NVARCHAR(50) | | YES | ICO coffee mark |
+| total_net_kg | DECIMAL(14,2) | | YES | Tổng tịnh (kg) |
+| total_gross_kg | DECIMAL(14,2) | | YES | Tổng bì (kg) |
+| total_bags | INT | | YES | Tổng số bao |
+| status | NVARCHAR(20) | | NO | Trạng thái chính |
+| status_draft | NVARCHAR(20) | | YES | Trạng thái nháp nội bộ |
+| status_eudr | NVARCHAR(20) | | YES | Trạng thái EUDR DDS |
+| eudr_dds_ref | NVARCHAR(100) | | YES | Reference từ hệ thống EUDR |
+| note | NVARCHAR(1000) | | YES | |
+| created_at | DATETIME2 | | NO | |
+| created_by_employee_id | INT | FK → employees | NO | |
+| approved_at | DATETIME2 | | YES | Ngày duyệt |
+| approved_by_employee_id | INT | FK → employees | YES | Người duyệt |
+
+**Giá trị `status`:**
+- `DRAFT` — Đang lập
+- `PICKING` — Đang picking hàng
+- `STUFFED` — Đã đóng cont
+- `SHIPPED` — Đã xuất cảng
+- `DELIVERED` — Đã giao khách
+- `CLEARED` — Hoàn thành
+
+**Giá trị `status_eudr`:**
+- `NOT_REQUIRED` — Không cần EUDR
+- `PENDING_DDS` — Chờ nộp DDS
+- `DDS_SUBMITTED` — Đã nộp
+- `DDS_APPROVED` — Đã duyệt
+
+##### 5.4.9f `export_containers` — Container xuất
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| cont_num | NVARCHAR(20) | UK | NO | Số container (MSKU1234567) |
+| cont_type | NVARCHAR(10) | | NO | `20DC`, `40HC` |
+| seal_num | NVARCHAR(30) | | YES | Số seal hải quan |
+| seal_company | NVARCHAR(100) | | YES | Công ty đóng seal |
+| license_plate | NVARCHAR(20) | | YES | Biển số xe kéo |
+| tare_weight_kg | DECIMAL(10,2) | | YES | Khối lượng vỏ cont |
+| max_payload_kg | DECIMAL(10,2) | | YES | Tải trọng tối đa |
+| created_at | DATETIME2 | | NO | |
+
+##### 5.4.9g `cargo_list_containers` — Link CargoList ↔ Container
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| cargo_list_id | BIGINT | FK → cargo_lists | NO | |
+| container_id | BIGINT | FK → export_containers | NO | |
+| lot_in_cont | NVARCHAR(50) | | YES | Số lô trong cont (Lot) |
+| net_weight_kg | DECIMAL(12,2) | | YES | Tịnh trong cont này |
+| gross_weight_kg | DECIMAL(12,2) | | YES | Bì trong cont này |
+| bag_count | INT | | YES | Số bao trong cont này |
+| stuffing_at | DATETIME2 | | YES | Thời điểm đóng cont |
+| stuffing_by_employee_id | INT | FK → employees | YES | |
+| photo_urls | NVARCHAR(MAX) | | YES | Ảnh đóng cont (CSV URL) |
+
+**Index**: `IX_clc_cargo_list`, `IX_clc_container`
+
+##### 5.4.9h `cargo_list_items` — Chi tiết sản phẩm trong lô xuất
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| cargo_list_container_id | BIGINT | FK → cargo_list_containers | NO | Container chứa |
+| contract_item_id | BIGINT | FK → contract_items | NO | Mục HĐ tương ứng |
+| product_id | INT | FK → products | NO | Mã hàng |
+| net_weight_kg | DECIMAL(12,2) | | NO | Khối lượng tịnh |
+| gross_weight_kg | DECIMAL(12,2) | | YES | Khối lượng bì |
+| bag_count | INT | | NO | Số bao |
+| bag_type | NVARCHAR(20) | | NO | `PP60`, `JUMBO1000` |
+| lot_ids | NVARCHAR(MAX) | | YES | JSON array lot nguồn |
+| moisture_pct | DECIMAL(4,2) | | YES | Độ ẩm xuất |
+| screen_info | NVARCHAR(50) | | YES | Thông số sàng |
+| created_at | DATETIME2 | | NO | |
+
+**Index**: `IX_cli_container`, `IX_cli_product`, `IX_cli_contract_item`
+
+##### 5.4.9i `cargo_list_bag_items` — Link chi tiết bao xuất (truy xuất)
+
+> Bảng linking để truy xuất từ bao QR → lô xuất
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| cargo_list_item_id | BIGINT | FK → cargo_list_items | NO | |
+| bag_item_id | BIGINT | FK → bag_items | NO | QR bao cụ thể |
+| picked_at | DATETIME2 | | NO | Thời điểm pick |
+| picked_by_employee_id | INT | FK → employees | YES | |
+
+**Index**: `IX_clbi_item`, `IX_clbi_bag`
+
+**Truy xuất 2 chiều:**
+```
+Forward:  bag_items.qr_code → cargo_list_bag_items → cargo_list_items 
+          → cargo_list_containers → cargo_lists → bookings/contracts
+          
+Backward: cargo_lists.code → cargo_list_containers → cargo_list_items 
+          → cargo_list_bag_items → bag_items → process_runs → production_lots 
+          → truck_receipts → fms_plot
 ```
 
 ### 5.x Chi tiết các bảng INVENTORY & WIP (v1.1)
@@ -1159,6 +1485,8 @@ sales_order_items(
 #### 5.x.1 `machine_wips` — Hàng tồn trên máy (Work In Progress)
 
 > **Mới v1.1**: Theo dõi hàng đang chế biến trên máy, chưa ra thành phẩm.
+>
+> **CẬP NHẬT 19/05/2026**: Nhà máy SMC **chạy hết ca** — khi dừng máy phải chạy hết hàng trên băng tải. **WIP cuối ca = 0**, do đó bảng này đơn giản hóa: chỉ track trong khi đang chạy, không cần reconcile cuối ca.
 
 | Cột | Type | Key | Null | Mô tả |
 |---|---|---|---|---|
@@ -1671,9 +1999,16 @@ gantt
 | Version | Ngày | Người sửa | Nội dung |
 |---|---|---|---|
 | 1.0 | 08/05/2026 | BA Bùi Tiến Thanh | Khởi tạo — Use Case + Data Flow + ERD + Phase plan |
+| 1.1 | 18/05/2026 | BA Bùi Tiến Thanh | Bổ sung quản lý tồn kho linh hoạt, WIP, Reconciliation |
+| 1.2 | 19/05/2026 | BA Bùi Tiến Thanh | Bổ sung từ khảo sát khách hàng: |
+| | | | • Thông số kỹ thuật (mật độ cà phê, công thức chênh lệch ẩm) |
+| | | | • Master data: `bag_types`, `product_codes` |
+| | | | • Đơn giản hóa vai trò: 8 → 3 (director, operation, staff) |
+| | | | • Cập nhật WIP: SMC chạy hết ca, WIP cuối ca = 0 |
+| | | | • Cấu hình: 2 dây chuyền, 6 người/ca, chỉ tổ trưởng nhập liệu |
 
 ---
 
 *— Hết tài liệu —*
 
-*Thiết kế hệ thống · CPNX-MES MVP · v1.0 · 08/05/2026 · Nội bộ EcoTech2A*
+*Thiết kế hệ thống · CPNX-MES MVP · v1.2 · 19/05/2026 · Nội bộ EcoTech2A*

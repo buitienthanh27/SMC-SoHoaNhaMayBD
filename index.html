@@ -976,8 +976,9 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <div class="sidebar-section">
       <div class="sidebar-section-title">ĐÓNG GÓI &amp; XUẤT</div>
       <div class="nav-item" data-view="packing"><span class="ic"><i class="bi bi-bag-check"></i></span><span class="nav-label">Đóng bao &amp; In nhãn</span></div>
-      <div class="nav-item" data-view="estimate-out"><span class="ic"><i class="bi bi-calculator"></i></span><span class="nav-label">Xuất hàng ước tính</span><span class="nav-badge green">MỚI</span></div>
-      <div class="nav-item" data-view="dispatch"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span class="nav-label">Lệnh xuất hàng</span></div>
+      <div class="nav-item" data-view="estimate-out"><span class="ic"><i class="bi bi-calculator"></i></span><span class="nav-label">Xuất hàng ước tính</span></div>
+      <div class="nav-item" data-view="contracts"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hợp đồng xuất khẩu</span></div>
+      <div class="nav-item" data-view="dispatch"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span class="nav-label">Lô xuất hàng</span><span class="nav-badge green">MỚI</span></div>
     </div>
 
     <div class="sidebar-section">
@@ -2071,63 +2072,227 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <section class="view" id="view-planning">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Kế hoạch ca · Điều phối sản xuất <span class="chip chip-dim text-mono">UC-10</span></h1>
-          <div class="page-sub">Quản đốc gán lot vào máy và nhân lực · Worker check-in máy đầu ca → tự biết việc cần làm</div>
+          <h1 class="page-title">Kế hoạch ca · Điều phối sản xuất <span class="chip chip-dim text-mono">UC-10/11</span></h1>
+          <div class="page-sub">Số hóa kế hoạch Zalo → Lệnh SX theo format NM1/NM2/MẪU/TỊNH-XUẤT · Worker check-in máy đầu ca</div>
         </div>
         <div class="page-actions">
-          <button class="btn-soft"><i class="bi bi-calendar3"></i>Ca sáng · 07/05/2026</button>
-          <button class="btn-green"><i class="bi bi-plus"></i>Gán mẻ mới</button>
+          <button class="btn-soft"><i class="bi bi-calendar3"></i> 14/05/2026</button>
+          <button class="btn-soft"><i class="bi bi-clock"></i> Ca sáng</button>
+          <button class="btn-green"><i class="bi bi-plus"></i> Tạo kế hoạch mới</button>
         </div>
       </div>
 
+      <!-- KẾ HOẠCH NGÀY - Format Zalo -->
+      <div class="card-d hl mb-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-chat-square-text-fill"></i></span> KẾ HOẠCH — 14/05/2026 <span class="chip chip-green ms-2">Đã phát hành</span></h5>
+        <div class="card-d-sub">Format Zalo → số hóa thành Production Orders · Quản đốc tạo, hệ thống tự gán vào bảng phân ca</div>
 
-      <div class="card-d">
-        <h5 class="card-d-title"><span class="ic"><i class="bi bi-grid-3x2-gap"></i></span>Bảng phân ca — gán Worker × Máy × Lot</h5>
-        <table class="tbl">
-          <thead><tr><th>Máy</th><th>Loại</th><th>Stage auto-detect</th><th>Worker</th><th>Lot đang xử lý</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">DRY-02</td><td>Máy sấy</td><td><span class="chip chip-red">GMP03 · CCP-1</span></td><td>Nguyễn Văn Thành</td><td class="mono">LOT-...007</td><td><div>52% (2:35h / 5h)</div><div class="bar"><div class="bar-fill" style="width:52%"></div></div></td><td><span class="chip chip-green">Đang chạy</span></td></tr>
-            <tr><td class="mono">SCR-01</td><td>Sàng tách tạp</td><td><span class="chip chip-blue">GMP04</span></td><td>Phạm Hoàng</td><td class="mono">LOT-...006</td><td><div>78%</div><div class="bar"><div class="bar-fill" style="width:78%"></div></div></td><td><span class="chip chip-green">Đang chạy</span></td></tr>
-            <tr><td class="mono">KT-12</td><td>Sàng phân cỡ</td><td><span class="chip chip-blue">GMP06</span></td><td>Trần Văn Mạnh</td><td class="mono">LOT-...005</td><td>Sắp đến lượt</td><td><span class="chip chip-amber">Chờ đến lượt</span></td></tr>
-            <tr><td class="mono">CS-01</td><td>Color sorter</td><td><span class="chip chip-red">GMP10 · CCP-3</span></td><td>—</td><td class="mono">—</td><td>—</td><td><span class="chip chip-dim">Nghỉ</span></td></tr>
-            <tr><td class="mono">CS-02</td><td>Color sorter</td><td><span class="chip chip-red">GMP10 · CCP-3</span></td><td>Lê Đức Anh</td><td class="mono">LOT-...004-S18</td><td><div>33%</div><div class="bar"><div class="bar-fill amber" style="width:33%"></div></div></td><td><span class="chip chip-amber">Yield thấp</span></td></tr>
-            <tr><td class="mono">POL-01</td><td>Đánh bóng</td><td><span class="chip chip-blue">GMP11</span></td><td>Đỗ Quang</td><td class="mono">LOT-...003-S16</td><td><div>91%</div><div class="bar"><div class="bar-fill" style="width:91%"></div></div></td><td><span class="chip chip-green">Đang chạy</span></td></tr>
-            <tr><td class="mono">HPK-01</td><td>Bàn nhặt tay</td><td><span class="chip chip-blue">GMP13b · Final Visual</span></td><td>Lê Hà · Phạm Linh · Trần Yến</td><td class="mono">LOT-...002-S18</td><td><div>62%</div><div class="bar"><div class="bar-fill" style="width:62%"></div></div></td><td><span class="chip chip-green">Đang chạy</span></td></tr>
-          </tbody>
-        </table>
+        <div class="row g-3 mt-2">
+          <!-- NM1 - Dây chuyền 1 -->
+          <div class="col-lg-6">
+            <div style="background:var(--brand-50);border-radius:8px;padding:16px;border-left:4px solid var(--brand-500)">
+              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:var(--brand-600);margin-bottom:12px"><i class="bi bi-1-circle-fill me-1"></i> NM1 — Dây chuyền 1 (Máy bắn màu đa sắc)</h6>
+
+              <div class="mb-2" style="background:#fff;padding:10px 12px;border-radius:6px;font-size:12px;border:1px solid var(--ink-200)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:var(--coffee-100);padding:2px 6px;border-radius:4px;font-size:11px">18XO/NM1 → NẠP WP</code>
+                    <div class="mt-1"><span class="chip chip-blue" style="font-size:10px">18WP</span> <span class="chip chip-dim" style="font-size:10px">-BB1200</span></div>
+                  </div>
+                  <span class="chip chip-green" style="font-size:10px"><i class="bi bi-check"></i> Đang chạy</span>
+                </div>
+              </div>
+
+              <div class="mb-2" style="background:#fff;padding:10px 12px;border-radius:6px;font-size:12px;border:1px solid var(--ink-200)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:var(--coffee-100);padding:2px 6px;border-radius:4px;font-size:11px">16XO/NM1 → BẮN MÀU 2 LẦN</code>
+                    <div class="mt-1"><span class="chip chip-blue" style="font-size:10px">16CL</span> <span class="chip chip-dim" style="font-size:10px">-BBB1.0-UCC</span></div>
+                    <div class="muted mt-1" style="font-size:10px"><i class="bi bi-clipboard-check"></i> NU&lt;2%, Lỗi&lt;6.5%</div>
+                  </div>
+                  <span class="chip chip-amber" style="font-size:10px"><i class="bi bi-hourglass-split"></i> Chờ</span>
+                </div>
+              </div>
+
+              <div class="mb-2" style="background:#fff;padding:10px 12px;border-radius:6px;font-size:12px;border:1px solid var(--ink-200)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:var(--amber-dim);padding:2px 6px;border-radius:4px;font-size:11px">XỬ LÝ 18LSWP → 16WP</code>
+                    <div class="muted mt-1" style="font-size:10px"><i class="bi bi-recycle"></i> Tái chế lọt sàng</div>
+                  </div>
+                  <span class="chip chip-dim" style="font-size:10px">Phụ thuộc</span>
+                </div>
+              </div>
+
+              <div style="background:#fff;padding:10px 12px;border-radius:6px;font-size:12px;border:1px solid var(--ink-200)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:var(--coffee-100);padding:2px 6px;border-radius:4px;font-size:11px">18XO → BẮN MÀU 2 LẦN</code>
+                    <div class="mt-1"><span class="chip chip-blue" style="font-size:10px">18CL</span> <span class="chip chip-dim" style="font-size:10px">-BBA1.3-ALJAWHARA-260t</span></div>
+                    <div class="muted mt-1" style="font-size:10px"><i class="bi bi-clipboard-check"></i> NU&lt;3%, Tiêu chuẩn cơ lý</div>
+                  </div>
+                  <span class="chip chip-dim" style="font-size:10px">Chưa bắt đầu</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NM2 - Dây chuyền 2 -->
+          <div class="col-lg-6">
+            <div style="background:var(--navy-500);background:linear-gradient(135deg, #0e3a6b 0%, #082855 100%);border-radius:8px;padding:16px;color:#fff">
+              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:rgba(255,255,255,.7);margin-bottom:12px"><i class="bi bi-2-circle-fill me-1"></i> NM2 — Dây chuyền 2 (Máy bắn màu đơn sắc)</h6>
+
+              <div class="mb-2" style="background:rgba(255,255,255,.1);padding:10px 12px;border-radius:6px;font-size:12px;backdrop-filter:blur(10px)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:rgba(255,255,255,.2);padding:2px 6px;border-radius:4px;font-size:11px;color:#fff">13XO+16XO/NM2+BIST → BẮN MÀU HẠT ĐEN</code>
+                    <div class="mt-1"><span class="chip" style="font-size:10px;background:rgba(255,255,255,.2)">R2NE</span> <span class="chip" style="font-size:10px;background:rgba(255,255,255,.1)">-BBB1.0-NESTRADE</span></div>
+                    <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:4px"><i class="bi bi-patch-check"></i> Tiêu chuẩn Nestle</div>
+                  </div>
+                  <span class="chip chip-green" style="font-size:10px"><i class="bi bi-check"></i> Đang chạy</span>
+                </div>
+              </div>
+
+              <div class="mb-2" style="background:rgba(255,255,255,.1);padding:10px 12px;border-radius:6px;font-size:12px;backdrop-filter:blur(10px)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:rgba(255,255,255,.2);padding:2px 6px;border-radius:4px;font-size:11px;color:#fff">R4ST</code>
+                    <div class="mt-1"><span class="chip" style="font-size:10px;background:rgba(255,255,255,.2)">R4ST</span> <span class="chip" style="font-size:10px;background:rgba(255,255,255,.1)">-BBB1.0-NHẬT QUANG-60T</span></div>
+                    <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:4px"><i class="bi bi-rulers"></i> TC=7, ĐV=35-80/13-90/11, 610g/l</div>
+                  </div>
+                  <span class="chip chip-amber" style="font-size:10px"><i class="bi bi-hourglass-split"></i> Chờ</span>
+                </div>
+              </div>
+
+              <div style="background:rgba(255,255,255,.1);padding:10px 12px;border-radius:6px;font-size:12px;backdrop-filter:blur(10px)">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <code style="background:rgba(255,255,255,.2);padding:2px 6px;border-radius:4px;font-size:11px;color:#fff">R3ST</code>
+                    <div class="mt-1"><span class="chip" style="font-size:10px;background:rgba(255,255,255,.2)">R3ST</span> <span class="chip" style="font-size:10px;background:rgba(255,255,255,.1)">-BBB1.0-CCL</span></div>
+                    <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:4px"><i class="bi bi-rulers"></i> TC=3, ĐV=25-80/13</div>
+                  </div>
+                  <span class="chip chip-dim" style="font-size:10px">Chưa bắt đầu</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MẪU & TỊNH-XUẤT -->
+        <div class="row g-3 mt-2">
+          <div class="col-lg-6">
+            <div style="background:var(--teal-dim);border-radius:8px;padding:16px;border-left:4px solid var(--teal)">
+              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:var(--teal);margin-bottom:12px"><i class="bi bi-3-circle-fill me-1"></i> MẪU — Lấy mẫu gửi khách duyệt</h6>
+              <table class="tbl" style="font-size:11px">
+                <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Số lot</th><th>TT</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">16CL</td><td>ITOCHU</td><td class="mono">4</td><td><span class="chip chip-green" style="font-size:9px">Đã lấy</span></td></tr>
+                  <tr><td class="mono">R2NE</td><td>NE/ETG</td><td class="mono">6</td><td><span class="chip chip-amber" style="font-size:9px">Đang lấy</span></td></tr>
+                  <tr><td class="mono">16ST</td><td>PSS/NAMYANG</td><td class="mono">16</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
+                  <tr><td class="mono">R3ST</td><td>PSS/CCL</td><td class="mono">2</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div style="background:var(--purple-dim);border-radius:8px;padding:16px;border-left:4px solid var(--purple)">
+              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:var(--purple);margin-bottom:12px"><i class="bi bi-4-circle-fill me-1"></i> TỊNH — XUẤT (Đóng gói xuất khẩu)</h6>
+              <table class="tbl" style="font-size:11px">
+                <thead><tr><th>Sản phẩm</th><th>Bao</th><th>Khách hàng</th><th>KL (tấn)</th><th>TT</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">16CL</td><td>JBA70</td><td>MARUBENI</td><td class="mono">59.76</td><td><span class="chip chip-green" style="font-size:9px">Xong</span></td></tr>
+                  <tr><td class="mono">18CL</td><td>JBA70</td><td>EFICO</td><td class="mono">19.2</td><td><span class="chip chip-amber" style="font-size:9px">Đang</span></td></tr>
+                  <tr><td class="mono">16ST</td><td>JBA70</td><td>EFICO</td><td class="mono">38.4</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
+                  <tr><td class="mono">R2NE</td><td>Bulk</td><td>NE/JAPAN</td><td class="mono">100</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- LỆNH SẢN XUẤT (Production Order) -->
-      <div class="card-d mt-3 hl">
-        <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard2-pulse-fill"></i></span>Lệnh sản xuất (Production Order) — Quản đốc khởi tạo từ kho NL</h5>
-        <div class="card-d-sub">Mỗi lệnh = NL từ silo/kho → dây chuyền → SKU đầu ra · gán automatic vào Bảng phân ca ở trên · theo dõi hao hụt từng công đoạn theo thời gian thực</div>
+      <!-- BẢNG PHÂN CA -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-grid-3x2-gap"></i></span>Bảng phân ca — Worker × Máy × Lot (tự động gán từ kế hoạch)</h5>
         <table class="tbl">
-          <thead><tr><th>Mã lệnh</th><th>Khởi tạo</th><th>NL nguồn</th><th>Dây chuyền</th><th>SKU đầu ra dự kiến</th><th>Yield kỳ vọng</th><th>Tiến độ</th><th></th></tr></thead>
+          <thead><tr><th>Máy</th><th>Loại</th><th>Stage</th><th>Tổ trưởng</th><th>Lot đang xử lý</th><th>Lệnh SX</th><th>Tiến độ</th><th>TT</th></tr></thead>
           <tbody>
-            <tr><td class="mono">PO-2026-05-07-003</td><td>Demo User · 09:00</td><td class="mono">Silo S-01 · 5.000kg</td><td>Line 02 đầy đủ</td><td>R1-S18-WP / R1-S16-WP</td><td class="mono">82%</td><td><div>Đang chạy GMP08</div><div class="bar"><div class="bar-fill" style="width:65%"></div></div></td><td><button class="btn-soft" style="padding:4px 10px;font-size:11px"><i class="bi bi-eye"></i></button></td></tr>
-            <tr><td class="mono">PO-2026-05-07-002</td><td>Demo User · 06:30</td><td class="mono">Silo S-02 · 8.200kg</td><td>Line 01</td><td>R1-S18-WP / R1-S13-WP</td><td class="mono">81%</td><td><div>Hoàn tất 18:15</div><div class="bar"><div class="bar-fill" style="width:100%"></div></div></td><td><button class="btn-soft" style="padding:4px 10px;font-size:11px"><i class="bi bi-eye"></i></button></td></tr>
-            <tr><td class="mono">PO-2026-05-07-001</td><td>Demo User · 05:30</td><td class="mono">Silo S-04 · 12.000kg</td><td>Line 02 (rework)</td><td>R2-S16-WP</td><td class="mono">79%</td><td><div>Hoàn tất 12:40</div><div class="bar"><div class="bar-fill" style="width:100%"></div></div></td><td><button class="btn-soft" style="padding:4px 10px;font-size:11px"><i class="bi bi-eye"></i></button></td></tr>
+            <tr><td class="mono">DRY-02</td><td>Máy sấy</td><td><span class="chip chip-red">GMP03·CCP-1</span></td><td>Nguyễn Văn Thành</td><td class="mono">LOT-...007</td><td class="mono" style="font-size:10px">18XO→WP</td><td><div>52%</div><div class="bar"><div class="bar-fill" style="width:52%"></div></div></td><td><span class="chip chip-green">Chạy</span></td></tr>
+            <tr><td class="mono">CS-01</td><td>Color sorter</td><td><span class="chip chip-red">GMP10·CCP-3</span></td><td>Phạm Hoàng</td><td class="mono">LOT-...006</td><td class="mono" style="font-size:10px">16XO→CL (×2)</td><td><div>78%</div><div class="bar"><div class="bar-fill" style="width:78%"></div></div></td><td><span class="chip chip-green">Chạy</span></td></tr>
+            <tr><td class="mono">CS-02</td><td>Color sorter</td><td><span class="chip chip-red">GMP10·CCP-3</span></td><td>Lê Đức Anh</td><td class="mono">LOT-NE-004</td><td class="mono" style="font-size:10px">13+16+BI→R2NE</td><td><div>33%</div><div class="bar"><div class="bar-fill amber" style="width:33%"></div></div></td><td><span class="chip chip-amber">Yield↓</span></td></tr>
+            <tr><td class="mono">POL-01</td><td>Đánh bóng</td><td><span class="chip chip-blue">GMP11</span></td><td>Đỗ Quang</td><td class="mono">LOT-...003-S16</td><td class="mono" style="font-size:10px">18WP</td><td><div>91%</div><div class="bar"><div class="bar-fill" style="width:91%"></div></div></td><td><span class="chip chip-green">Chạy</span></td></tr>
+            <tr><td class="mono">HPK-01</td><td>Bàn nhặt tay</td><td><span class="chip chip-blue">GMP13b</span></td><td>Lê Hà (+2)</td><td class="mono">LOT-...002-S18</td><td class="mono" style="font-size:10px">18CL-ALJAWHARA</td><td><div>62%</div><div class="bar"><div class="bar-fill" style="width:62%"></div></div></td><td><span class="chip chip-green">Chạy</span></td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="row g-3 mt-1">
-        <div class="col-lg-6"><div class="card-d"><h5 class="card-d-title"><span class="ic"><i class="bi bi-stack"></i></span>Hàng đợi lot chờ chế biến</h5>
-        <table class="tbl"><thead><tr><th>Lot</th><th>Khối lượng</th><th>Stage tiếp theo</th><th>Ưu tiên</th></tr></thead>
-        <tbody><tr><td class="mono">LOT-...008</td><td>5.420 kg</td><td>GMP03 Sấy</td><td><span class="chip chip-red">Khẩn</span></td></tr><tr><td class="mono">LOT-...005-S13</td><td>980 kg</td><td>GMP08 Gravity</td><td><span class="chip chip-amber">Cao</span></td></tr><tr><td class="mono">LOT-...004-S16</td><td>1.460 kg</td><td>GMP11 Đánh bóng</td><td>Thường</td></tr></tbody></table></div></div>
+        <div class="col-lg-6">
+          <div class="card-d">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-stack"></i></span>Hàng đợi lot chờ chế biến</h5>
+            <table class="tbl"><thead><tr><th>Lot</th><th>KL</th><th>Lệnh SX</th><th>Stage tiếp</th><th>Ưu tiên</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">LOT-...008</td><td>5.420 kg</td><td class="mono" style="font-size:10px">R4ST-NHẬT QUANG</td><td>GMP03 Sấy</td><td><span class="chip chip-red">Khẩn</span></td></tr>
+              <tr><td class="mono">LOT-...005-S13</td><td>980 kg</td><td class="mono" style="font-size:10px">R3ST-CCL</td><td>GMP08 Gravity</td><td><span class="chip chip-amber">Cao</span></td></tr>
+              <tr><td class="mono">LOT-LS-001</td><td>320 kg</td><td class="mono" style="font-size:10px">18LSWP→16WP</td><td>Tái chế</td><td>Thường</td></tr>
+            </tbody></table>
+          </div>
+        </div>
 
-        <div class="col-lg-6"><div class="card-d"><h5 class="card-d-title"><span class="ic"><i class="bi bi-people"></i></span>Worker chưa check-in (ca sáng)</h5>
-        <div class="d-flex flex-wrap gap-2"><span class="chip chip-amber"><i class="bi bi-person"></i>Vũ Thị Hà</span><span class="chip chip-amber"><i class="bi bi-person"></i>Bùi Văn Sang</span><span class="chip chip-amber"><i class="bi bi-person"></i>Hoàng Đăng</span></div>
-        
-        <div style="margin: 24px 0 16px; border-top: 1px dashed var(--ink-200);"></div>
-        
-        <h6 class="text-uppercase muted mb-3" style="font-size: 10.5px; letter-spacing: 0.15em; font-weight: 800; color: var(--ink-600)">
-          <i class="bi bi-shield-lock-fill me-1"></i> Phê duyệt chờ duyệt (UC-12)
-        </h6>
-        
-        <div class="alert-d amber mb-2"><i class="bi bi-shield-check"></i><div><b>SPLIT</b> LOT-...005 thành 4 lot con cỡ sàng — yêu cầu duyệt từ Ngọc Linh</div></div>
-        <div class="alert-d red"><i class="bi bi-shield-exclamation"></i><div><b>OVERRIDE</b> chuyển GMP10→GMP11 dù color sorter yield 91% (&lt;95%) — yêu cầu giám đốc</div></div>
-        </div></div>
+        <div class="col-lg-6">
+          <div class="card-d">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-people"></i></span>Tổ trưởng đã check-in (ca sáng)</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="chip chip-green"><i class="bi bi-person-check"></i> Nguyễn Văn Thành</span>
+              <span class="chip chip-green"><i class="bi bi-person-check"></i> Phạm Hoàng</span>
+              <span class="chip chip-green"><i class="bi bi-person-check"></i> Lê Đức Anh</span>
+              <span class="chip chip-amber"><i class="bi bi-person"></i> Đỗ Quang (chờ)</span>
+            </div>
+
+            <div class="dotted my-2"></div>
+
+            <h6 class="text-uppercase muted mb-2" style="font-size:10px;letter-spacing:1.5px"><i class="bi bi-shield-lock-fill me-1"></i> Phê duyệt chờ (UC-12)</h6>
+            <div class="alert-d amber mb-2" style="font-size:11px"><i class="bi bi-shield-check"></i><div><b>BLEND</b> 13XO+16XO+BIST cho R2NE — chờ KCS xác nhận tỷ lệ trộn</div></div>
+            <div class="alert-d red" style="font-size:11px"><i class="bi bi-shield-exclamation"></i><div><b>OVERRIDE</b> CS-02 yield 91% (&lt;95%) — cần Quản đốc duyệt</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TỪ ĐIỂN KÝ HIỆU -->
+      <div class="card-d mt-3" style="background:var(--ink-50)">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-book"></i></span>Từ điển ký hiệu (Giải mã Zalo)</h5>
+        <div class="row g-3" style="font-size:11px">
+          <div class="col-md-3">
+            <b class="d-block mb-1">Grades:</b>
+            <div><code>XO</code> = Cà xô (NL)</div>
+            <div><code>CL</code> = Clean (bắn màu)</div>
+            <div><code>WP</code> = Wet Polished</div>
+            <div><code>ST</code> = Standard</div>
+            <div><code>LSWP</code> = Lọt sàng WP</div>
+          </div>
+          <div class="col-md-3">
+            <b class="d-block mb-1">Sàng:</b>
+            <div><code>18, 16, 13</code> = Kích cỡ</div>
+            <div><code>BIST</code> = Bi Standard</div>
+            <div><code>R1, R2, R3, R4</code> = Grade</div>
+            <div><code>NE</code> = Tiêu chuẩn Nestle</div>
+          </div>
+          <div class="col-md-3">
+            <b class="d-block mb-1">Đóng bao:</b>
+            <div><code>BB1200</code> = Jumbo 1.2T</div>
+            <div><code>BBB1.0</code> = Jumbo 1T</div>
+            <div><code>JBA70</code> = Bao đay 70kg</div>
+            <div><code>Bulk</code> = Hàng xá</div>
+          </div>
+          <div class="col-md-3">
+            <b class="d-block mb-1">Chỉ tiêu:</b>
+            <div><code>NU</code> = % hạt nâu</div>
+            <div><code>TC</code> = Tiêu chuẩn</div>
+            <div><code>ĐV</code> = Đen vỡ</div>
+            <div><code>g/l</code> = Khối lượng riêng</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2275,19 +2440,243 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div style="background:#fff;color:#000;padding:14px;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.5"><b style="font-size:13px">ECOTECH 2A · CPNX-MES</b><br>Robusta · Grade R1 · Screen 18<br>Wet Polished · 60.00 kg net<br>Lot: LOT-2026-05-07-NHO01-007-S18<br>BAG-20260507-001423<br>Crop: 2025-2026 · Pack: 07/05/2026<br>EUDR ✓ · 4C ✓ · ICO ECO-2A<br><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><div style="width:48px;height:48px;background:repeating-linear-gradient(45deg,#000,#000 2px,#fff 2px,#fff 4px)"></div><span style="font-size:9px">Quét QR → tra<br>truy xuất chi tiết</span></div></div></div></div></div>
     </section>
 
-    <!-- ═════════════ MODULE: LỆNH XUẤT HÀNG (UC-50) ═════════════ -->
+    <!-- ═════════════ MODULE: LÔ XUẤT HÀNG / CARGOLIST (UC-50, UC-51) ═════════════ -->
     <section class="view" id="view-dispatch">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Lệnh xuất hàng <span class="chip chip-dim text-mono">UC-50</span></h1>
-          <div class="page-sub">Picking theo PO · sinh chứng từ XK tự động · cập nhật tồn kho</div>
+          <h1 class="page-title">Lô xuất hàng <span class="chip chip-dim text-mono">UC-50/51</span></h1>
+          <div class="page-sub">Quản lý CargoList · Container · Booking · Truy xuất EUDR</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc</button>
+          <button class="btn-green"><i class="bi bi-plus-lg"></i> Tạo lô xuất mới</button>
         </div>
       </div>
-      <div class="card-d"><h5 class="card-d-title"><span class="ic"><i class="bi bi-truck"></i></span>PO-EU-2026-08 · Acme Coffee BV</h5>
-      <div class="row g-3 form-d"><div class="col-md-3"><label>Customer</label><input value="Acme Coffee BV (NL)" readonly></div><div class="col-md-3"><label>Container</label><input value="MSCU-7892341"></div><div class="col-md-3"><label>Phyto cert</label><input value="PHY-2026-04-188"></div><div class="col-md-3"><label>ICO mark</label><input value="ECO-2A-2026"></div></div>
-      <h6 class="muted text-uppercase mt-3" style="font-size:11px;letter-spacing:1.5px">Packing list · 320 bao</h6>
-      <div class="alert-d green mt-2"><i class="bi bi-shield-check"></i>EUDR ✓ Tất cả 320 bao có GPS polygon vùng trồng đính kèm · KCS đã lấy mẫu xuất 3kg/lot</div>
-      <button class="btn-green mt-2"><i class="bi bi-box-arrow-up"></i>Xác nhận xuất + Tự động cập nhật tồn kho</button></div>
+
+      <!-- KPI Summary -->
+      <div class="kpi-grid mb-4">
+        <div class="kpi">
+          <div class="kpi-header"><div class="kpi-icon"><i class="bi bi-box-seam"></i></div><div class="kpi-label">Lô đang chuẩn bị</div></div>
+          <div class="kpi-val">3</div>
+          <div class="kpi-delta">Picking + Stuffing</div>
+        </div>
+        <div class="kpi navy">
+          <div class="kpi-header"><div class="kpi-icon"><i class="bi bi-truck"></i></div><div class="kpi-label">Đã xuất tháng này</div></div>
+          <div class="kpi-val">12</div>
+          <div class="kpi-delta">8 container · 192 tấn</div>
+        </div>
+        <div class="kpi" style="--kpi-accent:var(--teal)">
+          <div class="kpi-header"><div class="kpi-icon"><i class="bi bi-shield-check"></i></div><div class="kpi-label">EUDR Approved</div></div>
+          <div class="kpi-val">100%</div>
+          <div class="kpi-delta">12/12 lô có DDS</div>
+        </div>
+      </div>
+
+      <!-- Danh sách lô xuất -->
+      <div class="card-d mb-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-list-ul"></i></span> Danh sách lô xuất hàng</h5>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Mã lô</th>
+              <th>Khách hàng</th>
+              <th>Hợp đồng</th>
+              <th>Container</th>
+              <th>Booking</th>
+              <th>ETD</th>
+              <th>Trạng thái</th>
+              <th>EUDR</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:var(--brand-50)">
+              <td class="mono"><b>LX-2026-05-003</b></td>
+              <td>Acme Coffee BV <span class="muted">(NL)</span></td>
+              <td class="mono">HD-2026-008</td>
+              <td class="mono">MSCU7892341</td>
+              <td class="mono">BKG-HAP-2605</td>
+              <td>22/05</td>
+              <td><span class="chip chip-amber"><i class="bi bi-box-seam"></i> STUFFING</span></td>
+              <td><span class="chip chip-green"><i class="bi bi-check-circle"></i> APPROVED</span></td>
+              <td><button class="btn-soft btn-xs"><i class="bi bi-eye"></i></button></td>
+            </tr>
+            <tr>
+              <td class="mono"><b>LX-2026-05-002</b></td>
+              <td>Hamburg Kaffee GmbH <span class="muted">(DE)</span></td>
+              <td class="mono">HD-2026-007</td>
+              <td class="mono">TGHU4521890</td>
+              <td class="mono">BKG-MSC-2405</td>
+              <td>20/05</td>
+              <td><span class="chip chip-blue"><i class="bi bi-ship"></i> SHIPPED</span></td>
+              <td><span class="chip chip-green"><i class="bi bi-check-circle"></i> APPROVED</span></td>
+              <td><button class="btn-soft btn-xs"><i class="bi bi-eye"></i></button></td>
+            </tr>
+            <tr>
+              <td class="mono"><b>LX-2026-05-001</b></td>
+              <td>Lavazza SpA <span class="muted">(IT)</span></td>
+              <td class="mono">HD-2026-005</td>
+              <td class="mono">CMAU5678123, CMAU5678124</td>
+              <td class="mono">BKG-EVG-1805</td>
+              <td>18/05</td>
+              <td><span class="chip" style="background:var(--green-100);color:var(--green-2)"><i class="bi bi-check-all"></i> DELIVERED</span></td>
+              <td><span class="chip chip-green"><i class="bi bi-check-circle"></i> APPROVED</span></td>
+              <td><button class="btn-soft btn-xs"><i class="bi bi-eye"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chi tiết lô xuất đang chọn -->
+      <div class="card-d hl">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span> Chi tiết: LX-2026-05-003 · Acme Coffee BV</h5>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3" style="border-bottom:1px solid var(--border)">
+          <li class="nav-item"><a class="nav-link active" href="#" style="font-size:12px;padding:8px 16px">Thông tin chung</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" style="font-size:12px;padding:8px 16px">Container (1)</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" style="font-size:12px;padding:8px 16px">Items & Picking</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" style="font-size:12px;padding:8px 16px">Chứng từ</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" style="font-size:12px;padding:8px 16px;color:var(--teal)"><i class="bi bi-shield-check"></i> EUDR</a></li>
+        </ul>
+
+        <div class="row g-3">
+          <!-- Cột trái: Thông tin lô + Hợp đồng -->
+          <div class="col-lg-6">
+            <div class="row g-3 form-d">
+              <div class="col-6"><label>Mã lô xuất</label><input value="LX-2026-05-003" readonly class="mono"></div>
+              <div class="col-6"><label>Lot Number (Khách)</label><input value="ACM-VN-2605-A" class="mono"></div>
+              <div class="col-6"><label>Ngày bắt đầu</label><input type="date" value="2026-05-19"></div>
+              <div class="col-6"><label>Ngày đóng cont</label><input type="date" value="2026-05-21"></div>
+            </div>
+            <div class="dotted my-3"></div>
+            <h6 class="muted text-uppercase" style="font-size:11px;letter-spacing:1.5px"><i class="bi bi-file-earmark-text"></i> Hợp đồng</h6>
+            <div class="row g-3 form-d mt-1">
+              <div class="col-6"><label>Số HĐ nội bộ</label><input value="HD-2026-008" readonly class="mono"></div>
+              <div class="col-6"><label>Buyer Contract Ref</label><input value="ACM-PO-2026-0412" class="mono"></div>
+              <div class="col-6"><label>Khách hàng</label><input value="Acme Coffee BV" readonly></div>
+              <div class="col-6"><label>Incoterm</label><input value="FOB Cat Lai"></div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Booking + Container -->
+          <div class="col-lg-6">
+            <h6 class="muted text-uppercase" style="font-size:11px;letter-spacing:1.5px"><i class="bi bi-ship"></i> Booking tàu</h6>
+            <div class="row g-3 form-d mt-1">
+              <div class="col-6"><label>Booking No</label><input value="BKG-HAP-2605" class="mono"></div>
+              <div class="col-6"><label>Vessel</label><input value="EVER GENTLE V.2605E"></div>
+              <div class="col-4"><label>POL</label><input value="Cat Lai"></div>
+              <div class="col-4"><label>POD</label><input value="Rotterdam"></div>
+              <div class="col-4"><label>Destination</label><input value="Amsterdam"></div>
+              <div class="col-4"><label>ETD</label><input type="date" value="2026-05-22"></div>
+              <div class="col-4"><label>ETA</label><input type="date" value="2026-06-18"></div>
+              <div class="col-4"><label>Closing</label><input value="21/05 14:00"></div>
+            </div>
+            <div class="dotted my-3"></div>
+            <h6 class="muted text-uppercase" style="font-size:11px;letter-spacing:1.5px"><i class="bi bi-box"></i> Container</h6>
+            <div class="row g-3 form-d mt-1">
+              <div class="col-4"><label>Cont No</label><input value="MSCU7892341" class="mono"></div>
+              <div class="col-4"><label>Seal No</label><input value="VN2605-8891" class="mono"></div>
+              <div class="col-4"><label>Seal Company</label><input value="SMC"></div>
+              <div class="col-6"><label>Biển số xe</label><input value="51C-12345"></div>
+              <div class="col-6"><label>Lot trong cont</label><input value="LOT-A"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dotted my-3"></div>
+
+        <!-- Sản phẩm trong lô -->
+        <h6 class="muted text-uppercase" style="font-size:11px;letter-spacing:1.5px"><i class="bi bi-box-seam"></i> Sản phẩm trong lô · 320 bao · 19.200 kg</h6>
+        <table class="tbl mt-2">
+          <thead><tr><th>Mã hàng</th><th>Loại bao</th><th>Số bao</th><th>Tịnh (kg)</th><th>Bì (kg)</th><th>Độ ẩm</th><th>Lots nguồn</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><b>R118WP</b></td><td>PP 60kg</td><td class="mono">200</td><td class="mono">12.000</td><td class="mono">12.100</td><td>12.0%</td><td class="mono" style="font-size:10px">LOT-20260510-001, LOT-20260512-003</td></tr>
+            <tr><td class="mono"><b>R116WP</b></td><td>PP 60kg</td><td class="mono">120</td><td class="mono">7.200</td><td class="mono">7.260</td><td>12.0%</td><td class="mono" style="font-size:10px">LOT-20260510-001</td></tr>
+          </tbody>
+          <tfoot><tr style="background:var(--ink-100)"><td colspan="2"><b>Tổng</b></td><td class="mono"><b>320</b></td><td class="mono"><b>19.200</b></td><td class="mono"><b>19.360</b></td><td></td><td></td></tr></tfoot>
+        </table>
+
+        <div class="dotted my-3"></div>
+
+        <!-- Chứng từ -->
+        <h6 class="muted text-uppercase" style="font-size:11px;letter-spacing:1.5px"><i class="bi bi-file-earmark-pdf"></i> Chứng từ xuất khẩu</h6>
+        <div class="row g-3 form-d mt-1">
+          <div class="col-md-3"><label>Invoice No</label><input value="INV-2026-05-003" class="mono"></div>
+          <div class="col-md-3"><label>Bill of Lading</label><input value="" placeholder="Chờ B/L" class="mono"></div>
+          <div class="col-md-3"><label>C/O No</label><input value="CO-2026-0891" class="mono"></div>
+          <div class="col-md-3"><label>Phyto No</label><input value="PHY-2026-05-188" class="mono"></div>
+        </div>
+
+        <!-- EUDR Status -->
+        <div class="alert-d green mt-3">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <b>EUDR DDS Approved</b> — Tất cả 320 bao có truy xuất đầy đủ tới GPS polygon vùng trồng.<br>
+            <span class="muted" style="font-size:11px">DDS Reference: EU-DDS-2026-VN-SMC-0892 · Submitted: 19/05/2026 · Approved: 19/05/2026</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn-soft"><i class="bi bi-printer"></i> In Packing List</button>
+          <button class="btn-soft"><i class="bi bi-file-earmark-pdf"></i> Export chứng từ</button>
+          <button class="btn-soft" style="color:var(--teal)"><i class="bi bi-shield-check"></i> Xem EUDR DDS</button>
+          <button class="btn-green ms-auto"><i class="bi bi-check-lg"></i> Xác nhận xuất cảng</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ MODULE: HỢP ĐỒNG XUẤT KHẨU ═════════════ -->
+    <section class="view" id="view-contracts">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Hợp đồng xuất khẩu <span class="chip chip-dim text-mono">Master Data</span></h1>
+          <div class="page-sub">Quản lý hợp đồng · Khách hàng · Theo dõi tiến độ giao hàng</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-green"><i class="bi bi-plus-lg"></i> Thêm hợp đồng</button>
+        </div>
+      </div>
+
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-file-earmark-text"></i></span> Danh sách hợp đồng</h5>
+        <table class="tbl">
+          <thead><tr><th>Số HĐ</th><th>Buyer Ref</th><th>Khách hàng</th><th>Sản phẩm</th><th>Số lượng (tấn)</th><th>Đã giao</th><th>Còn lại</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono"><b>HD-2026-008</b></td>
+              <td class="mono">ACM-PO-2026-0412</td>
+              <td>Acme Coffee BV <span class="muted">(NL)</span></td>
+              <td>R118WP, R116WP</td>
+              <td class="mono">40.0</td>
+              <td class="mono">19.2</td>
+              <td class="mono" style="color:var(--amber)">20.8</td>
+              <td><span class="chip chip-amber">ACTIVE</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><b>HD-2026-007</b></td>
+              <td class="mono">HKG-2026-VN-05</td>
+              <td>Hamburg Kaffee GmbH <span class="muted">(DE)</span></td>
+              <td>R118CL</td>
+              <td class="mono">20.0</td>
+              <td class="mono">20.0</td>
+              <td class="mono" style="color:var(--green)">0</td>
+              <td><span class="chip chip-green">COMPLETED</span></td>
+            </tr>
+            <tr>
+              <td class="mono"><b>HD-2026-005</b></td>
+              <td class="mono">LAV-IT-2026-088</td>
+              <td>Lavazza SpA <span class="muted">(IT)</span></td>
+              <td>R118WP, R213ST</td>
+              <td class="mono">60.0</td>
+              <td class="mono">60.0</td>
+              <td class="mono" style="color:var(--green)">0</td>
+              <td><span class="chip chip-green">COMPLETED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ═════════════ MODULE: MASTER DATA & CẤU HÌNH ═════════════ -->

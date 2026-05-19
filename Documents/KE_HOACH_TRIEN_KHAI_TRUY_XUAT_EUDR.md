@@ -6,8 +6,8 @@
 | **Dự án** | CPNX-MES — Số hóa nhà máy chế biến cà phê nhân xanh |
 | **Khách hàng** | SMC — Công ty TNHH MTV XNK 2-9 Đắk Lắk |
 | **Ngày soạn** | 17/05/2026 |
-| **Phiên bản** | 1.1 |
-| **Cập nhật** | Bổ sung quản lý tồn kho linh hoạt, WIP, Reconciliation |
+| **Phiên bản** | 1.3 |
+| **Cập nhật** | 19/05/2026 — Bổ sung nghiệp vụ Lô xuất hàng (CargoList, Container, Booking) từ Q&A #11 |
 | **Tài liệu nguồn** | GiaiMaHinhAnhKeHoach.md, Thiết kế hệ thống MVP, Báo cáo BA |
 
 ---
@@ -148,6 +148,199 @@ Dựa trên phân tích từ `GiaiMaHinhAnhKeHoach.md`, nhà máy SMC Bình Dư�
 | **Tái chế LSWP** | 18LSWP | 16WP | Phế → lot mới |
 | **Gộp R2NE** | 13XO + 16XO + BIST | 1 lot R2NE | MERGE |
 | **Đánh bóng WP** | 18XO | 18WP + 18LSWP | 1 input → 2 output |
+
+### 2.4 Thông tin vận hành từ khảo sát khách hàng (19/05/2026)
+
+#### Thông số kỹ thuật
+
+| Chỉ tiêu | Giá trị | Công thức/Ghi chú |
+|----------|---------|-------------------|
+| **1 m³** | 1.000 lít | Đơn vị quy đổi chuẩn |
+| **Bao jumbo** | 1,2m × 1,2m × 1,45m = **2,088 m³** | Chứa được 1 tấn cà phê |
+| **Mật độ cà phê** | ≈ **479 kg/m³** | 1.000 kg ÷ 2,088 m³ |
+| **Chênh 1% ẩm** | ≈ **11,36 kg/tấn** | Weight_new = Weight_old × (100 - Ẩm_cũ) / (100 - Ẩm_mới) |
+
+**Ví dụ tính chênh lệch ẩm:**
+- 1.000 kg ở 13% ẩm → sấy xuống 12% ẩm
+- Weight_new = 1.000 × (100 - 13) / (100 - 12) = 1.000 × 87/88 = **988,64 kg**
+- Hao hụt do sấy: **11,36 kg**
+
+#### Tổ chức nhân sự mỗi ca
+
+| Số lượng | Vai trò | Trách nhiệm trong hệ thống |
+|----------|---------|---------------------------|
+| **1** | Tổ trưởng sản xuất | Nhập báo cáo ca, ghi nhật ký mẻ |
+| **5** | Công nhân vận hành | Không tương tác trực tiếp với hệ thống |
+
+> **Lưu ý:** Chỉ tổ trưởng nhập liệu vào hệ thống. Công nhân đứng máy không cần account.
+
+#### Cấu hình dây chuyền
+
+| Thông tin | Giá trị |
+|-----------|---------|
+| Số dây chuyền | **2** (không phải 2 nhà máy riêng biệt) |
+| Chế độ vận hành | Chạy cùng lúc, có thể chạy song song |
+| Cuối ca | **Chạy hết hàng trên băng tải/sàng** — không dư |
+| WIP cuối ca | **= 0** (không cần track tồn máy cuối ca) |
+
+#### Cấu trúc mã hàng (ProductCode)
+
+```
+[GRADE][SIZE][STATE]
+
+Ví dụ: R118CL = R1 + 18 + CL
+       R213ST = R2 + 13 + ST
+```
+
+| Thành phần | Giá trị có thể | Ý nghĩa |
+|------------|----------------|---------|
+| **GRADE** | R1, R2, R3 | Cấp chất lượng Robusta |
+| **SIZE** | 13, 16, 18, 20, Bi, LS | Kích cỡ sàng |
+| **STATE** | XO, ST, CL, WP, NE | Trạng thái chế biến |
+
+> **Quản lý:** Có danh mục sẵn (Master Data). Nếu cần thêm mã mới → cho phép tự nhập.
+
+#### Loại bao (BagType)
+
+| Loại | Dung tích | Ghi chú |
+|------|-----------|---------|
+| **PP (Polypropylene)** | 60 kg | Bao tiêu chuẩn xuất khẩu |
+| **Jumbo / BBOB** | 1.000 kg (1 tấn) | Big bag, container |
+
+#### Vị trí kho
+
+| Thông tin | Giá trị |
+|-----------|---------|
+| Quy tắc đặt tên | Theo sơ đồ kho (sẽ cung cấp) |
+| Ví dụ | AC1, AD2, BB3... |
+| Lot nằm nhiều vị trí | **Có thể** — 1 lot phân bổ nhiều ô |
+
+#### Trộn hàng (Blending)
+
+| Thông tin | Giá trị |
+|-----------|---------|
+| Có trộn hàng? | **CÓ** |
+| Yêu cầu | **Phải lưu lại hết** thành phần trộn |
+| Thiết kế | `parent_lot_ids[]` trong entity Lot |
+
+#### Phân quyền người dùng (Đơn giản hóa)
+
+| Vai trò | Quyền hạn |
+|---------|-----------|
+| **Sếp tổng** (Giám đốc) | Full access, phê duyệt tối cao |
+| **Điều hành** (Quản đốc/KCS) | Quản lý sản xuất, KCS, duyệt chênh lệch |
+| **Nhân viên** (Tổ trưởng) | Nhập liệu, ghi log, không duyệt |
+
+> **Thay đổi từ v1.0:** Giảm từ 7 vai trò xuống 3 vai trò theo thực tế.
+
+#### Đơn vị đo lường
+
+| Ngữ cảnh | Đơn vị | Ghi chú |
+|----------|--------|---------|
+| Mua vào | **kg** | Cân xe tính bằng kg |
+| Tồn kho | **kg** | Thống nhất kg |
+| Xuất hàng | **kg** hoặc **bao** | Tùy chứng từ |
+| Báo cáo | **kg** và **tấn** | Có thể quy đổi |
+
+#### QR Code trong sản xuất
+
+| Câu hỏi | Trả lời |
+|---------|---------|
+| In QR giữa quá trình SX? | **KHÔNG** |
+| In QR khi nào? | Chỉ khi **đóng bao** thành phẩm |
+
+### 2.5 Nghiệp vụ Lô xuất hàng (Export Shipment) — Khảo sát Q&A #11
+
+> **Nguồn:** Phỏng vấn khách hàng SMC về cấu trúc dữ liệu xuất khẩu.
+
+#### Luồng nghiệp vụ xuất hàng
+
+```
+┌─────────────┐      ┌─────────────┐      ┌─────────────┐
+│  CONTRACT   │ ───▶ │ CARGO LIST  │ ───▶ │  BOOKING    │
+│  Hợp đồng   │      │ Lô xuất     │      │  Tàu/Vessel │
+└─────────────┘      └──────┬──────┘      └─────────────┘
+                            │
+           ┌────────────────┼────────────────┐
+           ▼                ▼                ▼
+    ┌─────────────┐  ┌─────────────┐  ┌─────────────┐
+    │ CONTAINER 1 │  │ CONTAINER 2 │  │ CONTAINER N │
+    │ + Seal      │  │ + Seal      │  │ + Seal      │
+    └──────┬──────┘  └──────┬──────┘  └──────┬──────┘
+           │                │                │
+           ▼                ▼                ▼
+    ┌─────────────┐  ┌─────────────┐  ┌─────────────┐
+    │  ITEMS      │  │  ITEMS      │  │  ITEMS      │
+    │ (Sản phẩm)  │  │ (Sản phẩm)  │  │ (Sản phẩm)  │
+    └──────┬──────┘  └─────────────┘  └─────────────┘
+           │
+           ▼
+    ┌─────────────┐
+    │  BAG ITEMS  │  ← Truy xuất QR từng bao
+    │ (QR codes)  │
+    └─────────────┘
+```
+
+#### Thành phần thông tin lô xuất hàng
+
+| Nhóm | Trường dữ liệu | Mô tả |
+|------|----------------|-------|
+| **Lô xuất (CargoList)** | Code, LotNumber | Mã lô nội bộ, mã lô khách |
+| | StartDate, StuffingDate | Ngày bắt đầu, ngày đóng cont |
+| | Status, StatusDraft, StatusEudr | Trạng thái đa cấp |
+| **Hợp đồng (Contract)** | Code, BuyerContractRef | Số HĐ nội bộ + phía khách |
+| | CustomerObj.Name | Tên khách hàng |
+| **Booking tàu** | BookingNo, VesselName, VesselNo | Thông tin tàu |
+| | PortOfLoading, PortOfDischarge | Cảng xếp/dỡ |
+| | FinalDestination | Điểm đến cuối |
+| | Etd, Eta, ClosingTime | Thời gian dự kiến |
+| **Container** | ContNum, SealNum | Số cont, số seal |
+| | SealCompany, LicensePlate | Công ty đóng seal, biển số xe |
+| | Lot | Số lô trong cont |
+| **Chứng từ** | InvoiceNum, BillNo | Số invoice, vận đơn B/L |
+| | CoNo, PhytoNo | C/O, Phytosanitary |
+| | Atd (Actual Departure) | Thời điểm xuất thực tế |
+| **Phê duyệt** | ApproveAt, ApproveBy | Duyệt bởi ai, khi nào |
+
+#### Quy trình tạo lô xuất
+
+```
+1. Khách hàng đặt hàng / ký hợp đồng
+   └── Tạo Contract + ContractItems (sản phẩm + số lượng)
+
+2. Lập kế hoạch xuất hàng
+   └── Tạo CargoList, link tới Contract
+   └── Nhận BookingNo từ hãng tàu → Tạo Booking
+
+3. Picking hàng từ kho
+   └── Chọn các lot/bag_items thỏa mãn điều kiện
+   └── Tạo CargoListItems, link tới bag_items
+
+4. Đóng container
+   └── Tạo ExportContainer (ContNum, SealNum)
+   └── Link vào CargoListContainers
+   └── Chụp ảnh minh chứng
+
+5. Hoàn tất chứng từ
+   └── Cập nhật InvoiceNum, BillNo, CoNo, PhytoNo
+   └── Nộp DDS nếu đi EU → cập nhật StatusEudr
+
+6. Xuất cảng
+   └── Cập nhật Atd, Status = SHIPPED
+```
+
+#### Truy xuất từ lô xuất
+
+| Hướng | Đường đi |
+|-------|----------|
+| **Forward (Xuôi)** | bag_items.qr → cargo_list_bag_items → cargo_list_items → cargo_lists → contracts → customers |
+| **Backward (Ngược)** | cargo_lists → cargo_list_items → cargo_list_bag_items → bag_items → process_runs → production_lots → truck_receipts → fms_plot |
+
+#### Liên kết EUDR
+
+- Mỗi CargoList có `status_eudr` riêng biệt với `status` chính
+- Khi đi EU: nộp DDS (Due Diligence Statement) → cập nhật `eudr_dds_ref`
+- Truy xuất từ CargoList → bag_items → lots → plots → GeoJson coordinates
 
 ---
 
@@ -518,45 +711,45 @@ MACHINE-NM2
 
 ## 5. QUẢN LÝ WIP & RECONCILIATION
 
-> **Thực tế nhà máy**: 
-> - Hàng tồn trên họng máy, băng tải sàng (WIP - Work In Progress)
-> - Xe vào cân tổng (VD: 32 tấn), nhưng công nhân lấy hàng ước tính (VD: 3 tấn/lần)
-> - Cuối ca cần đối chiếu (reconciliation) giữa sổ sách và thực tế
+> **CẬP NHẬT 19/05/2026 - Từ khảo sát khách hàng:**
+> - Nhà máy SMC **chạy hết ca** — khi dừng máy phải chạy hết hàng trên băng tải/sàng
+> - **WIP cuối ca = 0** — không cần track tồn máy cuối ca
+> - Tuy nhiên vẫn cần track **Lot BULK** và **Xuất ước tính** (xem 5.3)
 
-### 5.1 Vấn đề WIP (Work In Progress)
+### 5.1 Vấn đề WIP (Work In Progress) — ĐÃ ĐƠN GIẢN HÓA
 
-**Hàng đang trên máy:**
-- Khi nạp hàng vào máy → hàng "biến mất" khỏi kho
-- Trong khi chế biến → hàng nằm trên họng máy, băng tải
-- Khi kết thúc → hàng thành phẩm ra, nhưng còn tồn trên máy
+**Thực tế vận hành SMC:**
+| Thời điểm | Hàng trên máy | Xử lý |
+|-----------|---------------|-------|
+| Đang chạy | Có | Lot status = IN_PROCESS |
+| Kết thúc mẻ | Chạy hết | WIP = 0, không cần cân lại |
+| Cuối ca | **0** | Phải chạy hết, không dừng giữa chừng |
 
-**Giải pháp:**
+**Luồng đơn giản:**
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              QUẢN LÝ WIP                                    │
+│                     QUẢN LÝ WIP — SMC (ĐƠN GIẢN)                            │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  [1] Bắt đầu chế biến                                                       │
 │      └── Lot chuyển trạng thái: IN_STORAGE → IN_PROCESS                    │
-│      └── current_location_id = MACHINE-NM1                                 │
-│      └── Ghi nhận qty đưa vào máy                                          │
+│      └── current_location_id = MACHINE-LINE1 hoặc MACHINE-LINE2            │
+│      └── Ghi nhận qty_input_kg                                             │
 │                                                                             │
-│  [2] Trong quá trình chế biến                                               │
-│      └── Lot giữ trạng thái IN_PROCESS                                     │
-│      └── Có thể ghi nhận qty_on_machine (ước tính)                         │
+│  [2] Kết thúc mẻ (chạy hết hàng trên máy)                                   │
+│      └── Sinh Lot con (output) theo SIZE: S18, S16, S13...                 │
+│      └── Lot cha chuyển DEPLETED                                           │
+│      └── Tính yield = qty_output / qty_input                               │
+│      └── Tính loss = qty_input - qty_output                                │
 │                                                                             │
-│  [3] Kết thúc mẻ (KHÔNG kết thúc hết ngày)                                 │
-│      └── Sinh Lot con (output)                                             │
-│      └── Lot cha vẫn IN_PROCESS nếu còn hàng trên máy                      │
-│      └── Ghi nhận estimated_remaining_qty                                  │
-│                                                                             │
-│  [4] Kết ca / Kết thúc Lot                                                  │
-│      └── Quét lại tồn trên máy                                             │
-│      └── Đối chiếu: Input - Output - Tồn máy = Hao hụt                     │
-│      └── Lot cha chuyển DEPLETED nếu hết                                   │
+│  [3] Cuối ca                                                                │
+│      └── Tổng kết các mẻ trong ca                                          │
+│      └── KHÔNG cần cân tồn máy (vì đã chạy hết)                            │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+> **Lưu ý:** Entity `MachineWIP` vẫn giữ để dự phòng nếu sau này có yêu cầu track giữa mẻ, nhưng MVP không cần implement đầy đủ.
 
 ### 5.2 Entity: MachineWIP (Tồn trên máy)
 
