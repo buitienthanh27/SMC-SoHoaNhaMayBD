@@ -1013,6 +1013,19 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     </div>
 
     <div class="sidebar-section">
+      <div class="sidebar-section-title">TÍCH HỢP PM KD</div>
+      <div class="nav-item" data-view="kd-customers"><span class="ic"><i class="bi bi-people-fill"></i></span><span class="nav-label">Khách hàng (KD)</span><span class="nav-badge amber">Sync</span></div>
+      <div class="nav-item" data-view="kd-contracts"><span class="ic"><i class="bi bi-file-earmark-medical-fill"></i></span><span class="nav-label">Hợp đồng + Tiêu chuẩn</span><span class="nav-badge amber">Sync</span></div>
+      <div class="nav-item" data-view="kd-processing-plans"><span class="ic"><i class="bi bi-cloud-download"></i></span><span class="nav-label">Kế hoạch chế biến (KD)</span><span class="nav-badge amber">API</span></div>
+      <div class="nav-item" data-view="sample-reconciliation"><span class="ic"><i class="bi bi-clipboard2-data"></i></span><span class="nav-label">Đối chiếu Mẫu vs TP</span><span class="nav-badge green">MỚI</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">NHẬT KÝ TỔNG HỢP</div>
+      <div class="nav-item" data-view="daily-journal"><span class="ic"><i class="bi bi-journals"></i></span><span class="nav-label">Nhật ký SX Tổng hợp</span><span class="nav-badge green">9 bước</span></div>
+    </div>
+
+    <div class="sidebar-section">
       <div class="sidebar-section-title">CHỨNG NHẬN & MINH CHỨNG</div>
       <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Kho minh chứng</span><span class="nav-badge green">CORE</span></div>
       <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge green">MỚI</span></div>
@@ -3361,12 +3374,886 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
+    <!-- ═════════════ KẾ HOẠCH CHẾ BIẾN TỪ PM KD (API Integration) ═════════════ -->
+    <section class="view" id="view-kd-processing-plans">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Kế hoạch chế biến từ PM SMC KD <span class="chip chip-amber text-mono">API Pull</span></h1>
+          <div class="page-sub">Đồng bộ kế hoạch chế biến từ phần mềm Kinh Doanh (PM SMC KD) · Tự động tạo Production Order khi nhận Webhook</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft" onclick="syncProcessingPlans()"><i class="bi bi-arrow-repeat"></i> Sync từ PM KD</button>
+          <button class="btn-soft"><i class="bi bi-calendar3"></i> Lọc theo ngày</button>
+          <button class="btn-green" onclick="openModal('ImportPlan')"><i class="bi bi-cloud-download"></i> Import kế hoạch</button>
+        </div>
+      </div>
+
+      <!-- API Connection Status -->
+      <div class="alert-d blue mb-3">
+        <i class="bi bi-cloud-check-fill"></i>
+        <div>
+          <b>PM SMC KD API</b> — Kết nối: <span class="chip chip-green" style="font-size:9px">Online</span> ·
+          Sync cuối: <span class="text-mono">19/05/2026 08:30</span> ·
+          Webhook URL: <code class="text-mono" style="font-size:10px">https://mes.simexco.local/api/webhook/kd</code>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Kế hoạch từ KD</div><div class="kpi-val" id="kpiKdPlans">12</div><div class="kpi-delta">7 ngày gần nhất</div></div>
+        <div class="kpi navy"><div class="kpi-label">Đã chuyển thành PO</div><div class="kpi-val" id="kpiKdConverted" style="color:var(--green)">8</div><div class="kpi-delta up">67%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Chờ xử lý</div><div class="kpi-val" id="kpiKdPending">4</div><div class="kpi-delta down">Cần review</div></div>
+        <div class="kpi"><div class="kpi-label">Khách hàng</div><div class="kpi-val" id="kpiKdCustomers">6</div><div class="kpi-delta">NESTLE, MARUBENI, JDE...</div></div>
+      </div>
+
+      <!-- Processing Plans Table -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard-data"></i></span> Danh sách kế hoạch chế biến từ PM KD</h5>
+        <div class="card-d-sub">Mã KCB (Kế hoạch Chế Biến) sync từ PM SMC Kinh Doanh · Click để xem chi tiết và tạo Production Order</div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="tbl" style="font-size:11.5px;min-width:1200px">
+            <thead>
+              <tr>
+                <th style="width:130px">Mã KCB</th>
+                <th style="width:100px">Ngày KH</th>
+                <th style="width:150px">Khách hàng</th>
+                <th style="width:120px">Hợp đồng</th>
+                <th style="width:100px">Loại hàng</th>
+                <th style="width:80px">KL (tấn)</th>
+                <th style="width:100px">Tiêu chuẩn</th>
+                <th style="width:100px">Trạng thái</th>
+                <th style="width:120px">PO liên kết</th>
+                <th style="width:80px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="kdProcessingPlanBody">
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">KCB26051902</td>
+                <td class="mono">19/05/2026</td>
+                <td>NESTLE/JAPAN</td>
+                <td class="mono" style="font-size:10px">2000053076</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R213NE</span></td>
+                <td class="mono">100</td>
+                <td style="font-size:10px">Tiêu chuẩn Nestle · NU&lt;2%</td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Chờ SX</span></td>
+                <td>—</td>
+                <td>
+                  <button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="createPOFromKd('KCB26051902')"><i class="bi bi-plus"></i> Tạo PO</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">KCB26051901</td>
+                <td class="mono">19/05/2026</td>
+                <td>MARUBENI</td>
+                <td class="mono" style="font-size:10px">VE8191</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R116CL</span></td>
+                <td class="mono">59.76</td>
+                <td style="font-size:10px">UCC · Bắn màu 2 lần</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Đã tạo PO</span></td>
+                <td class="mono" style="font-size:10px">PO-20260519-001</td>
+                <td>
+                  <button class="btn-soft" style="font-size:9px;padding:3px 6px"><i class="bi bi-eye"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">KCB26051802</td>
+                <td class="mono">18/05/2026</td>
+                <td>EFICO</td>
+                <td class="mono" style="font-size:10px">KDX/C2526/853</td>
+                <td><span class="chip chip-blue" style="font-size:10px">16CL</span></td>
+                <td class="mono">38.4</td>
+                <td style="font-size:10px">Clean · JBA70</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Đã tạo PO</span></td>
+                <td class="mono" style="font-size:10px">PO-20260518-003</td>
+                <td>
+                  <button class="btn-soft" style="font-size:9px;padding:3px 6px"><i class="bi bi-eye"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">KCB26051801</td>
+                <td class="mono">18/05/2026</td>
+                <td>JDE/SUPERFI</td>
+                <td class="mono" style="font-size:10px">25-1000721</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R118CL</span></td>
+                <td class="mono">60</td>
+                <td style="font-size:10px">Clean S18 · BBB1.0</td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Chờ SX</span></td>
+                <td>—</td>
+                <td>
+                  <button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="createPOFromKd('KCB26051801')"><i class="bi bi-plus"></i> Tạo PO</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Data Flow Diagram -->
+      <div class="card-d mt-3" style="background:var(--ink-50)">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-diagram-3"></i></span> Data Flow: PM KD → MES → Xuất khẩu</h5>
+        <div class="trace-flow" style="justify-content:center;gap:8px">
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic" style="color:var(--brand-600)"><i class="bi bi-building"></i></div><div class="step-label">PM SMC KD</div><div class="step-sub">Hợp đồng + KH CB</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-cloud-download"></i></div><div class="step-label">API / Webhook</div><div class="step-sub">Pull + Event</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-clipboard-check"></i></div><div class="step-label">Lệnh SX (PO)</div><div class="step-sub">Tạo từ KH CB</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-gear-wide-connected"></i></div><div class="step-label">Sản xuất</div><div class="step-sub">NM1 / NM2</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-droplet"></i></div><div class="step-label">Gửi mẫu</div><div class="step-sub">Chờ duyệt</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-patch-check"></i></div><div class="step-label">Feedback</div><div class="step-sub">ĐẠT / KO ĐẠT</div></div>
+          <div class="trace-step active" style="flex:0 0 120px"><div class="step-ic"><i class="bi bi-box-arrow-up-right"></i></div><div class="step-label">Xuất khẩu</div><div class="step-sub">Push status</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ ĐỐI CHIẾU MẪU VS THÀNH PHẨM ═════════════ -->
+    <section class="view" id="view-sample-reconciliation">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Đối chiếu Mẫu vs Thành phẩm <span class="chip chip-green text-mono">UC-33</span></h1>
+          <div class="page-sub">So sánh chỉ tiêu chất lượng giữa mẫu gửi khách (Sample) và thành phẩm cuối (Finished Product) · Phát hiện variance</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc lot có variance</button>
+          <button class="btn-green" onclick="openModal('Reconcile')"><i class="bi bi-plus-circle"></i> Tạo đối chiếu mới</button>
+        </div>
+      </div>
+
+      <!-- Variance Thresholds Alert -->
+      <div class="alert-d amber mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          <b>Ngưỡng cảnh báo variance:</b>
+          Độ ẩm <span class="text-mono">&gt;0.5%</span> ·
+          Đen vỡ <span class="text-mono">&gt;1%</span> ·
+          Sàng <span class="text-mono">&gt;2%</span> ·
+          Khối lượng riêng <span class="text-mono">&gt;10 g/l</span>
+          — Lot vượt ngưỡng cần KCS review trước khi xuất
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Lot đã đối chiếu</div><div class="kpi-val">156</div><div class="kpi-delta">30 ngày gần nhất</div></div>
+        <div class="kpi"><div class="kpi-label">Khớp tiêu chuẩn</div><div class="kpi-val" style="color:var(--green)">142</div><div class="kpi-delta up">91%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Có variance</div><div class="kpi-val" style="color:var(--gold)">14</div><div class="kpi-delta down">Cần review</div></div>
+        <div class="kpi red"><div class="kpi-label">Vượt ngưỡng</div><div class="kpi-val" style="color:var(--red)">3</div><div class="kpi-delta down">Hold xuất</div></div>
+      </div>
+
+      <!-- Reconciliation Table -->
+      <div class="card-d mb-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard2-data"></i></span> Bảng đối chiếu Mẫu vs Thành phẩm</h5>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table class="tbl" style="font-size:11px;min-width:1400px">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:100px">Lot</th>
+                <th rowspan="2" style="width:100px">Khách hàng</th>
+                <th rowspan="2" style="width:80px">Loại hàng</th>
+                <th colspan="3" style="text-align:center;background:var(--teal-dim);color:var(--teal)">MẪU (Sample)</th>
+                <th colspan="3" style="text-align:center;background:var(--purple-dim);color:var(--purple)">THÀNH PHẨM (FP)</th>
+                <th colspan="3" style="text-align:center;background:var(--amber-dim);color:var(--gold)">VARIANCE</th>
+                <th rowspan="2" style="width:80px">Trạng thái</th>
+              </tr>
+              <tr>
+                <th style="background:var(--teal-dim)">Ẩm %</th>
+                <th style="background:var(--teal-dim)">ĐV %</th>
+                <th style="background:var(--teal-dim)">S18 %</th>
+                <th style="background:var(--purple-dim)">Ẩm %</th>
+                <th style="background:var(--purple-dim)">ĐV %</th>
+                <th style="background:var(--purple-dim)">S18 %</th>
+                <th style="background:var(--amber-dim)">Δ Ẩm</th>
+                <th style="background:var(--amber-dim)">Δ ĐV</th>
+                <th style="background:var(--amber-dim)">Δ S18</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="font-weight:600">SBD0471</td>
+                <td>NESTLE/JAPAN</td>
+                <td><span class="chip chip-blue" style="font-size:9px">R213NE</span></td>
+                <td class="mono">12.2</td>
+                <td class="mono">3.8</td>
+                <td class="mono">—</td>
+                <td class="mono">12.4</td>
+                <td class="mono">4.0</td>
+                <td class="mono">—</td>
+                <td class="mono" style="color:var(--green)">+0.2</td>
+                <td class="mono" style="color:var(--green)">+0.2</td>
+                <td>—</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600">SBD0472</td>
+                <td>NESTLE/JAPAN</td>
+                <td><span class="chip chip-blue" style="font-size:9px">R213NE</span></td>
+                <td class="mono">12.0</td>
+                <td class="mono">3.5</td>
+                <td class="mono">—</td>
+                <td class="mono">12.1</td>
+                <td class="mono">3.6</td>
+                <td class="mono">—</td>
+                <td class="mono" style="color:var(--green)">+0.1</td>
+                <td class="mono" style="color:var(--green)">+0.1</td>
+                <td>—</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td>
+              </tr>
+              <tr style="background:var(--amber-dim)">
+                <td class="mono" style="font-weight:600">M36</td>
+                <td>MARUBENI</td>
+                <td><span class="chip chip-blue" style="font-size:9px">R116CL</span></td>
+                <td class="mono">12.5</td>
+                <td class="mono">4.2</td>
+                <td class="mono">85</td>
+                <td class="mono">13.2</td>
+                <td class="mono">5.5</td>
+                <td class="mono">82</td>
+                <td class="mono" style="color:var(--red);font-weight:700">+0.7 ⚠</td>
+                <td class="mono" style="color:var(--red);font-weight:700">+1.3 ⚠</td>
+                <td class="mono" style="color:var(--red);font-weight:700">-3 ⚠</td>
+                <td><span class="chip chip-red" style="font-size:9px"><i class="bi bi-x"></i> Vượt</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600">L2</td>
+                <td>OLAM</td>
+                <td><span class="chip chip-blue" style="font-size:9px">R116CL</span></td>
+                <td class="mono">12.8</td>
+                <td class="mono">4.0</td>
+                <td class="mono">88</td>
+                <td class="mono">12.9</td>
+                <td class="mono">4.3</td>
+                <td class="mono">87</td>
+                <td class="mono" style="color:var(--green)">+0.1</td>
+                <td class="mono" style="color:var(--amber)">+0.3</td>
+                <td class="mono" style="color:var(--green)">-1</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td>
+              </tr>
+              <tr style="background:var(--amber-dim)">
+                <td class="mono" style="font-weight:600">SBD0156</td>
+                <td>NE/SPAIN</td>
+                <td><span class="chip chip-blue" style="font-size:9px">R116CL</span></td>
+                <td class="mono">12.3</td>
+                <td class="mono">3.9</td>
+                <td class="mono">86</td>
+                <td class="mono">12.9</td>
+                <td class="mono">4.8</td>
+                <td class="mono">83</td>
+                <td class="mono" style="color:var(--red);font-weight:700">+0.6 ⚠</td>
+                <td class="mono" style="color:var(--amber)">+0.9</td>
+                <td class="mono" style="color:var(--red);font-weight:700">-3 ⚠</td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-exclamation"></i> Review</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Variance Analysis -->
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="card-d">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-graph-up"></i></span> Biểu đồ Variance theo thời gian</h5>
+            <div class="chart-box"><canvas id="chartVariance"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card-d hl">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-lightbulb"></i></span> Nguyên nhân Variance phổ biến</h5>
+            <div class="timeline" style="font-size:11.5px">
+              <div class="tl-item" style="--c:var(--red)">
+                <div class="tl-title">Độ ẩm tăng sau lưu kho</div>
+                <div class="tl-detail">Lot lưu kho &gt;7 ngày, hút ẩm môi trường</div>
+              </div>
+              <div class="tl-item" style="--c:var(--amber)">
+                <div class="tl-title">Đen vỡ tăng do vận chuyển</div>
+                <div class="tl-detail">Bao bị va đập khi chuyển kho</div>
+              </div>
+              <div class="tl-item" style="--c:var(--blue)">
+                <div class="tl-title">Lô blend có tỷ lệ thay đổi</div>
+                <div class="tl-detail">FIFO silo rút khác tỷ lệ mẫu</div>
+              </div>
+            </div>
+            <button class="btn-outline w-100 mt-2"><i class="bi bi-file-earmark-text"></i> Xem báo cáo chi tiết</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ GAP-13: MASTER KHÁCH HÀNG TỪ PM KD ═════════════════ -->
+    <section class="view" id="view-kd-customers">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Khách hàng — Đồng bộ từ PM SMC KD <span class="chip chip-amber text-mono">GAP-13</span></h1>
+          <div class="page-sub">Master data khách hàng read-only · Lấy từ PM Kinh Doanh qua API · Sample Log/HĐ tham chiếu mã KH chuẩn từ đây</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft" onclick="syncKdCustomers()"><i class="bi bi-arrow-repeat"></i> Sync từ PM KD</button>
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc vùng</button>
+        </div>
+      </div>
+
+      <!-- Sync status -->
+      <div class="alert-d blue mb-3">
+        <i class="bi bi-cloud-check-fill"></i>
+        <div>
+          <b>PM SMC KD — Master Customer API</b> ·
+          Endpoint: <code class="text-mono" style="font-size:10px">GET /api/kd/customers</code> ·
+          Sync cuối: <span class="text-mono" id="kdCustSyncAt">19/05/2026 08:30</span> ·
+          Auto-sync: <span class="chip chip-green" style="font-size:9px">Daily 06:00 + Webhook</span>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Tổng khách hàng</div><div class="kpi-val" id="kpiKdCustTotal">12</div><div class="kpi-delta">Đã sync</div></div>
+        <div class="kpi navy"><div class="kpi-label">Đang giao dịch</div><div class="kpi-val" id="kpiKdCustActive" style="color:var(--green)">9</div><div class="kpi-delta up">Có HĐ active</div></div>
+        <div class="kpi"><div class="kpi-label">Khu vực EU</div><div class="kpi-val" id="kpiKdCustEU">4</div><div class="kpi-delta">Portugal, Đức, Italy...</div></div>
+        <div class="kpi amber"><div class="kpi-label">Khu vực Asia</div><div class="kpi-val" id="kpiKdCustAsia">5</div><div class="kpi-delta">Japan, Korea, China...</div></div>
+      </div>
+
+      <!-- Customer Master Table -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-people"></i></span> Master khách hàng từ PM KD</h5>
+        <div class="card-d-sub">Read-only · Sửa thông tin tại PM Kinh Doanh sẽ tự sync về CPNX-MES</div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="tbl" style="font-size:11.5px;min-width:1100px">
+            <thead>
+              <tr>
+                <th style="width:100px">Mã KH</th>
+                <th>Tên đầy đủ</th>
+                <th style="width:90px">Quốc gia</th>
+                <th style="width:70px">Vùng</th>
+                <th style="width:90px">HĐ Active</th>
+                <th style="width:80px">KL chờ giao</th>
+                <th style="width:130px">Last synced</th>
+                <th style="width:80px">Trạng thái</th>
+                <th style="width:80px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="kdCustomerBody">
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">NESTRADE</td>
+                <td>NESTRADE SA (Nestle Group)</td>
+                <td>Switzerland</td>
+                <td><span class="chip chip-blue" style="font-size:10px">EU</span></td>
+                <td class="mono">3</td>
+                <td class="mono">320T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','NESTRADE')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">MARUBENI</td>
+                <td>Marubeni Corporation</td>
+                <td>Japan</td>
+                <td><span class="chip chip-amber" style="font-size:10px">ASIA</span></td>
+                <td class="mono">2</td>
+                <td class="mono">180T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','MARUBENI')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">JDE</td>
+                <td>Jacobs Douwe Egberts (JDE/Superfi)</td>
+                <td>Netherlands</td>
+                <td><span class="chip chip-blue" style="font-size:10px">EU</span></td>
+                <td class="mono">2</td>
+                <td class="mono">120T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','JDE')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">EFICO</td>
+                <td>EFICO NV</td>
+                <td>Belgium</td>
+                <td><span class="chip chip-blue" style="font-size:10px">EU</span></td>
+                <td class="mono">1</td>
+                <td class="mono">19.2T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','EFICO')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">UCC</td>
+                <td>Ueshima Coffee Co., Ltd.</td>
+                <td>Japan</td>
+                <td><span class="chip chip-amber" style="font-size:10px">ASIA</span></td>
+                <td class="mono">1</td>
+                <td class="mono">60T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','UCC')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">ITOCHU</td>
+                <td>ITOCHU Corporation</td>
+                <td>Japan</td>
+                <td><span class="chip chip-amber" style="font-size:10px">ASIA</span></td>
+                <td class="mono">1</td>
+                <td class="mono">38.4T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','ITOCHU')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">NHATQUANG</td>
+                <td>Công ty Nhật Quang</td>
+                <td>Vietnam</td>
+                <td><span class="chip chip-amber" style="font-size:10px">ASIA</span></td>
+                <td class="mono">1</td>
+                <td class="mono">60T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','NHATQUANG')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">ALJAWHARA</td>
+                <td>Al Jawhara Trading</td>
+                <td>UAE</td>
+                <td><span class="chip" style="font-size:10px;background:#fef3c7;color:#92400e">ME</span></td>
+                <td class="mono">1</td>
+                <td class="mono">260T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','ALJAWHARA')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">CCL</td>
+                <td>Continental Coffee Ltd.</td>
+                <td>India</td>
+                <td><span class="chip chip-amber" style="font-size:10px">ASIA</span></td>
+                <td class="mono">1</td>
+                <td class="mono">100T</td>
+                <td class="mono" style="font-size:10px">19/05/2026 08:30</td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 6px" onclick="openModal('CustomerDetail','CCL')"><i class="bi bi-eye"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sync log -->
+      <div class="card-d mt-3" style="background:var(--ink-50)">
+        <h6 style="font-size:12px;font-weight:600;margin-bottom:8px"><i class="bi bi-clock-history me-1"></i> Lịch sử đồng bộ gần nhất</h6>
+        <table class="tbl" style="font-size:11px">
+          <thead><tr><th>Thời gian</th><th>Loại</th><th>Số bản ghi</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">19/05/2026 08:30</td><td>Scheduled (Daily)</td><td class="mono">12 KH</td><td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td></tr>
+            <tr><td class="mono">18/05/2026 14:22</td><td>Webhook · CUSTOMER_UPDATED</td><td class="mono">1 KH</td><td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td></tr>
+            <tr><td class="mono">18/05/2026 06:00</td><td>Scheduled (Daily)</td><td class="mono">11 KH</td><td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═════════════════ GAP-13+14: HỢP ĐỒNG + TIÊU CHUẨN CL ═════════════════ -->
+    <section class="view" id="view-kd-contracts">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Hợp đồng + Tiêu chuẩn chất lượng <span class="chip chip-amber text-mono">GAP-13 · 14</span></h1>
+          <div class="page-sub">Master HĐ đồng bộ từ PM KD · Specs theo từng HĐ (override template SKU) · Sample Log auto-load specs khi chọn HĐ</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft" onclick="syncKdContracts()"><i class="bi bi-arrow-repeat"></i> Sync từ PM KD</button>
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc trạng thái</button>
+        </div>
+      </div>
+
+      <!-- Sync status -->
+      <div class="alert-d blue mb-3">
+        <i class="bi bi-cloud-check-fill"></i>
+        <div>
+          <b>PM SMC KD — Master Contract API</b> ·
+          Endpoint: <code class="text-mono" style="font-size:10px">GET /api/kd/contracts/{id}/quality-specs</code> ·
+          Sync cuối: <span class="text-mono" id="kdContractSyncAt">19/05/2026 08:30</span>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">HĐ đang hiệu lực</div><div class="kpi-val" id="kpiKdContractActive">14</div><div class="kpi-delta">8 KH</div></div>
+        <div class="kpi navy"><div class="kpi-label">Tổng KL HĐ (tấn)</div><div class="kpi-val" id="kpiKdContractTotal">1.180</div><div class="kpi-delta up">+120T vs tháng trước</div></div>
+        <div class="kpi"><div class="kpi-label">Đã giao</div><div class="kpi-val" id="kpiKdContractDelivered" style="color:var(--green)">680</div><div class="kpi-delta up">58%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Cần duyệt mẫu</div><div class="kpi-val" id="kpiKdContractSample">11</div><div class="kpi-delta down">HĐ requires_sample=1</div></div>
+      </div>
+
+      <!-- Contracts Table -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-file-earmark-medical"></i></span> Master Hợp đồng + Specs theo HĐ</h5>
+        <div class="card-d-sub">Click "Specs" để xem tiêu chuẩn chất lượng riêng theo từng HĐ</div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="tbl" style="font-size:11.5px;min-width:1400px">
+            <thead>
+              <tr>
+                <th style="width:130px">Số HĐ</th>
+                <th style="width:130px">Khách hàng</th>
+                <th style="width:90px">Sản phẩm</th>
+                <th style="width:80px">KL HĐ</th>
+                <th style="width:80px">Đã giao</th>
+                <th style="width:80px">Còn lại</th>
+                <th style="width:110px">Ngày giao</th>
+                <th style="width:90px">Loại HĐ</th>
+                <th style="width:80px">Cần mẫu</th>
+                <th style="width:90px">Trạng thái</th>
+                <th style="width:110px">Tiêu chuẩn CL</th>
+              </tr>
+            </thead>
+            <tbody id="kdContractBody">
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">2000053076</td>
+                <td>NESTRADE</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R213NE</span></td>
+                <td class="mono">100T</td>
+                <td class="mono" style="color:var(--green)">40T</td>
+                <td class="mono">60T</td>
+                <td class="mono" style="font-size:10px">06/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('2000053076','NESTRADE/R213NE')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">VE8191</td>
+                <td>MARUBENI</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R116CL</span></td>
+                <td class="mono">59.76T</td>
+                <td class="mono" style="color:var(--green)">59.76T</td>
+                <td class="mono">0T</td>
+                <td class="mono" style="font-size:10px">05/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Đã giao</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('VE8191','MARUBENI/R116CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">25-1000721</td>
+                <td>JDE/SUPERFI</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R118CL</span></td>
+                <td class="mono">60T</td>
+                <td class="mono">0T</td>
+                <td class="mono">60T</td>
+                <td class="mono" style="font-size:10px">07/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">CIF</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('25-1000721','JDE/R118CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">KDX/C2526/853</td>
+                <td>EFICO</td>
+                <td><span class="chip chip-blue" style="font-size:10px">16CL</span></td>
+                <td class="mono">19.2T</td>
+                <td class="mono" style="color:var(--green)">19.2T</td>
+                <td class="mono">0T</td>
+                <td class="mono" style="font-size:10px">05/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px">Không</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Đã giao</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('KDX/C2526/853','EFICO/16CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">UCC2026/088</td>
+                <td>UCC</td>
+                <td><span class="chip chip-blue" style="font-size:10px">16CL</span></td>
+                <td class="mono">60T</td>
+                <td class="mono">20T</td>
+                <td class="mono">40T</td>
+                <td class="mono" style="font-size:10px">06/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('UCC2026/088','UCC/16CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">ITOCHU/2026/12</td>
+                <td>ITOCHU</td>
+                <td><span class="chip chip-blue" style="font-size:10px">16CL</span></td>
+                <td class="mono">38.4T</td>
+                <td class="mono">0T</td>
+                <td class="mono">38.4T</td>
+                <td class="mono" style="font-size:10px">06/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">CIF</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('ITOCHU/2026/12','ITOCHU/16CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">NQ/2026/03</td>
+                <td>NHATQUANG</td>
+                <td><span class="chip chip-blue" style="font-size:10px">R4ST</span></td>
+                <td class="mono">60T</td>
+                <td class="mono">0T</td>
+                <td class="mono">60T</td>
+                <td class="mono" style="font-size:10px">06/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px">Không</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('NQ/2026/03','NHATQUANG/R4ST')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">ALJ/260/AB</td>
+                <td>ALJAWHARA</td>
+                <td><span class="chip chip-blue" style="font-size:10px">18CL</span></td>
+                <td class="mono">260T</td>
+                <td class="mono">100T</td>
+                <td class="mono">160T</td>
+                <td class="mono" style="font-size:10px">08/2026</td>
+                <td><span class="chip chip-dim" style="font-size:9px">FOB</span></td>
+                <td><span class="chip chip-red" style="font-size:9px">Có</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">Active</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:3px 8px" onclick="openContractSpecs('ALJ/260/AB','ALJAWHARA/18CL')"><i class="bi bi-clipboard-check"></i> Xem specs</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Specs source explainer -->
+      <div class="card-d mt-3" style="background:#fffbea;border-color:#fde68a">
+        <h6 style="font-size:12px;font-weight:600;margin-bottom:8px;color:#92400e"><i class="bi bi-info-circle me-1"></i> Quy tắc resolve Quality Specs (BR-14.1)</h6>
+        <div class="row g-2" style="font-size:11.5px;line-height:1.7">
+          <div class="col-md-4"><b>Ưu tiên 1 — Specs theo HĐ:</b> Nếu HĐ có `kd_contract_quality_specs` (override) → dùng specs này.</div>
+          <div class="col-md-4"><b>Ưu tiên 2 — Template theo SKU:</b> Lấy `quality_spec_templates` theo mã sản phẩm.</div>
+          <div class="col-md-4"><b>Fallback:</b> Default specs (TCVN 4193).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ GAP-15: NHẬT KÝ SX TỔNG HỢP ═════════════════ -->
+    <section class="view" id="view-daily-journal">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Nhật ký SX Tổng hợp — 9 bước <span class="chip chip-green text-mono">GAP-15</span></h1>
+          <div class="page-sub">1 màn hình duy nhất theo dõi end-to-end · Cân Xe → KCS NL → Nhập Kho → Lịch CB → Mẫu → Phản hồi → Chế biến → KCS TP → Đối chiếu</div>
+        </div>
+        <div class="page-actions">
+          <input type="date" id="journalDate" value="2026-05-19" onchange="filterDailyJournal()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+          <select id="journalLine" onchange="filterDailyJournal()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả dây chuyền —</option>
+            <option value="NM1">NM1 — Dây chuyền 1</option>
+            <option value="NM2">NM2 — Dây chuyền 2</option>
+          </select>
+          <button class="btn-soft" onclick="exportDailyJournal()"><i class="bi bi-download"></i> Xuất Excel</button>
+        </div>
+      </div>
+
+      <!-- Workflow Diagram 9 steps -->
+      <div class="card-d hl mb-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-diagram-3-fill"></i></span> Workflow 9 bước · End-to-end traceability</h5>
+        <div class="card-d-sub">Click vào từng bước để xem chi tiết · Mỗi bước có status Kanban: ✅ DONE / ⏳ IN_PROGRESS / ⚠️ WARNING / ❌ FAILED</div>
+        <div class="trace-flow mt-3" style="justify-content:space-between;gap:4px;flex-wrap:wrap">
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('1')">
+            <div class="step-num">1</div>
+            <div class="step-ic" style="color:var(--brand-600)"><i class="bi bi-truck"></i></div>
+            <div class="step-label">Cân Xe</div>
+            <div class="step-sub" id="jStep1Count">5 xe</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('2')">
+            <div class="step-num">2</div>
+            <div class="step-ic"><i class="bi bi-clipboard-check"></i></div>
+            <div class="step-label">KCS NL</div>
+            <div class="step-sub" id="jStep2Count">5/5 ✅</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('3')">
+            <div class="step-num">3</div>
+            <div class="step-ic"><i class="bi bi-bricks"></i></div>
+            <div class="step-label">Nhập Kho</div>
+            <div class="step-sub" id="jStep3Count">5 lot</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('4')">
+            <div class="step-num">4</div>
+            <div class="step-ic"><i class="bi bi-calendar-week"></i></div>
+            <div class="step-label">Lịch CB</div>
+            <div class="step-sub" id="jStep4Count">3 PO</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('5')">
+            <div class="step-num">5</div>
+            <div class="step-ic"><i class="bi bi-droplet"></i></div>
+            <div class="step-label">Gửi Mẫu</div>
+            <div class="step-sub" id="jStep5Count">8 lot</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('6')">
+            <div class="step-num">6</div>
+            <div class="step-ic"><i class="bi bi-patch-check"></i></div>
+            <div class="step-label">Phản hồi KH</div>
+            <div class="step-sub" id="jStep6Count">6 đạt</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('7')">
+            <div class="step-num">7</div>
+            <div class="step-ic"><i class="bi bi-gear-wide-connected"></i></div>
+            <div class="step-label">Chế Biến</div>
+            <div class="step-sub" id="jStep7Count">12 mẻ</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('8')">
+            <div class="step-num">8</div>
+            <div class="step-ic"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div class="step-label">KCS TP</div>
+            <div class="step-sub" id="jStep8Count">12/12 ✅</div>
+          </div>
+          <div class="trace-step active" style="flex:0 0 calc(11.11% - 4px);min-width:100px" onclick="filterByStep('9')">
+            <div class="step-num">9</div>
+            <div class="step-ic"><i class="bi bi-clipboard2-data"></i></div>
+            <div class="step-label">Đối chiếu</div>
+            <div class="step-sub" id="jStep9Count">3 OK · 1 ⚠️</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI summary by day -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Tổng lot trong ngày</div><div class="kpi-val">5</div><div class="kpi-delta up">+2 vs hôm qua</div></div>
+        <div class="kpi navy"><div class="kpi-label">Tấn NL nhập</div><div class="kpi-val" style="color:var(--green)">168.5</div><div class="kpi-delta">5 phiếu cân</div></div>
+        <div class="kpi"><div class="kpi-label">Mẻ chế biến</div><div class="kpi-val">12</div><div class="kpi-delta up">NM1: 7 · NM2: 5</div></div>
+        <div class="kpi amber"><div class="kpi-label">Bất thường</div><div class="kpi-val" style="color:var(--red)">1</div><div class="kpi-delta down">Đối chiếu lệch &gt; 2%</div></div>
+      </div>
+
+      <!-- Comprehensive Journal Table -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-list-columns-reverse"></i></span> Bảng tổng hợp ngày <span class="text-mono" id="journalDateDisplay">19/05/2026</span></h5>
+        <div class="card-d-sub">Mỗi dòng = 1 lot NL (theo phiếu cân) · 9 cột trạng thái tương ứng 9 bước · Click dòng để mở chi tiết</div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table class="tbl" style="font-size:11px;min-width:1600px">
+            <thead>
+              <tr style="background:var(--brand-50)">
+                <th style="width:90px">Lot NL</th>
+                <th style="width:80px">① Cân Xe</th>
+                <th style="width:80px">② KCS NL</th>
+                <th style="width:80px">③ Nhập Kho</th>
+                <th style="width:90px">④ Lịch CB (PO)</th>
+                <th style="width:80px">⑤ Mẫu</th>
+                <th style="width:90px">⑥ Phản hồi KH</th>
+                <th style="width:90px">⑦ Chế biến</th>
+                <th style="width:80px">⑧ KCS TP</th>
+                <th style="width:90px">⑨ Đối chiếu</th>
+                <th style="width:60px">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dailyJournalBody">
+              <tr style="cursor:pointer" onclick="openJournalDetail('LOT-20260519-001')">
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">LOT-...001</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3PC.../008</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3KT.../229</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> NM1</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">PO-...001</span></td>
+                <td><span class="chip chip-blue" style="font-size:9px">SAM-...01</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> ĐẠT</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Đang chạy</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:2px 5px"><i class="bi bi-chevron-right"></i></button></td>
+              </tr>
+              <tr style="cursor:pointer" onclick="openJournalDetail('LOT-20260519-002')">
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">LOT-...002</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3PC.../009</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3KT.../230</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> NM2</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">PO-...002</span></td>
+                <td><span class="chip chip-blue" style="font-size:9px">SAM-...02</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-clock"></i> Chờ KH</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:2px 5px"><i class="bi bi-chevron-right"></i></button></td>
+              </tr>
+              <tr style="cursor:pointer;background:#fef9c3" onclick="openJournalDetail('LOT-20260518-005')">
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">LOT-...005</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3PC.../005</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3KT.../225</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> NM1</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">PO-...005</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">SAM-...05</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> ĐẠT</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Hoàn thành</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-exclamation-triangle"></i> WARNING</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:2px 5px"><i class="bi bi-chevron-right"></i></button></td>
+              </tr>
+              <tr style="cursor:pointer" onclick="openJournalDetail('LOT-20260518-004')">
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">LOT-...004</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3PC.../004</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3KT.../224</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> NM2</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">PO-...004</span></td>
+                <td><span class="chip chip-green" style="font-size:9px">SAM-...04</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> ĐẠT</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Hoàn thành</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> MATCH</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:2px 5px"><i class="bi bi-chevron-right"></i></button></td>
+              </tr>
+              <tr style="cursor:pointer" onclick="openJournalDetail('LOT-20260519-003')">
+                <td class="mono" style="font-weight:600;color:var(--brand-600)">LOT-...003</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3PC.../010</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> 3KT.../231</span></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> NM1</span></td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Chờ PO</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><span class="chip chip-dim" style="font-size:9px">—</span></td>
+                <td><button class="btn-soft" style="font-size:9px;padding:2px 5px"><i class="bi bi-chevron-right"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Phân công 1-2-3-4 (theo yêu cầu KH) -->
+      <div class="card-d mt-3" style="background:linear-gradient(135deg,#fff 0%,var(--brand-50) 100%)">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-person-rolodex"></i></span> Bảng phân công trách nhiệm 1-2-3-4</h5>
+        <div class="card-d-sub">Theo yêu cầu khách hàng 19/05/2026 · Mapping bộ phận thực hiện từng bước workflow</div>
+        <table class="tbl mt-2" style="font-size:11.5px">
+          <thead style="background:var(--brand-500);color:#fff">
+            <tr>
+              <th style="width:60px;color:#fff">STT</th>
+              <th style="width:160px;color:#fff">Bộ phận / Vai trò</th>
+              <th style="color:#fff">Nhiệm vụ chính</th>
+              <th style="width:140px;color:#fff">Bước trong workflow</th>
+              <th style="width:120px;color:#fff">Module CPNX-MES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="chip" style="font-size:11px;background:var(--brand-500);color:#fff">1</span></td>
+              <td><b>Bảo vệ + NV Cân</b></td>
+              <td>Ghi nhận BSX, cân vào/ra, in phiếu cân 3PC.../STT, gán Mã hàng + Tên kho</td>
+              <td>① Cân Xe</td>
+              <td>view-intake (Stage 1)</td>
+            </tr>
+            <tr>
+              <td><span class="chip" style="font-size:11px;background:var(--brand-500);color:#fff">2</span></td>
+              <td><b>KCS1 + KCS2 + Giám sát</b></td>
+              <td>Lấy mẫu, đo 14 chỉ tiêu (Ẩm, Tạp chất, Đen vỡ, Sàng 18/16/13/12, TLN1/2...), kết luận PASS/REJECT</td>
+              <td>② KCS Nguyên Liệu</td>
+              <td>view-intake (Stage 2)</td>
+            </tr>
+            <tr>
+              <td><span class="chip" style="font-size:11px;background:var(--brand-500);color:#fff">3</span></td>
+              <td><b>Thủ kho</b></td>
+              <td>Định vị vị trí kho, ghi nhận Lot mã chế biến, sinh QR code</td>
+              <td>③ Nhập Kho NL</td>
+              <td>view-intake (Stage 3) + view-silo</td>
+            </tr>
+            <tr>
+              <td><span class="chip" style="font-size:11px;background:var(--brand-500);color:#fff">4</span></td>
+              <td><b>QL Sản xuất / Quản đốc</b></td>
+              <td>Tạo PO theo 2 dây chuyền NM1/NM2 (format Zalo) · Phân công ca/máy</td>
+              <td>④ Lịch Chế Biến</td>
+              <td>view-planning + view-kd-processing-plans</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert-d blue mt-3"><i class="bi bi-info-circle-fill"></i><div><b>SMC NM BD đã đồng ý:</b> Đưa Cân Xe + KCS NL vào trong Nhật Ký Sản Xuất (1 màn hình end-to-end thay vì rời rạc).</div></div>
+      </div>
+    </section>
+
     <!-- ───────────────────── NHẬT KÝ MẪU VỤ GIÁM ĐỊNH ───────────────────── -->
     <section class="view" id="view-sample-log">
       <div class="page-header">
         <div>
           <h1 class="page-title">Nhật ký mẫu vụ giám định <span class="chip chip-dim text-mono">UC-32 mở rộng</span></h1>
-          <div class="page-sub">Số hóa file Excel <code class="text-mono">NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026.xlsx</code> · Trace mẫu gửi → kết quả ĐẠT/KO ĐẠT · Tổng hợp theo khách</div>
+          <div class="page-sub">Số hóa file Excel <code class="text-mono">NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026.xlsx</code> · Trace mẫu gửi → kết quả ĐẠT/KO ĐẠT · Đồng bộ PM KD</div>
         </div>
         <div class="page-actions">
           <select id="sampleLogMonthFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
@@ -3375,8 +4262,31 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
           <select id="sampleLogCustomerFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
             <option value="">— Tất cả khách —</option>
           </select>
+          <select id="sampleLogStatusFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả trạng thái —</option>
+            <option value="PENDING">Chờ lấy mẫu</option>
+            <option value="SAMPLING">Đang lấy mẫu</option>
+            <option value="SENT">Đã gửi khách</option>
+            <option value="WAITING">Chờ phản hồi</option>
+            <option value="DAT">Đạt</option>
+            <option value="KO_DAT">Không đạt</option>
+          </select>
+          <button class="btn-soft" onclick="importFromKdPlan()"><i class="bi bi-cloud-download"></i> Import từ KH CB</button>
           <button class="btn-soft" onclick="exportSampleLogCsv()"><i class="bi bi-download"></i> Xuất CSV</button>
           <button class="btn-green" onclick="openModal('SampleLog')"><i class="bi bi-plus-circle"></i> Thêm dòng nhật ký</button>
+        </div>
+      </div>
+
+      <!-- Workflow Tracking -->
+      <div class="card-d mb-3" style="background:linear-gradient(135deg,var(--brand-50) 0%,#fff 100%)">
+        <h6 class="text-uppercase" style="font-size:10px;letter-spacing:1.5px;color:var(--brand-600);margin-bottom:12px"><i class="bi bi-diagram-3 me-1"></i> Workflow trạng thái mẫu</h6>
+        <div class="trace-flow" style="justify-content:center;gap:6px">
+          <div class="trace-step" style="flex:0 0 100px"><div class="step-ic"><i class="bi bi-hourglass"></i></div><div class="step-label">Chờ lấy</div><div class="step-sub" id="wfPending">0</div></div>
+          <div class="trace-step" style="flex:0 0 100px"><div class="step-ic"><i class="bi bi-droplet"></i></div><div class="step-label">Đang lấy</div><div class="step-sub" id="wfSampling">0</div></div>
+          <div class="trace-step" style="flex:0 0 100px"><div class="step-ic"><i class="bi bi-send"></i></div><div class="step-label">Đã gửi</div><div class="step-sub" id="wfSent">0</div></div>
+          <div class="trace-step" style="flex:0 0 100px"><div class="step-ic"><i class="bi bi-clock-history"></i></div><div class="step-label">Chờ phản hồi</div><div class="step-sub" id="wfWaiting">0</div></div>
+          <div class="trace-step" style="flex:0 0 100px;border-color:var(--green)"><div class="step-ic" style="color:var(--green)"><i class="bi bi-check-circle-fill"></i></div><div class="step-label">Đạt</div><div class="step-sub" id="wfPass" style="color:var(--green);font-weight:700">0</div></div>
+          <div class="trace-step" style="flex:0 0 100px;border-color:var(--red)"><div class="step-ic" style="color:var(--red)"><i class="bi bi-x-circle-fill"></i></div><div class="step-label">Không đạt</div><div class="step-sub" id="wfFail" style="color:var(--red);font-weight:700">0</div></div>
         </div>
       </div>
 
@@ -3697,6 +4607,419 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: IMPORT KẾ HOẠCH CHẾ BIẾN TỪ PM KD -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalImportPlanOverlay"></div>
+<div class="modal-box wide" id="modalImportPlan">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-cloud-download"></i> Import kế hoạch chế biến từ PM SMC KD</h3>
+    <button class="modal-close" onclick="closeModal('ImportPlan')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="alert-d blue mb-3">
+      <i class="bi bi-info-circle-fill"></i>
+      <div>Chọn kế hoạch chế biến từ PM KD để tự động tạo yêu cầu lấy mẫu trong Nhật ký mẫu vụ. Dữ liệu sẽ được sync từ API.</div>
+    </div>
+
+    <div class="row g-3 form-d mb-3">
+      <div class="col-md-4">
+        <label>Từ ngày</label>
+        <input type="date" id="importPlanFrom" value="">
+      </div>
+      <div class="col-md-4">
+        <label>Đến ngày</label>
+        <input type="date" id="importPlanTo" value="">
+      </div>
+      <div class="col-md-4">
+        <label>Khách hàng</label>
+        <select id="importPlanCustomer">
+          <option value="">— Tất cả —</option>
+          <option value="NESTLE">NESTLE</option>
+          <option value="MARUBENI">MARUBENI</option>
+          <option value="JDE">JDE</option>
+          <option value="OLAM">OLAM</option>
+          <option value="ETG">ETG</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card-d" style="background:var(--ink-50)">
+      <h6 style="font-size:12px;font-weight:600;margin-bottom:12px"><i class="bi bi-list-check me-1"></i> Chọn kế hoạch để import</h6>
+      <div style="max-height:250px;overflow-y:auto">
+        <table class="tbl" style="font-size:11px">
+          <thead>
+            <tr>
+              <th style="width:30px"><input type="checkbox" id="importSelectAll" onchange="toggleAllImportPlans(this)"></th>
+              <th>Mã KCB</th>
+              <th>Khách hàng</th>
+              <th>Hợp đồng</th>
+              <th>Loại hàng</th>
+              <th>KL</th>
+            </tr>
+          </thead>
+          <tbody id="importPlanList">
+            <tr>
+              <td><input type="checkbox" value="KCB26051902" class="import-plan-check"></td>
+              <td class="mono">KCB26051902</td>
+              <td>NESTLE/JAPAN</td>
+              <td class="mono">2000053076</td>
+              <td>R213NE</td>
+              <td class="mono">100T</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" value="KCB26051801" class="import-plan-check"></td>
+              <td class="mono">KCB26051801</td>
+              <td>JDE/SUPERFI</td>
+              <td class="mono">25-1000721</td>
+              <td>R118CL</td>
+              <td class="mono">60T</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('ImportPlan')">Hủy</button>
+    <button class="btn-green" onclick="executeImportPlans()"><i class="bi bi-check"></i> Import đã chọn</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: TẠO ĐỐI CHIẾU MẪU VS THÀNH PHẨM -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalReconcileOverlay"></div>
+<div class="modal-box wide" id="modalReconcile">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-clipboard2-data"></i> Tạo đối chiếu Mẫu vs Thành phẩm</h3>
+    <button class="modal-close" onclick="closeModal('Reconcile')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 form-d">
+      <div class="col-md-4">
+        <label>Mã Lot <span style="color:var(--red)">*</span></label>
+        <input id="recLotNo" placeholder="SBD0471, M36..." class="text-mono">
+      </div>
+      <div class="col-md-4">
+        <label>Khách hàng</label>
+        <input id="recCustomer" placeholder="NESTLE/JAPAN">
+      </div>
+      <div class="col-md-4">
+        <label>Loại hàng</label>
+        <select id="recProductCode">
+          <option value="">— Chọn —</option>
+          <option value="R213NE">R213NE</option>
+          <option value="R116CL">R116CL</option>
+          <option value="R118CL">R118CL</option>
+          <option value="16CL">16CL</option>
+          <option value="18CL">18CL</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-md-6">
+        <div style="background:var(--teal-dim);border-radius:8px;padding:16px;border-left:4px solid var(--teal)">
+          <h6 style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px"><i class="bi bi-droplet me-1"></i> Chỉ tiêu MẪU (Sample)</h6>
+          <div class="row g-2 form-d">
+            <div class="col-md-4"><label>Độ ẩm %</label><input id="recSampleMoisture" class="text-mono" placeholder="12.2"></div>
+            <div class="col-md-4"><label>Đen vỡ %</label><input id="recSampleDefect" class="text-mono" placeholder="3.8"></div>
+            <div class="col-md-4"><label>Sàng 18 %</label><input id="recSampleScreen" class="text-mono" placeholder="85"></div>
+            <div class="col-md-4"><label>Nâu %</label><input id="recSampleBrown" class="text-mono" placeholder="2.0"></div>
+            <div class="col-md-4"><label>KL riêng (g/l)</label><input id="recSampleDensity" class="text-mono" placeholder="620"></div>
+            <div class="col-md-4"><label>Ngày lấy mẫu</label><input id="recSampleDate" type="date"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div style="background:var(--purple-dim);border-radius:8px;padding:16px;border-left:4px solid var(--purple)">
+          <h6 style="font-size:11px;font-weight:700;color:var(--purple);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px"><i class="bi bi-bag-check me-1"></i> Chỉ tiêu THÀNH PHẨM (FP)</h6>
+          <div class="row g-2 form-d">
+            <div class="col-md-4"><label>Độ ẩm %</label><input id="recFpMoisture" class="text-mono" placeholder="12.4"></div>
+            <div class="col-md-4"><label>Đen vỡ %</label><input id="recFpDefect" class="text-mono" placeholder="4.0"></div>
+            <div class="col-md-4"><label>Sàng 18 %</label><input id="recFpScreen" class="text-mono" placeholder="84"></div>
+            <div class="col-md-4"><label>Nâu %</label><input id="recFpBrown" class="text-mono" placeholder="2.2"></div>
+            <div class="col-md-4"><label>KL riêng (g/l)</label><input id="recFpDensity" class="text-mono" placeholder="618"></div>
+            <div class="col-md-4"><label>Ngày đo</label><input id="recFpDate" type="date"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Variance Preview -->
+    <div class="card-d mt-3" style="background:var(--amber-dim)">
+      <h6 style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px"><i class="bi bi-exclamation-triangle me-1"></i> Variance tự động tính</h6>
+      <div class="d-flex gap-3" style="font-size:12px">
+        <span>Δ Ẩm: <b id="recVarMoisture">—</b></span>
+        <span>Δ ĐV: <b id="recVarDefect">—</b></span>
+        <span>Δ S18: <b id="recVarScreen">—</b></span>
+        <span>Δ Nâu: <b id="recVarBrown">—</b></span>
+        <span>Δ KLR: <b id="recVarDensity">—</b></span>
+        <span class="ms-auto" id="recVarStatus">—</span>
+      </div>
+    </div>
+
+    <div class="row g-3 form-d mt-2">
+      <div class="col-12"><label>Ghi chú</label><textarea id="recNotes" rows="2" placeholder="Ghi chú về variance..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('Reconcile')">Hủy</button>
+    <button class="btn-green" onclick="saveReconciliation()"><i class="bi bi-check"></i> Lưu đối chiếu</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: THÔNG TIN KHÁCH HÀNG (Customer Detail) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalCustomerDetailOverlay"></div>
+<div class="modal-box wide" id="modalCustomerDetail">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-person-lines-fill"></i> Thông tin khách hàng — <span id="cdTitle" class="text-mono">—</span></h3>
+    <button class="modal-close" onclick="closeModal('CustomerDetail')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="alert-d blue mb-3">
+      <i class="bi bi-info-circle-fill"></i>
+      <div>
+        <b>Master Data Read-only</b> · Dữ liệu được đồng bộ trực tiếp từ hệ thống PM Kinh Doanh. Vui lòng cập nhật trên phần mềm Kinh Doanh.
+      </div>
+    </div>
+    <div class="card-d">
+      <h6 style="font-size:11px;font-weight:700;color:var(--ink-600);margin-bottom:8px">Chi tiết thông tin</h6>
+      <div class="row g-3 form-d">
+        <div class="col-6"><label>Tên đầy đủ</label><input type="text" value="NESTRADE SA" disabled></div>
+        <div class="col-6"><label>Quốc gia</label><input type="text" value="Switzerland" disabled></div>
+        <div class="col-6"><label>Vùng</label><input type="text" value="EU" disabled></div>
+        <div class="col-6"><label>Mã hệ thống KD</label><input type="text" value="CUST-00125" disabled></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('CustomerDetail')">Đóng</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: TIÊU CHUẨN CHẤT LƯỢNG THEO HỢP ĐỒNG (GAP-14) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalContractSpecsOverlay"></div>
+<div class="modal-box wide" id="modalContractSpecs">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-clipboard-check"></i> Tiêu chuẩn chất lượng — <span id="csTitle" class="text-mono">—</span></h3>
+    <button class="modal-close" onclick="closeModal('ContractSpecs')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="alert-d blue mb-3">
+      <i class="bi bi-info-circle-fill"></i>
+      <div>
+        Specs theo Hợp đồng <code class="text-mono" id="csContractCode">—</code> ·
+        Đồng bộ từ <code class="text-mono">/api/kd/contracts/{id}/quality-specs</code> ·
+        <span class="chip chip-amber" style="font-size:9px;margin-left:6px" id="csOverrideBadge">Override</span>
+      </div>
+    </div>
+
+    <!-- Specs grid -->
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card-d" style="background:var(--brand-50)">
+          <h6 style="font-size:12px;font-weight:600;color:var(--brand-700);margin-bottom:12px"><i class="bi bi-droplet me-1"></i> Chỉ tiêu cơ lý</h6>
+          <table class="tbl" style="font-size:11.5px">
+            <thead><tr><th>Chỉ tiêu</th><th style="width:80px">Ngưỡng</th><th style="width:60px">Đơn vị</th></tr></thead>
+            <tbody>
+              <tr><td>Độ ẩm (Moisture)</td><td class="mono" id="csMoisture">≤ 12.5</td><td>%</td></tr>
+              <tr><td>Tổng lỗi (Defect total)</td><td class="mono" id="csDefect">≤ 6.5</td><td>%</td></tr>
+              <tr><td>Hạt nâu (NU)</td><td class="mono" id="csNU">≤ 2.0</td><td>%</td></tr>
+              <tr><td>Hạt đen (DEN)</td><td class="mono" id="csDEN">≤ 3.0</td><td>%</td></tr>
+              <tr><td>Mốc (Mold)</td><td class="mono" id="csMold">≤ 0.5</td><td>%</td></tr>
+              <tr><td>Tạp chất (Foreign matter)</td><td class="mono" id="csFM">≤ 0.1</td><td>%</td></tr>
+              <tr><td>Khối lượng riêng (Density)</td><td class="mono" id="csDensity">≥ 610</td><td>g/l</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card-d" style="background:#fff7ed">
+          <h6 style="font-size:12px;font-weight:600;color:#9a3412;margin-bottom:12px"><i class="bi bi-rulers me-1"></i> Cỡ hạt trên sàng (Screen)</h6>
+          <table class="tbl" style="font-size:11.5px">
+            <thead><tr><th>Sàng</th><th style="width:80px">Yêu cầu</th><th style="width:60px">Đơn vị</th></tr></thead>
+            <tbody>
+              <tr><td>Sàng 18</td><td class="mono" id="csS18">≥ 5</td><td>%</td></tr>
+              <tr><td>Sàng 16</td><td class="mono" id="csS16">≥ 85</td><td>%</td></tr>
+              <tr><td>Sàng 13</td><td class="mono" id="csS13">≥ 90</td><td>%</td></tr>
+              <tr><td>Sàng 12</td><td class="mono" id="csS12">≥ 98</td><td>%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-d mt-2" style="background:var(--ink-50)">
+          <h6 style="font-size:12px;font-weight:600;margin-bottom:8px"><i class="bi bi-card-text me-1"></i> Ghi chú HĐ</h6>
+          <div id="csNote" style="font-size:11.5px;line-height:1.6;color:var(--ink-700)">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Raw JSON view -->
+    <div class="card-d mt-3" style="background:#0f172a;color:#e2e8f0">
+      <h6 style="font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:8px"><i class="bi bi-code-slash me-1"></i> Raw spec_json (đồng bộ từ PM KD)</h6>
+      <pre id="csJsonRaw" style="font-size:10.5px;color:#cbd5e1;margin:0;line-height:1.6;font-family:'Consolas',monospace">{ ... }</pre>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('ContractSpecs')">Đóng</button>
+    <button class="btn-soft"><i class="bi bi-download"></i> Tải PDF</button>
+    <button class="btn-soft"><i class="bi bi-arrow-repeat"></i> Sync lại từ PM KD</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: CHI TIẾT NHẬT KÝ SX TỔNG HỢP (GAP-15) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalJournalDetailOverlay"></div>
+<div class="modal-box wide" id="modalJournalDetail">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-journals"></i> Chi tiết hành trình lot — <span id="jdTitle" class="text-mono">—</span></h3>
+    <button class="modal-close" onclick="closeModal('JournalDetail')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <!-- Lot summary -->
+    <div class="card-d hl mb-3">
+      <div class="row g-3 form-d">
+        <div class="col-md-3"><label>Mã lot</label><input id="jdLotCode" class="text-mono" readonly style="background:var(--ink-50)"></div>
+        <div class="col-md-3"><label>Ngày</label><input id="jdDate" class="text-mono" readonly style="background:var(--ink-50)"></div>
+        <div class="col-md-3"><label>Dây chuyền</label><input id="jdLine" class="text-mono" readonly style="background:var(--ink-50)"></div>
+        <div class="col-md-3"><label>Khách hàng đích</label><input id="jdCustomer" readonly style="background:var(--ink-50)"></div>
+      </div>
+    </div>
+
+    <!-- 9 step timeline -->
+    <div class="row g-2">
+      <!-- Step 1 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--brand-500)">
+          <div class="eyebrow" style="color:var(--brand-600);font-size:10px"><i class="bi bi-1-circle-fill me-1"></i> CÂN XE</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Phiếu 3PC10.25/008</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            BSX: <code class="text-mono">47C 17069</code><br>
+            Net: <b>33.330 kg</b><br>
+            Kho: Chi Nhánh BD<br>
+            Vào cân: 14:11 · Ra cân: 15:02
+          </div>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--brand-500)">
+          <div class="eyebrow" style="color:var(--brand-600);font-size:10px"><i class="bi bi-2-circle-fill me-1"></i> KCS NL</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Phiếu 3KT05.26/229</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Ẩm: <b>15.20%</b> · Đen vỡ: 4.00%<br>
+            Tạp: 1.17% · Nâu: 5.00%<br>
+            Đơn vị GĐ: Tự Kiểm<br>
+            <span class="chip chip-green" style="font-size:9px">PASS</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--brand-500)">
+          <div class="eyebrow" style="color:var(--brand-600);font-size:10px"><i class="bi bi-3-circle-fill me-1"></i> NHẬP KHO NL</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Lot LOT-...001</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Vị trí: <code class="text-mono">NM1-A12</code><br>
+            QR đã in: <b>Có</b><br>
+            Thủ kho: Nguyễn V. A<br>
+            <span class="chip chip-green" style="font-size:9px">DONE</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 4 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--amber)">
+          <div class="eyebrow" style="color:#92400e;font-size:10px"><i class="bi bi-4-circle-fill me-1"></i> LỊCH CHẾ BIẾN</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">PO-20260519-001</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Dây chuyền: <b>NM1</b><br>
+            Mã đầu vào: 18XO/NM1<br>
+            Đầu ra: 18WP -BB1200<br>
+            <span class="chip chip-green" style="font-size:9px">Đang chạy</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 5 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--amber)">
+          <div class="eyebrow" style="color:#92400e;font-size:10px"><i class="bi bi-5-circle-fill me-1"></i> GỬI MẪU</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">SAM-20260519-001</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Khách: <b>UCC</b><br>
+            HĐ: <code class="text-mono">UCC2026/088</code><br>
+            Specs từ HĐ: Áp dụng<br>
+            <span class="chip chip-blue" style="font-size:9px">SENT</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 6 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--green)">
+          <div class="eyebrow" style="color:#065f46;font-size:10px"><i class="bi bi-6-circle-fill me-1"></i> PHẢN HỒI KH</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Approved by UCC</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Ngày: 19/05/2026 16:30<br>
+            Người duyệt: Mr. Yamato<br>
+            Ghi chú: "Đạt mọi chỉ tiêu"<br>
+            <span class="chip chip-green" style="font-size:9px">ĐẠT</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 7 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--amber)">
+          <div class="eyebrow" style="color:#92400e;font-size:10px"><i class="bi bi-7-circle-fill me-1"></i> CHẾ BIẾN</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">12 ProcessRun đã ghi</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-700)">
+            Sấy → Sàng → Bắn màu → WP<br>
+            Yield: <b>91.5%</b><br>
+            Phế: 2.840 kg<br>
+            <span class="chip chip-amber" style="font-size:9px">Đang chạy</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 8 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--ink-300)">
+          <div class="eyebrow" style="color:var(--ink-600);font-size:10px"><i class="bi bi-8-circle-fill me-1"></i> KCS TP</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Chờ chế biến xong</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-500)">
+            Chưa có dữ liệu<br>
+            Specs sẽ check theo HĐ UCC<br>
+            <span class="chip chip-dim" style="font-size:9px">PENDING</span>
+          </div>
+        </div>
+      </div>
+      <!-- Step 9 -->
+      <div class="col-md-4">
+        <div class="card-d" style="border-left:4px solid var(--ink-300)">
+          <div class="eyebrow" style="color:var(--ink-600);font-size:10px"><i class="bi bi-9-circle-fill me-1"></i> ĐỐI CHIẾU</div>
+          <div style="font-size:12px;font-weight:600;margin:6px 0">Chờ KCS TP</div>
+          <div style="font-size:11px;line-height:1.7;color:var(--ink-500)">
+            So sánh Sample vs TP<br>
+            Ngưỡng: Ẩm 0.5% · Lỗi 1.0%<br>
+            <span class="chip chip-dim" style="font-size:9px">PENDING</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('JournalDetail')">Đóng</button>
+    <button class="btn-soft"><i class="bi bi-printer"></i> In báo cáo lot</button>
+    <button class="btn-green"><i class="bi bi-arrow-right-circle"></i> Mở Production Order</button>
+  </div>
+</div>
+
 <script>
 // === SIDEBAR TOGGLE (mobile) ===
 const sidebar = document.getElementById('sidebar');
@@ -3798,10 +5121,16 @@ window.addEventListener('load',()=>{
 });
 
 // === MODAL FUNCTIONS ===
-function openModal(name) {
+function openModal(name, param) {
   const modal = document.getElementById('modal' + name);
   const overlay = document.getElementById('modal' + name + 'Overlay');
   if (modal && overlay) {
+    if (name === 'ContractSpecs' && param) {
+      document.getElementById('csTitle').innerText = param;
+    }
+    if (name === 'CustomerDetail' && param) {
+      document.getElementById('cdTitle').innerText = param;
+    }
     overlay.classList.add('show');
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -4369,6 +5698,444 @@ function switchIntakeStage(stage) {
     else if (n === stage) box.classList.add('active');
   });
 }
+
+// =================================================================
+// === PM KD INTEGRATION (Processing Plans) ========================
+// =================================================================
+function syncProcessingPlans() {
+  showToast('Đang sync từ PM SMC KD...', 'info');
+  // Simulate API call
+  setTimeout(() => {
+    showToast('Đã sync 12 kế hoạch chế biến từ PM KD');
+  }, 1500);
+}
+
+function createPOFromKd(kdCode) {
+  if (!confirm('Tạo Production Order từ kế hoạch ' + kdCode + '?')) return;
+  // Simulate creating PO
+  const now = new Date();
+  const poCode = 'PO-' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + String(Math.floor(Math.random()*999)).padStart(3,'0');
+  showToast('Đã tạo ' + poCode + ' từ ' + kdCode);
+  // Update UI - mark as converted
+  const row = document.querySelector(`#kdProcessingPlanBody tr:has(td:contains("${kdCode}"))`);
+  if (row) {
+    row.querySelector('td:nth-child(8)').innerHTML = '<span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Đã tạo PO</span>';
+    row.querySelector('td:nth-child(9)').innerHTML = '<span class="text-mono" style="font-size:10px">' + poCode + '</span>';
+  }
+}
+
+// === Import from KD Plan to Sample Log ===
+function importFromKdPlan() {
+  openModal('ImportPlan');
+}
+
+function toggleAllImportPlans(checkbox) {
+  document.querySelectorAll('.import-plan-check').forEach(cb => cb.checked = checkbox.checked);
+}
+
+function executeImportPlans() {
+  const checked = document.querySelectorAll('.import-plan-check:checked');
+  if (checked.length === 0) {
+    showToast('Chưa chọn kế hoạch nào', 'error');
+    return;
+  }
+  checked.forEach(cb => {
+    const row = cb.closest('tr');
+    const cells = row.querySelectorAll('td');
+    const kdCode = cells[1].textContent.trim();
+    const customer = cells[2].textContent.trim();
+    const contract = cells[3].textContent.trim();
+    const product = cells[4].textContent.trim();
+    const qty = cells[5].textContent.trim();
+    // Add to Sample Log
+    const now = new Date();
+    const entry = {
+      inspection_date: now.toISOString().slice(0, 10),
+      customer_name: customer,
+      contract_no: contract,
+      product_code: product,
+      lot_no: kdCode,
+      quantity_label: qty,
+      warehouse_position: '',
+      processing_lot_no: null,
+      result: 'PENDING',
+      dispatched_to: '',
+      is_ucc: false,
+      sheet: 'T' + (now.getMonth() + 1) + '.' + now.getFullYear(),
+      notes: 'Import từ KH CB ' + kdCode,
+      kd_plan_code: kdCode
+    };
+    MesStorage.save(MesStorage.KEYS.SAMPLE_LOG, entry);
+  });
+  closeModal('ImportPlan');
+  renderSampleLogList();
+  showToast('Đã import ' + checked.length + ' kế hoạch vào Nhật ký mẫu');
+}
+
+// =================================================================
+// === SAMPLE VS PRODUCT RECONCILIATION ============================
+// =================================================================
+const VARIANCE_THRESHOLDS = {
+  moisture: 0.5,
+  defect: 1.0,
+  screen: 2.0,
+  density: 10
+};
+
+// Auto-calculate variance when inputs change
+document.addEventListener('DOMContentLoaded', () => {
+  const recInputs = ['recSampleMoisture', 'recSampleDefect', 'recSampleScreen', 'recSampleDensity',
+                     'recFpMoisture', 'recFpDefect', 'recFpScreen', 'recFpDensity'];
+  recInputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateVariancePreview);
+  });
+});
+
+function updateVariancePreview() {
+  const getValue = id => parseFloat(document.getElementById(id)?.value || '0') || 0;
+  const varMoisture = getValue('recFpMoisture') - getValue('recSampleMoisture');
+  const varDefect = getValue('recFpDefect') - getValue('recSampleDefect');
+  const varScreen = getValue('recFpScreen') - getValue('recSampleScreen');
+  const varDensity = getValue('recFpDensity') - getValue('recSampleDensity');
+
+  const format = (val, threshold) => {
+    const abs = Math.abs(val);
+    const sign = val >= 0 ? '+' : '';
+    const color = abs > threshold ? 'var(--red)' : 'var(--green)';
+    const warn = abs > threshold ? ' ⚠' : '';
+    return `<span style="color:${color}">${sign}${val.toFixed(1)}${warn}</span>`;
+  };
+
+  const setEl = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  setEl('recVarMoisture', format(varMoisture, VARIANCE_THRESHOLDS.moisture));
+  setEl('recVarDefect', format(varDefect, VARIANCE_THRESHOLDS.defect));
+  setEl('recVarScreen', format(varScreen, VARIANCE_THRESHOLDS.screen));
+  setEl('recVarDensity', format(varDensity, VARIANCE_THRESHOLDS.density));
+
+  // Overall status
+  const exceeded = Math.abs(varMoisture) > VARIANCE_THRESHOLDS.moisture ||
+                   Math.abs(varDefect) > VARIANCE_THRESHOLDS.defect ||
+                   Math.abs(varScreen) > VARIANCE_THRESHOLDS.screen ||
+                   Math.abs(varDensity) > VARIANCE_THRESHOLDS.density;
+  setEl('recVarStatus', exceeded
+    ? '<span class="chip chip-red" style="font-size:9px"><i class="bi bi-x"></i> Vượt ngưỡng</span>'
+    : '<span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> OK</span>');
+}
+
+function saveReconciliation() {
+  const lotNo = document.getElementById('recLotNo')?.value.trim();
+  if (!lotNo) {
+    showToast('Mã Lot bắt buộc', 'error');
+    return;
+  }
+  // Save reconciliation data
+  const rec = {
+    lot_no: lotNo,
+    customer_name: document.getElementById('recCustomer')?.value || '',
+    product_code: document.getElementById('recProductCode')?.value || '',
+    sample_moisture: parseFloat(document.getElementById('recSampleMoisture')?.value) || null,
+    sample_defect: parseFloat(document.getElementById('recSampleDefect')?.value) || null,
+    sample_screen: parseFloat(document.getElementById('recSampleScreen')?.value) || null,
+    sample_density: parseFloat(document.getElementById('recSampleDensity')?.value) || null,
+    fp_moisture: parseFloat(document.getElementById('recFpMoisture')?.value) || null,
+    fp_defect: parseFloat(document.getElementById('recFpDefect')?.value) || null,
+    fp_screen: parseFloat(document.getElementById('recFpScreen')?.value) || null,
+    fp_density: parseFloat(document.getElementById('recFpDensity')?.value) || null,
+    notes: document.getElementById('recNotes')?.value || ''
+  };
+  // Calculate variance status
+  const varMoisture = (rec.fp_moisture || 0) - (rec.sample_moisture || 0);
+  const varDefect = (rec.fp_defect || 0) - (rec.sample_defect || 0);
+  const varScreen = (rec.fp_screen || 0) - (rec.sample_screen || 0);
+  const varDensity = (rec.fp_density || 0) - (rec.sample_density || 0);
+  rec.var_moisture = varMoisture;
+  rec.var_defect = varDefect;
+  rec.var_screen = varScreen;
+  rec.var_density = varDensity;
+  rec.exceeded = Math.abs(varMoisture) > VARIANCE_THRESHOLDS.moisture ||
+                 Math.abs(varDefect) > VARIANCE_THRESHOLDS.defect ||
+                 Math.abs(varScreen) > VARIANCE_THRESHOLDS.screen ||
+                 Math.abs(varDensity) > VARIANCE_THRESHOLDS.density;
+
+  // Store in localStorage
+  const KEY = 'mes_sample_reconciliations';
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) {}
+  rec.id = Date.now();
+  rec.created_at = new Date().toISOString();
+  arr.unshift(rec);
+  localStorage.setItem(KEY, JSON.stringify(arr));
+
+  closeModal('Reconcile');
+  showToast('Đã lưu đối chiếu cho lot ' + lotNo);
+}
+
+// =================================================================
+// === SAMPLE LOG WORKFLOW UPDATE =================================
+// =================================================================
+function updateWorkflowCounts(rows) {
+  const counts = { PENDING: 0, SAMPLING: 0, SENT: 0, WAITING: 0, DAT: 0, KO_DAT: 0 };
+  rows.forEach(r => {
+    if (counts.hasOwnProperty(r.result)) counts[r.result]++;
+    else if (r.result === 'CHO') counts.WAITING++;
+  });
+  const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setEl('wfPending', counts.PENDING);
+  setEl('wfSampling', counts.SAMPLING);
+  setEl('wfSent', counts.SENT);
+  setEl('wfWaiting', counts.WAITING);
+  setEl('wfPass', counts.DAT);
+  setEl('wfFail', counts.KO_DAT);
+}
+
+// Override renderSampleLogList to include workflow update
+const _originalRenderSampleLogList = renderSampleLogList;
+renderSampleLogList = function() {
+  _originalRenderSampleLogList();
+  const rows = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG);
+  updateWorkflowCounts(rows);
+};
+
+// Initialize Variance chart on Sample Reconciliation view
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof Chart !== 'undefined' && document.getElementById('chartVariance')) {
+    new Chart(document.getElementById('chartVariance'), {
+      type: 'line',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5'],
+        datasets: [
+          { label: 'Δ Ẩm (%)', data: [0.2, 0.3, 0.1, 0.7, 0.4], borderColor: '#1454a3', tension: 0.3, borderWidth: 2 },
+          { label: 'Δ Đen vỡ (%)', data: [0.3, 0.5, 0.8, 1.3, 0.6], borderColor: '#c0392b', tension: 0.3, borderWidth: 2 },
+          { label: 'Δ Sàng (%)', data: [-1, -0.5, -2, -3, -1.5], borderColor: '#f59e0b', tension: 0.3, borderWidth: 2 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { size: 11 } } } },
+        scales: {
+          y: { title: { display: true, text: 'Variance (%)' } }
+        }
+      }
+    });
+  }
+});
+
+// =================================================================
+// === GAP-13: KD CUSTOMERS / CONTRACTS SYNC =======================
+// =================================================================
+function syncKdCustomers() {
+  showToast('Đang sync danh sách KH từ PM SMC KD...', 'info');
+  setTimeout(() => {
+    const now = new Date();
+    const ts = String(now.getDate()).padStart(2,'0') + '/' +
+               String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear() + ' ' +
+               String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const el = document.getElementById('kdCustSyncAt');
+    if (el) el.textContent = ts;
+    showToast('Đã sync 12 KH (0 mới, 12 cập nhật) từ PM KD');
+  }, 1500);
+}
+
+function syncKdContracts() {
+  showToast('Đang sync HĐ + Quality Specs từ PM SMC KD...', 'info');
+  setTimeout(() => {
+    const now = new Date();
+    const ts = String(now.getDate()).padStart(2,'0') + '/' +
+               String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear() + ' ' +
+               String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const el = document.getElementById('kdContractSyncAt');
+    if (el) el.textContent = ts;
+    showToast('Đã sync 14 HĐ + specs theo từng HĐ từ PM KD');
+  }, 1500);
+}
+
+// =================================================================
+// === GAP-14: QUALITY SPECS THEO HỢP ĐỒNG =========================
+// =================================================================
+const CONTRACT_SPECS = {
+  '2000053076': {
+    title: 'NESTRADE / R213NE',
+    isOverride: true,
+    note: 'Yêu cầu khắt khe Nestle: Mốc ≤ 0.1% (chặt hơn template SKU 0.5%), Nâu ≤ 2%, Density ≥ 615 g/l.',
+    moisture: '≤ 12.5', defect: '≤ 6.5', NU: '≤ 2.0', DEN: '≤ 3.0',
+    mold: '≤ 0.1', fm: '≤ 0.1', density: '≥ 615',
+    s18: '≥ 5', s16: '≥ 85', s13: '≥ 90', s12: '≥ 98',
+    raw: {
+      moisture: { max: 12.5, unit: '%' },
+      defect_total: { max: 6.5, unit: '%' },
+      NU: { max: 2.0, label: 'Hạt nâu' },
+      DEN: { max: 3.0, label: 'Hạt đen' },
+      Mold: { max: 0.1, unit: '%' },
+      FM: { max: 0.1, unit: '%' },
+      DENSITY: { min: 615, unit: 'g/l' },
+      SCREEN: { S18: 5, S16: 85, S13: 90, S12: 98 }
+    }
+  },
+  'VE8191': {
+    title: 'MARUBENI / R116CL',
+    isOverride: false,
+    note: 'Áp dụng template SKU R116CL chuẩn (không override).',
+    moisture: '≤ 12.5', defect: '≤ 6.5', NU: '≤ 3.0', DEN: '≤ 3.0',
+    mold: '≤ 0.5', fm: '≤ 0.1', density: '≥ 610',
+    s18: '—', s16: '≥ 90', s13: '—', s12: '—',
+    raw: {
+      moisture: { max: 12.5 }, defect_total: { max: 6.5 },
+      NU: { max: 3.0 }, DEN: { max: 3.0 }, Mold: { max: 0.5 },
+      DENSITY: { min: 610 }, SCREEN: { S16: 90 }
+    }
+  },
+  '25-1000721': {
+    title: 'JDE/SUPERFI / R118CL',
+    isOverride: true,
+    note: 'JDE yêu cầu Sàng 18 ≥ 80% (chỉ tiêu sàng to riêng cho R118CL).',
+    moisture: '≤ 12.5', defect: '≤ 5.0', NU: '≤ 2.0', DEN: '≤ 2.5',
+    mold: '≤ 0.3', fm: '≤ 0.1', density: '≥ 612',
+    s18: '≥ 80', s16: '—', s13: '—', s12: '—',
+    raw: {
+      moisture: { max: 12.5 }, defect_total: { max: 5.0 },
+      NU: { max: 2.0 }, DEN: { max: 2.5 }, Mold: { max: 0.3 },
+      DENSITY: { min: 612 }, SCREEN: { S18: 80 }
+    }
+  },
+  'KDX/C2526/853': {
+    title: 'EFICO / 16CL',
+    isOverride: false,
+    note: 'Áp dụng template SKU 16CL chuẩn.',
+    moisture: '≤ 13.0', defect: '≤ 6.5', NU: '≤ 3.0', DEN: '≤ 3.0',
+    mold: '≤ 0.5', fm: '≤ 0.1', density: '≥ 610',
+    s18: '—', s16: '≥ 85', s13: '—', s12: '—',
+    raw: { moisture: { max: 13.0 }, defect_total: { max: 6.5 }, SCREEN: { S16: 85 } }
+  },
+  'UCC2026/088': {
+    title: 'UCC / 16CL',
+    isOverride: true,
+    note: 'UCC yêu cầu chặt: Defect ≤ 5%, Bắn màu 2 lần (NU<2%).',
+    moisture: '≤ 12.5', defect: '≤ 5.0', NU: '≤ 2.0', DEN: '≤ 3.0',
+    mold: '≤ 0.5', fm: '≤ 0.1', density: '≥ 610',
+    s18: '—', s16: '≥ 90', s13: '—', s12: '—',
+    raw: { moisture: { max: 12.5 }, defect_total: { max: 5.0 }, NU: { max: 2.0 }, SCREEN: { S16: 90 } }
+  },
+  'ITOCHU/2026/12': {
+    title: 'ITOCHU / 16CL',
+    isOverride: true,
+    note: 'ITOCHU CIF Japan — yêu cầu mẫu 3kg mỗi lot trước xuất.',
+    moisture: '≤ 12.0', defect: '≤ 5.0', NU: '≤ 2.0', DEN: '≤ 3.0',
+    mold: '≤ 0.3', fm: '≤ 0.1', density: '≥ 615',
+    s18: '—', s16: '≥ 90', s13: '—', s12: '—',
+    raw: { moisture: { max: 12.0 }, defect_total: { max: 5.0 }, DENSITY: { min: 615 } }
+  },
+  'NQ/2026/03': {
+    title: 'NHATQUANG / R4ST',
+    isOverride: false,
+    note: 'Hàng Standard nội địa — TC=7, ĐV=35-80/13-90/11, 610g/l.',
+    moisture: '≤ 13.0', defect: '≤ 8.0', NU: '≤ 5.0', DEN: '≤ 5.0',
+    mold: '≤ 0.8', fm: '≤ 0.5', density: '≥ 610',
+    s18: '—', s16: '—', s13: '≥ 35', s12: '≥ 90',
+    raw: { moisture: { max: 13.0 }, defect_total: { max: 8.0 }, SCREEN: { S13: 35, S12: 90 } }
+  },
+  'ALJ/260/AB': {
+    title: 'ALJAWHARA / 18CL',
+    isOverride: true,
+    note: 'Al Jawhara Middle East — 260T tổng, bắn màu 2 lần.',
+    moisture: '≤ 12.5', defect: '≤ 6.0', NU: '≤ 3.0', DEN: '≤ 3.0',
+    mold: '≤ 0.5', fm: '≤ 0.1', density: '≥ 610',
+    s18: '≥ 90', s16: '—', s13: '—', s12: '—',
+    raw: { moisture: { max: 12.5 }, defect_total: { max: 6.0 }, SCREEN: { S18: 90 } }
+  }
+};
+
+function openContractSpecs(contractCode, displayTitle) {
+  const spec = CONTRACT_SPECS[contractCode];
+  if (!spec) {
+    showToast('Không tìm thấy specs cho HĐ ' + contractCode, 'error');
+    return;
+  }
+  const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setEl('csTitle', displayTitle || spec.title);
+  setEl('csContractCode', contractCode);
+  setEl('csMoisture', spec.moisture);
+  setEl('csDefect', spec.defect);
+  setEl('csNU', spec.NU);
+  setEl('csDEN', spec.DEN);
+  setEl('csMold', spec.mold);
+  setEl('csFM', spec.fm);
+  setEl('csDensity', spec.density);
+  setEl('csS18', spec.s18);
+  setEl('csS16', spec.s16);
+  setEl('csS13', spec.s13);
+  setEl('csS12', spec.s12);
+  setEl('csNote', spec.note);
+
+  const badge = document.getElementById('csOverrideBadge');
+  if (badge) {
+    if (spec.isOverride) {
+      badge.textContent = 'Override theo HĐ';
+      badge.className = 'chip chip-amber';
+      badge.style.cssText = 'font-size:9px;margin-left:6px';
+    } else {
+      badge.textContent = 'Theo template SKU';
+      badge.className = 'chip chip-dim';
+      badge.style.cssText = 'font-size:9px;margin-left:6px';
+    }
+  }
+
+  // Pretty-print JSON
+  const jsonEl = document.getElementById('csJsonRaw');
+  if (jsonEl) jsonEl.textContent = JSON.stringify(spec.raw, null, 2);
+
+  openModal('ContractSpecs');
+}
+
+// =================================================================
+// === GAP-15: NHẬT KÝ SX TỔNG HỢP =================================
+// =================================================================
+function filterDailyJournal() {
+  const date = document.getElementById('journalDate')?.value;
+  const line = document.getElementById('journalLine')?.value;
+  const display = document.getElementById('journalDateDisplay');
+  if (display && date) {
+    const [y, m, d] = date.split('-');
+    display.textContent = `${d}/${m}/${y}`;
+  }
+  showToast(`Đã lọc nhật ký · ngày ${date || '(all)'} · dây chuyền ${line || 'tất cả'}`);
+}
+
+function filterByStep(step) {
+  showToast('Đang lọc theo bước ' + step + '...', 'info');
+  // TODO: implement step filter logic
+}
+
+function openJournalDetail(lotCode) {
+  // Set demo data
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  setVal('jdLotCode', lotCode);
+  setVal('jdDate', '19/05/2026');
+
+  // Decode line/customer from lot code (demo logic)
+  if (lotCode.includes('001') || lotCode.includes('005')) {
+    setVal('jdLine', 'NM1 — Bắn màu đa sắc');
+    setVal('jdCustomer', 'UCC (HĐ UCC2026/088)');
+  } else if (lotCode.includes('002') || lotCode.includes('004')) {
+    setVal('jdLine', 'NM2 — Bắn màu đơn sắc');
+    setVal('jdCustomer', 'NESTRADE (HĐ 2000053076)');
+  } else {
+    setVal('jdLine', 'NM1');
+    setVal('jdCustomer', '(chưa gán)');
+  }
+
+  openModal('JournalDetail');
+}
+
+function exportDailyJournal() {
+  const date = document.getElementById('journalDate')?.value || 'today';
+  showToast('Đang xuất Excel báo cáo nhật ký SX ngày ' + date + '...', 'info');
+  setTimeout(() => {
+    showToast('Đã tải báo cáo NhatKySX-' + date + '.xlsx');
+  }, 1000);
+}
+
 </script>
 
 <script>

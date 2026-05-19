@@ -9,7 +9,7 @@
 | **Người soạn** | BA — Bùi Tiến Thanh |
 | **Ngày soạn** | 08/05/2026 |
 | **Phiên bản** | 1.4 |
-| **Cập nhật** | 19/05/2026 — v1.4: Đóng kín 3 Data Flow Gap (Production Order, Blend Formula, Sample Request) theo đánh giá BA 8.1/10 |
+| **Cập nhật** | 19/05/2026 — v1.5: Bổ sung tích hợp PM SMC KD + Sổ Ghi Mẫu mở rộng + Đối chiếu Mẫu vs TP |
 | **Tài liệu nguồn** | SRS_CPNX_MES_v2.0, KE_HOACH_TRIEN_KHAI_TRUY_XUAT_EUDR.md v1.2 |
 
 > **Hướng dẫn xem**: Mở file này bằng VS Code với extension *Markdown Preview Mermaid Support* hoặc xem trên GitHub/GitLab — các sơ đồ Mermaid sẽ render trực quan.
@@ -59,6 +59,12 @@
 11. **Lệnh sản xuất** (`production_orders` + `production_order_items`) — số hóa kế hoạch Zalo (NM1/NM2/MẪU/TỊNH-XUẤT), trace KH ↔ TT qua FK process_runs
 12. **Công thức đấu trộn** (`blend_formulas`) — tỷ lệ % thành phần (`13XO+16XO+BIST` …) ràng buộc sum = 100%
 13. **Yêu cầu lấy mẫu khách** (`sample_requests`) — workflow PENDING → SAMPLING → SENT → APPROVED/REJECTED, tách biệt với `samples` (lưu mẫu) và `sample_dispatches` (vận chuyển)
+
+**Bổ sung v1.5 (19/05/2026) — Tích hợp PM SMC KD + Sổ Ghi Mẫu:**
+
+14. **Tích hợp PM SMC KD** (`kd_processing_plans`, `kd_integration_mappings`) — Lấy API kế hoạch chế biến, hợp đồng, khách hàng từ PM Kinh Doanh; Webhook nhận lệnh xuất hàng + phản hồi mẫu
+15. **Sổ Ghi Mẫu mở rộng** (`sample_logs`) — Nhật ký gửi mẫu theo format Excel hiện tại (NGÀY, KH, HĐ, LOẠI HÀNG, LOT, ĐẠT/KO ĐẠT); Link với Processing Plan từ PM KD
+16. **Đối chiếu Mẫu vs Thành Phẩm** (`sample_product_reconciliations`) — So sánh kết quả KCS mẫu gửi khách với thành phẩm thực tế; Cảnh báo chênh lệch trước xuất hàng
 
 ### 1.3 Nguyên tắc thiết kế
 
@@ -1763,6 +1769,116 @@ PENDING ─(KCS nhận)→ SAMPLING ─(đã có mẫu)→ SENT ─→ APPROVED
 - Khi chuyển `SAMPLING → SENT`: BẮT BUỘC có `linked_dispatch_id`
 - `linked_lot_ids` CSV: dùng để traceback "mẫu này gồm hỗn hợp lot nào" (10/12 lots theo UI demo)
 
+#### 5.5.6 `kd_processing_plans` — Kế hoạch chế biến từ PM KD (mới v1.5)
+
+> **Mục đích**: Lưu cache kế hoạch chế biến nhận từ PM SMC KD (Kinh Doanh) qua API/Webhook. Dựa trên hình ảnh "Processing Plan" với các field: Contract Code, Buyer Code, Customer, Product, Factory, Weight, Export Month.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| kd_id | NVARCHAR(50) | UK | NO | ID từ PM KD |
+| code | NVARCHAR(40) | UK(tenant,code) | NO | `KCB26051902` |
+| contract_code | NVARCHAR(40) | | YES | `KDX/C2526/778` |
+| buyer_code | NVARCHAR(40) | | YES | `2006-P0022` |
+| customer_name | NVARCHAR(200) | | YES | `TOUTON SA` |
+| product_code | NVARCHAR(20) | | YES | `R116CL`, `R213NE` |
+| factory_code | NVARCHAR(20) | | YES | `Simexco Tân Hoà` |
+| target_weight_kg | DECIMAL(14,2) | | YES | 66400 (66.4T) |
+| export_month | NVARCHAR(10) | | YES | `02/2026` |
+| progress_weight_kg | DECIMAL(14,2) | | NO | Default 0 — cập nhật từ CPNX-MES |
+| linked_lot_codes | NVARCHAR(MAX) | | YES | JSON array lot đã sản xuất |
+| lot_code | NVARCHAR(50) | | YES | Lot field từ PM KD |
+| remark | NVARCHAR(500) | | YES | |
+| status | NVARCHAR(20) | | NO | `PENDING/IN_PROGRESS/COMPLETED` |
+| received_at | DATETIME2 | | NO | Thời điểm nhận từ PM KD |
+| last_progress_at | DATETIME2 | | YES | Lần cập nhật tiến độ cuối |
+| created_at | DATETIME2 | | NO | |
+
+**Index**: `IX_kd_pp_tenant_code` UNIQUE, `IX_kd_pp_status`, `IX_kd_pp_contract`
+
+#### 5.5.7 `sample_logs` — Sổ Ghi Mẫu (mới v1.5)
+
+> **Mục đích**: Số hóa file Excel "NHẬT KÝ MẪU VỤ GIÁM ĐỊNH" hiện tại của nhà máy. Lưu toàn bộ lịch sử gửi mẫu + phản hồi từ khách hàng theo đúng format hiện có.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(40) | UK(tenant,code) | NO | `SBD0001` hoặc `SL-20260519-001` |
+| kd_processing_plan_id | BIGINT | FK → kd_processing_plans | YES | Link kế hoạch từ PM KD |
+| contract_id | BIGINT | FK → contracts | YES | |
+| contract_code | NVARCHAR(40) | | YES | `2000048034` (Cột HỢP ĐỒNG) |
+| customer_id | INT | FK → customers | YES | |
+| customer_name | NVARCHAR(200) | | NO | `NESTLE/PORTUGAL` (Cột KHÁCH HÀNG) |
+| product_code_id | INT | FK → product_codes | YES | |
+| product_code | NVARCHAR(20) | | NO | `R116CL`, `R213NE` (Cột LOẠI HÀNG) |
+| lot_code | NVARCHAR(50) | | YES | `SBD0001` (Cột SỐ LOT) |
+| lot_weight_kg | DECIMAL(12,2) | | YES | 21600 = 21.6T (Cột SỐ LƯỢNG) |
+| storage_location_id | INT | FK → storage_locations | YES | |
+| storage_location_code | NVARCHAR(30) | | YES | `BA1`, `BB1` (Cột VỊ TRÍ) |
+| processing_lot_no | INT | | YES | 1, 2, 3... (Cột LOT CB) |
+| sample_weight_g | INT | | NO | Default 500g |
+| sample_count | INT | | NO | Default 1 |
+| status | NVARCHAR(20) | | NO | `PENDING/SAMPLING/SENT/WAITING_FEEDBACK/APPROVED/REJECTED` |
+| request_date | DATE | | NO | Ngày tạo yêu cầu |
+| send_date | DATE | | YES | (Cột NGÀY) |
+| feedback_date | DATE | | YES | Ngày khách phản hồi |
+| is_approved | BIT | | YES | 1 = Đạt (Cột ĐẠT) |
+| is_rejected | BIT | | YES | 1 = Không đạt (Cột KO ĐẠT) |
+| sent_to | NVARCHAR(100) | | YES | `NESTLE` (Cột GỞI MẪU) |
+| feedback_note | NVARCHAR(MAX) | | YES | Ghi chú phản hồi từ khách |
+| feedback_by | NVARCHAR(100) | | YES | `Mr. Thieu - SMC KD` |
+| sample_request_id | BIGINT | FK → sample_requests | YES | Link workflow request |
+| sample_id | BIGINT | FK → samples | YES | Link mẫu lưu |
+| quality_specs_json | NVARCHAR(MAX) | | YES | Tiêu chuẩn CL từ HĐ |
+| kcs_measurements_json | NVARCHAR(MAX) | | YES | Kết quả KCS: `{moisture, defect, screen}` |
+| kcs_inspector_id | INT | FK → employees | YES | |
+| kcs_inspected_at | DATETIME2 | | YES | |
+| created_by_employee_id | INT | FK → employees | NO | |
+| created_at | DATETIME2 | | NO | |
+| updated_at | DATETIME2 | | YES | |
+
+**Index**: `IX_sample_logs_tenant_code` UNIQUE, `IX_sample_logs_status`, `IX_sample_logs_customer`, `IX_sample_logs_contract`, `IX_sample_logs_date`
+
+#### 5.5.8 `sample_product_reconciliations` — Đối chiếu Mẫu vs Thành Phẩm (mới v1.5)
+
+> **Mục đích**: So sánh kết quả KCS của mẫu gửi khách (đã được APPROVED) với kết quả KCS final của thành phẩm thực tế. Cảnh báo nếu có chênh lệch > ngưỡng trước khi xuất hàng.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| sample_log_id | BIGINT | FK → sample_logs | NO | Mẫu đã gửi |
+| production_lot_id | BIGINT | FK → production_lots | NO | Lot thành phẩm |
+| sample_moisture | DECIMAL(5,2) | | YES | Độ ẩm mẫu |
+| sample_defect | DECIMAL(5,2) | | YES | Tỷ lệ lỗi mẫu |
+| sample_screen | DECIMAL(5,2) | | YES | % trên sàng mẫu |
+| sample_density | DECIMAL(6,2) | | YES | Mật độ mẫu (g/l) |
+| finished_moisture | DECIMAL(5,2) | | YES | Độ ẩm thành phẩm |
+| finished_defect | DECIMAL(5,2) | | YES | Tỷ lệ lỗi thành phẩm |
+| finished_screen | DECIMAL(5,2) | | YES | % trên sàng TP |
+| finished_density | DECIMAL(6,2) | | YES | Mật độ TP |
+| variance_moisture | DECIMAL(5,2) | | YES | Chênh lệch độ ẩm |
+| variance_defect | DECIMAL(5,2) | | YES | Chênh lệch lỗi |
+| variance_screen | DECIMAL(5,2) | | YES | Chênh lệch sàng |
+| variance_density | DECIMAL(6,2) | | YES | Chênh lệch mật độ |
+| overall_status | NVARCHAR(20) | | NO | `MATCH/WARNING/MISMATCH` |
+| warning_fields | NVARCHAR(200) | | YES | CSV: `moisture,defect` |
+| action_taken | NVARCHAR(20) | | YES | `NONE/RETEST/ADJUST/HOLD` |
+| action_note | NVARCHAR(500) | | YES | |
+| reconciled_by_employee_id | INT | FK → employees | NO | |
+| reconciled_at | DATETIME2 | | NO | |
+
+**Index**: `IX_spr_sample_lot` UNIQUE (sample_log_id, production_lot_id), `IX_spr_status`
+
+**Business rules — Ngưỡng cảnh báo:**
+- Moisture: chênh > 0.5% → WARNING
+- Defect: chênh > 1.0% → WARNING  
+- Screen: chênh > 2.0% → WARNING
+- Density: chênh > 10 g/l → WARNING
+- Nếu > 2 fields WARNING → overall_status = MISMATCH
+
 ### 5.6 Chi tiết các bảng PERFORMANCE & SHIFT
 
 #### 5.6.1 `shift_definitions`
@@ -2157,6 +2273,13 @@ gantt
 | | | | • `process_runs` thêm FK `production_order_id`, `production_order_item_id` (trace KH↔TT) |
 | | | | • `samples` thêm FK `sample_request_id` |
 | | | | • UI demo `index.html` đã có modal "Tạo Lệnh SX" và "Yêu cầu mẫu" sử dụng schema này |
+| 1.5 | 19/05/2026 | BA Bùi Tiến Thanh | **Bổ sung tích hợp PM SMC KD + Sổ Ghi Mẫu (theo yêu cầu khách):** |
+| | | | • Thêm `kd_processing_plans` (5.5.6) — Cache kế hoạch chế biến từ PM Kinh Doanh (API Pull + Webhook) |
+| | | | • Thêm `sample_logs` (5.5.7) — Số hóa file Excel "NHẬT KÝ MẪU VỤ GIÁM ĐỊNH" với đầy đủ fields |
+| | | | • Thêm `sample_product_reconciliations` (5.5.8) — So sánh Mẫu vs Thành Phẩm với ngưỡng cảnh báo |
+| | | | • Luồng tích hợp: PM KD → Kế hoạch chế biến → Lệnh SX → Gửi mẫu → Phản hồi khách → Xuất hàng |
+| | | | • API specs: Pull (customers, contracts, processing-plans) + Push (sample-results, confirm-stuffing) + Webhooks |
+| | | | • Chi tiết xem: `KE_HOACH_TRIEN_KHAI_DATA_FLOW_GAPS.md` v1.1 |
 
 ---
 
