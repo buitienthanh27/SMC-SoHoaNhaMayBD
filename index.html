@@ -982,57 +982,43 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <div class="sidebar-section">
       <div class="sidebar-section-title">TỔNG QUAN</div>
       <div class="nav-item active" data-view="dashboard"><span class="ic"><i class="bi bi-speedometer2"></i></span><span class="nav-label">Dashboard</span></div>
-      <div class="nav-item" data-view="trace-hero"><span class="ic"><i class="bi bi-diagram-3-fill"></i></span><span class="nav-label">Bản đồ truy xuất</span><span class="nav-badge green">Cốt lõi</span></div>
-      <div class="nav-item" data-view="daily-journal"><span class="ic"><i class="bi bi-journals"></i></span><span class="nav-label">Nhật ký SX Tổng hợp</span><span class="nav-badge demo">DEMO</span></div>
+      <div class="nav-item" data-view="trace-hero"><span class="ic"><i class="bi bi-diagram-3-fill"></i></span><span class="nav-label">Truy xuất 2 chiều</span><span class="nav-badge green">Cốt lõi</span></div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">TÍCH HỢP PM KD</div>
-      <div class="nav-item" data-view="kd-customers"><span class="ic"><i class="bi bi-people-fill"></i></span><span class="nav-label">Khách hàng (KD)</span><span class="nav-badge demo">DEMO</span></div>
-      <div class="nav-item" data-view="kd-contracts"><span class="ic"><i class="bi bi-file-earmark-medical-fill"></i></span><span class="nav-label">Hợp đồng + Tiêu chuẩn</span><span class="nav-badge demo">DEMO</span></div>
-      <div class="nav-item" data-view="kd-processing-plans"><span class="ic"><i class="bi bi-cloud-download"></i></span><span class="nav-label">Kế hoạch chế biến (KD)</span><span class="nav-badge demo">DEMO</span></div>
-      <div class="nav-item" data-view="sample-reconciliation"><span class="ic"><i class="bi bi-clipboard2-data"></i></span><span class="nav-label">Đối chiếu Mẫu vs TP</span><span class="nav-badge live">LIVE</span></div>
+      <div class="sidebar-section-title">DỮ LIỆU TÍCH HỢP <span style="font-size:8px;color:var(--ink-400);font-weight:500;text-transform:none">(read-only)</span></div>
+      <div class="nav-item" data-view="intake"><span class="ic"><i class="bi bi-truck"></i></span><span class="nav-label">Phiếu cân (PM Cân)</span><span class="nav-badge demo">SYNC</span></div>
+      <div class="nav-item" data-view="qc"><span class="ic"><i class="bi bi-clipboard-check"></i></span><span class="nav-label">KCS (PM KCS)</span><span class="nav-badge demo">SYNC</span></div>
+      <div class="nav-item" data-view="kd-customers"><span class="ic"><i class="bi bi-people-fill"></i></span><span class="nav-label">Khách hàng (PM KD)</span><span class="nav-badge demo">SYNC</span></div>
+      <div class="nav-item" data-view="kd-contracts"><span class="ic"><i class="bi bi-file-earmark-medical-fill"></i></span><span class="nav-label">Hợp đồng + Tiêu chuẩn (PM KD)</span><span class="nav-badge demo">SYNC</span></div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">SẢN XUẤT</div>
-      <div class="nav-item" data-view="intake"><span class="ic"><i class="bi bi-truck"></i></span><span class="nav-label">Tiếp nhận xe</span><span class="nav-badge live">LIVE</span></div>
-      <div class="nav-item" data-view="planning"><span class="ic"><i class="bi bi-calendar-week"></i></span><span class="nav-label">Kế hoạch ca · SX</span><span class="nav-badge live">LIVE</span></div>
-      <div class="nav-item" data-view="shopfloor"><span class="ic"><i class="bi bi-clipboard-pulse"></i></span><span class="nav-label">Nhật ký mẻ</span><span class="nav-badge roadmap">View</span></div>
-      <div class="nav-item" data-view="wip"><span class="ic"><i class="bi bi-activity"></i></span><span class="nav-label">Quản lý WIP</span><span class="nav-badge roadmap">View</span></div>
-      <div class="nav-item" data-view="qc"><span class="ic"><i class="bi bi-clipboard-check"></i></span><span class="nav-label">Worklist KCS</span><span class="nav-badge red">3 ❗</span></div>
-      <div class="nav-item" data-view="packing"><span class="ic"><i class="bi bi-bag-check"></i></span><span class="nav-label">Đóng bao &amp; In nhãn</span><span class="nav-badge roadmap">View</span></div>
-      <div class="nav-item" data-view="estimate-out"><span class="ic"><i class="bi bi-calculator"></i></span><span class="nav-label">Xuất hàng ước tính</span><span class="nav-badge roadmap">View</span></div>
+      <div class="sidebar-section-title">NHẬT KÝ SẢN XUẤT</div>
+      <div class="nav-item" data-view="intake-lot"><span class="ic"><i class="bi bi-box-arrow-in-down"></i></span><span class="nav-label">Tiếp nhận NL → Tạo Lot</span><span class="nav-badge live">LIVE</span></div>
+      <div class="nav-item" data-view="planning"><span class="ic"><i class="bi bi-calendar-week"></i></span><span class="nav-label">Lệnh SX</span><span class="nav-badge live">LIVE</span></div>
+      <div class="nav-item" data-view="shopfloor"><span class="ic"><i class="bi bi-clipboard-pulse"></i></span><span class="nav-label">Nhật ký Mẻ</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="wip"><span class="ic"><i class="bi bi-activity"></i></span><span class="nav-label">Thứ phẩm + Bàn giao ca</span><span class="nav-badge roadmap">View</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">MẪU &amp; ĐÓNG BAO</div>
+      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Mẫu vụ Giám định</span><span class="nav-badge live">LIVE</span></div>
+      <div class="nav-item" data-view="packing"><span class="ic"><i class="bi bi-bag-check"></i></span><span class="nav-label">Đóng bao &amp; In QR</span><span class="nav-badge roadmap">View</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">KHO HÀNG</div>
+      <div class="nav-item" data-view="silo"><span class="ic"><i class="bi bi-bricks"></i></span><span class="nav-label">Silo &amp; Kho NL</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="inventory"><span class="ic"><i class="bi bi-archive-fill"></i></span><span class="nav-label">Kho thành phẩm</span><span class="nav-badge roadmap">View</span></div>
       <div class="nav-item" data-view="dispatch"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span class="nav-label">Lô xuất hàng</span><span class="nav-badge green">MỚI</span></div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">KHO &amp; TRUY XUẤT</div>
-      <div class="nav-item" data-view="storage-map"><span class="ic"><i class="bi bi-grid-3x3-gap"></i></span><span class="nav-label">Sơ đồ vị trí kho</span><span class="nav-badge green">MỚI</span></div>
-      <div class="nav-item" data-view="silo"><span class="ic"><i class="bi bi-bricks"></i></span><span class="nav-label">Silo &amp; Kho NL</span></div>
-      <div class="nav-item" data-view="inventory"><span class="ic"><i class="bi bi-archive-fill"></i></span><span class="nav-label">Kho thành phẩm</span></div>
-      <div class="nav-item" data-view="transfer"><span class="ic"><i class="bi bi-arrow-left-right"></i></span><span class="nav-label">Chuyển kho nội bộ</span></div>
-      <div class="nav-item" data-view="reconciliation"><span class="ic"><i class="bi bi-check2-square"></i></span><span class="nav-label">Đối chiếu tồn kho</span><span class="nav-badge amber">1 chờ</span></div>
-      <div class="nav-item" data-view="trace-forward"><span class="ic"><i class="bi bi-arrow-right-circle"></i></span><span class="nav-label">Truy xuôi (bao → xe)</span></div>
-      <div class="nav-item" data-view="trace-backward"><span class="ic"><i class="bi bi-arrow-left-circle"></i></span><span class="nav-label">Truy ngược (xe → bao)</span></div>
-      <div class="nav-item" data-view="lot-tree"><span class="ic"><i class="bi bi-diagram-2"></i></span><span class="nav-label">Phả hệ lô</span></div>
-      <div class="nav-item" data-view="qr-public"><span class="ic"><i class="bi bi-qr-code"></i></span><span class="nav-label">Quét QR công khai</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">CHẤT LƯỢNG &amp; CHỨNG NHẬN</div>
-      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge live">LIVE</span></div>
-      <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Kho minh chứng</span><span class="nav-badge green">CORE</span></div>
-      <div class="nav-item" data-view="cert-status"><span class="ic"><i class="bi bi-shield-check"></i></span><span class="nav-label">Trạng thái chứng nhận</span></div>
-      <div class="nav-item" data-view="cert-eudr"><span class="ic"><i class="bi bi-globe-americas"></i></span><span class="nav-label">EUDR · Đối soát vệ tinh</span></div>
-      <div class="nav-item" data-view="cert-audit"><span class="ic"><i class="bi bi-folder-check"></i></span><span class="nav-label">Hồ sơ Audit / Xuất gói</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">QUẢN TRỊ</div>
-      <div class="nav-item" data-view="contracts"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hợp đồng xuất khẩu</span><span class="nav-badge roadmap">View</span></div>
-      <div class="nav-item" data-view="reports"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hao hụt &amp; Yield</span><span class="nav-badge roadmap">View</span></div>
-      <div class="nav-item" data-view="master-data"><span class="ic"><i class="bi bi-gear"></i></span><span class="nav-label">Master data &amp; Cấu hình</span><span class="nav-badge roadmap">View</span></div>
+      <div class="sidebar-section-title">BÁO CÁO &amp; CẤU HÌNH</div>
+      <div class="nav-item" data-view="reports"><span class="ic"><i class="bi bi-graph-up"></i></span><span class="nav-label">Hiệu suất + Yield + Phế</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Chứng nhận</span><span class="nav-badge green">CORE</span></div>
+      <div class="nav-item" data-view="master-data"><span class="ic"><i class="bi bi-gear"></i></span><span class="nav-label">Master data nhà máy</span><span class="nav-badge roadmap">View</span></div>
     </div>
 
     <div class="sidebar-section" style="margin-top:auto;padding-top:16px;border-top:1px dashed var(--ink-200)">
@@ -1311,43 +1297,94 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
-    <!-- ───────────────────── TIẾP NHẬN XE (UC-01) ───────────────────── -->
+    <!-- ───────────────────── PHIẾU CÂN (READ-ONLY · sync từ PM Cân) ───────────────────── -->
     <section class="view" id="view-intake">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Tiếp nhận xe <span class="chip chip-dim text-mono">UC-01</span></h1>
-          <div class="page-sub">Quy trình tiếp nhận & kiểm soát kỹ thuật số — bám 3 giai đoạn của infographic SMC · <span class="chip chip-red">CCP-0</span></div>
+          <h1 class="page-title">Phiếu cân <span class="chip chip-amber text-mono">SYNC</span> <span class="chip chip-dim text-mono">READ-ONLY</span></h1>
+          <div class="page-sub">Dữ liệu phiếu cân đồng bộ từ <b>PM Cân điện tử hiện có</b> · MES chỉ hiển thị, KHÔNG nhập tay · Mỗi phiếu cân được link với Production Lot trong nhật ký sản xuất</div>
         </div>
         <div class="page-actions">
-          <button class="btn-soft" id="intakeListBtn" onclick="document.getElementById('intakeReceiptListBox').scrollIntoView({behavior:'smooth'})"><i class="bi bi-list"></i>Danh sách phiếu hôm nay (0)</button>
-          <button class="btn-green" onclick="newTruckReceipt()"><i class="bi bi-plus-circle"></i>Tạo phiếu cân mới</button>
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc theo ngày</button>
+          <button class="btn-green" onclick="syncFromWeighSystem()"><i class="bi bi-arrow-repeat"></i> Sync từ PM Cân</button>
         </div>
       </div>
 
-      <!-- 3-STAGE STEPPER (clickable) -->
-      <div class="stepper" id="intakeStepper">
-        <div class="step-box done" data-stage="1" onclick="switchIntakeStage(1)" style="cursor:pointer">
-          <div class="step-num">1</div>
-          <div class="step-label">Trạm cân</div>
-          <div class="step-desc">Tiếp nhận sơ bộ · Dữ liệu tự động</div>
-        </div>
-        <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box active" data-stage="2" onclick="switchIntakeStage(2)" style="cursor:pointer">
-          <div class="step-num">2</div>
-          <div class="step-label">KCS Entry</div>
-          <div class="step-desc">Kiểm chất lượng trên Tablet · gắn Lot ID</div>
-        </div>
-        <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box" data-stage="3" onclick="switchIntakeStage(3)" style="cursor:pointer">
-          <div class="step-num">3</div>
-          <div class="step-label">Lưu kho & Chế biến sơ cấp</div>
-          <div class="step-desc">Sàng → Silo → Pallet · in QR truy xuất</div>
-        </div>
+      <!-- Integration banner -->
+      <div class="alert-d blue mb-3">
+        <i class="bi bi-info-circle-fill"></i>
+        <div><b>Module READ-ONLY:</b> Phiếu cân được tạo và quản lý bởi <b>PM Cân điện tử</b> tại trạm cân (Mettler RS232 + OCR camera + RFID). MES tự động đồng bộ qua API/Excel và link FK với Production Lot. Để chỉnh sửa phiếu cân, vui lòng vào PM Cân.</div>
+      </div>
+
+      <!-- KPI integration -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Phiếu cân đã sync hôm nay</div><div class="kpi-val" id="kpiTruckTotal">14</div><div class="kpi-delta up">+2 vs hôm qua</div></div>
+        <div class="kpi navy"><div class="kpi-label">Tổng tấn nhập</div><div class="kpi-val">87.5</div><div class="kpi-delta">T NL</div></div>
+        <div class="kpi"><div class="kpi-label">Đã link Production Lot</div><div class="kpi-val" style="color:var(--green)">12/14</div><div class="kpi-delta">86% match</div></div>
+        <div class="kpi amber"><div class="kpi-label">Sync cuối từ PM Cân</div><div class="kpi-val" style="font-size:18px" id="kpiLastSync">19/05 15:30</div><div class="kpi-delta">~3 phút trước</div></div>
       </div>
 
       <div class="row g-3">
         <div class="col-lg-7">
-          <!-- ═══ STAGE 1: TRẠM CÂN — PHIẾU CÂN XE (Simexco format) ═══ -->
+          <!-- ═══ DANH SÁCH PHIẾU CÂN (READ-ONLY · sync từ PM Cân) ═══ -->
+          <div class="card-d mb-3">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-list-ul"></i></span> Phiếu cân hôm nay <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-cloud-arrow-down"></i> Sync PM Cân</span></h5>
+            <div class="card-d-sub">Click vào row để xem chi tiết + link với Production Lot trong nhật ký SX</div>
+            <table class="tbl mt-2" style="font-size:12px">
+              <thead>
+                <tr>
+                  <th>Số phiếu</th>
+                  <th>Số xe</th>
+                  <th>Khách / NCC</th>
+                  <th>Tên hàng</th>
+                  <th class="text-mono">NET (kg)</th>
+                  <th>Vào cân</th>
+                  <th>Lot Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="cursor:pointer" onclick="showToast('Mở chi tiết Phiếu cân 3PC10.25/008','info')">
+                  <td class="mono"><b>3PC10.25/008</b></td>
+                  <td class="mono">47C 17069</td>
+                  <td>Chi nhánh Hòa Phú</td>
+                  <td style="font-size:11px">Robusta L1, S16, đánh bóng</td>
+                  <td class="mono" style="font-weight:700">33.330</td>
+                  <td class="mono" style="font-size:10.5px">02/10 14:11</td>
+                  <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-006</span></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="showToast('Mở chi tiết Phiếu cân 3PC10.25/007','info')">
+                  <td class="mono">3PC10.25/007</td>
+                  <td class="mono">51C 28934</td>
+                  <td>NHO01 · Nguyễn Văn A</td>
+                  <td style="font-size:11px">Robusta L2, S13</td>
+                  <td class="mono" style="font-weight:700">28.450</td>
+                  <td class="mono" style="font-size:10.5px">02/10 11:42</td>
+                  <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-005</span></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="showToast('Mở chi tiết Phiếu cân 3PC10.25/006','info')">
+                  <td class="mono">3PC10.25/006</td>
+                  <td class="mono">47A 16523</td>
+                  <td>NHO02 · HTX Krông Búk</td>
+                  <td style="font-size:11px">Robusta L1, S16</td>
+                  <td class="mono" style="font-weight:700">12.180</td>
+                  <td class="mono" style="font-size:10.5px">02/10 09:30</td>
+                  <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-exclamation-triangle"></i> Chưa link</span></td>
+                </tr>
+                <tr style="cursor:pointer" onclick="showToast('Mở chi tiết Phiếu cân 3PC10.25/005','info')">
+                  <td class="mono">3PC10.25/005</td>
+                  <td class="mono">29H 04167</td>
+                  <td>NHO03 · NV B</td>
+                  <td style="font-size:11px">Robusta L1, đánh bóng</td>
+                  <td class="mono" style="font-weight:700">19.840</td>
+                  <td class="mono" style="font-size:10.5px">02/10 07:15</td>
+                  <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-004</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="alert-d amber mt-3" style="font-size:12px"><i class="bi bi-info-circle-fill"></i><div>Phiếu chưa link Lot → cần xác định ở Module <b>Nhật ký Mẻ</b>. Click row để mở chi tiết.</div></div>
+          </div>
+
+          <!-- ═══ HIDDEN: cũ Stage 1-3 detail (giữ trong code, không render) ═══ -->
           <div class="card-d mb-3 intake-stage" data-stage-content="1" style="display:none" id="intakeStage1">
             <h5 class="card-d-title"><span class="ic"><i class="bi bi-1-circle-fill"></i></span>Giai đoạn 1 · Phiếu cân xe <span class="chip chip-blue ms-auto"><i class="bi bi-broadcast"></i> Stream từ thiết bị</span></h5>
             <div class="card-d-sub">Format Simexco — Số phiếu <code class="text-mono">3PC{tháng}.{năm}/{stt}</code> · Cân điện tử tự ghi GROSS/TARE/NET · Bảng bao bì chi tiết</div>
@@ -1431,8 +1468,8 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             <div class="alert-d blue mt-3"><i class="bi bi-arrow-up-right-circle-fill"></i><div><b>Tự động truyền sang ERP/WMS</b> ngay khi cân ổn định — Gross/Tare/Net vào sổ kế toán đúng thời điểm xe vào cổng.</div></div>
           </div>
 
-          <!-- ═══ STAGE 2: KCS — PHIẾU KIỂM TRA CHẤT LƯỢNG (Simexco format) ═══ -->
-          <div class="card-d mb-3 hl intake-stage" data-stage-content="2" id="intakeStage2">
+          <!-- ═══ HIDDEN: STAGE 2 KCS form (giữ trong code, không render — KCS giờ là view riêng) ═══ -->
+          <div class="card-d mb-3 hl intake-stage" data-stage-content="2" id="intakeStage2" style="display:none">
             <h5 class="card-d-title"><span class="ic"><i class="bi bi-2-circle-fill"></i></span>Giai đoạn 2 · Phiếu kiểm tra chất lượng (KCS) <span class="chip chip-amber ms-auto"><i class="bi bi-tablet"></i> Đang nhập</span></h5>
             <div class="card-d-sub">Format Simexco — Số phiếu <code class="text-mono">3KT{tháng}.{năm}/{stt}</code> · 2 KCS đối chứng · Lot ID gắn kết phiếu cân</div>
 
@@ -1577,9 +1614,9 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             </div>
           </div>
 
-          <!-- DANH SÁCH PHIẾU CÂN ĐÃ LƯU -->
-          <div class="card-d mt-3" id="intakeReceiptListBox">
-            <h5 class="card-d-title"><span class="ic"><i class="bi bi-archive"></i></span> Phiếu cân đã lưu hôm nay <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+          <!-- HIDDEN: Phiếu cân tạo qua MES (cũ — không dùng nữa, integration mode) -->
+          <div class="card-d mt-3" id="intakeReceiptListBox" style="display:none">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-archive"></i></span> Phiếu cân tạo qua MES (cũ)</h5>
             <div id="intakeReceiptList"></div>
           </div>
         </div>
@@ -2225,6 +2262,98 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
+    <!-- ═════════════ MODULE: TIẾP NHẬN NL → TẠO LOT (CORE) ═════════════ -->
+    <section class="view" id="view-intake-lot">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tiếp nhận NL → Tạo Mã chế biến <span class="chip chip-green text-mono">CORE MES</span></h1>
+          <div class="page-sub">Sau khi <b>Phiếu cân</b> + <b>KCS</b> xong → quyết định lưu kho · Sinh <code class="text-mono">PRD-YYMMDD-NCC-SEQ</code> · Gán Silo / Pallet · In QR · Đây là <b>mâu chốt</b> của MES</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Phiếu chưa link Lot</button>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Phiếu cân hôm nay</div><div class="kpi-val">14</div><div class="kpi-delta">đã sync</div></div>
+        <div class="kpi amber"><div class="kpi-label">Chưa tạo Lot</div><div class="kpi-val" id="kpiUnlinkedReceipts" style="color:var(--amber)">2</div><div class="kpi-delta">Cần xử lý</div></div>
+        <div class="kpi"><div class="kpi-label">Lot đã tạo</div><div class="kpi-val" id="kpiLotsCreated" style="color:var(--green)">0</div><div class="kpi-delta">qua MES</div></div>
+        <div class="kpi navy"><div class="kpi-label">Tổng KL nhập</div><div class="kpi-val">87.5</div><div class="kpi-delta">T NL hôm nay</div></div>
+      </div>
+
+      <!-- 3-COLUMN WORKFLOW -->
+      <div class="row g-3">
+        <!-- COL 1: Phiếu cân chưa link Lot -->
+        <div class="col-lg-4">
+          <div class="card-d" style="height:100%">
+            <h5 class="card-d-title"><span class="ic" style="background:var(--amber-dim);color:var(--amber)"><i class="bi bi-1-circle-fill"></i></span> Phiếu cân chưa link Lot</h5>
+            <div class="card-d-sub">Click để chọn phiếu cần tạo Lot</div>
+            <div id="unlinkedReceiptsList" style="margin-top:8px;max-height:500px;overflow-y:auto">
+              <div class="intake-card" data-receipt-id="3PC10.25/006" onclick="selectReceipt(this)" style="cursor:pointer;background:var(--ink-50);border:1px solid var(--ink-200);border-radius:8px;padding:12px;margin-bottom:8px;transition:all .15s">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-mono" style="font-weight:700;color:var(--brand-600)">3PC10.25/006</span>
+                  <span class="chip chip-amber" style="font-size:9px">Chưa link</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-700)"><b>NHO02</b> · HTX Krông Búk</div>
+                <div style="font-size:11px;color:var(--ink-500)">47A 16523 · Robusta L1 S16 · <span class="text-mono">12.180 kg</span> · 02/10 09:30</div>
+              </div>
+              <div class="intake-card" data-receipt-id="3PC10.25/007" onclick="selectReceipt(this)" style="cursor:pointer;background:var(--ink-50);border:1px solid var(--ink-200);border-radius:8px;padding:12px;margin-bottom:8px;transition:all .15s">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-mono" style="font-weight:700;color:var(--brand-600)">3PC10.25/007</span>
+                  <span class="chip chip-amber" style="font-size:9px">Chưa link</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-700)"><b>NHO01</b> · Nguyễn Văn A</div>
+                <div style="font-size:11px;color:var(--ink-500)">51C 28934 · Robusta L2 S13 · <span class="text-mono">28.450 kg</span> · 02/10 11:42</div>
+              </div>
+              <!-- Phiếu đã link để minh chứng -->
+              <div style="opacity:.5;background:#f8fafc;border:1px dashed var(--ink-200);border-radius:8px;padding:10px;margin-bottom:8px">
+                <div style="font-size:11px;color:var(--ink-500)"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i> 3PC10.25/008 · NHO Hòa Phú · đã có <code style="font-size:10px">LOT-006</code></div>
+              </div>
+              <div style="opacity:.5;background:#f8fafc;border:1px dashed var(--ink-200);border-radius:8px;padding:10px;margin-bottom:8px">
+                <div style="font-size:11px;color:var(--ink-500)"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i> 3PC10.25/005 · NHO03 · đã có <code style="font-size:10px">LOT-004</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COL 2: KCS Result auto-match -->
+        <div class="col-lg-4">
+          <div class="card-d" style="height:100%">
+            <h5 class="card-d-title"><span class="ic" style="background:var(--brand-50);color:var(--brand-500)"><i class="bi bi-2-circle-fill"></i></span> Kết quả KCS</h5>
+            <div class="card-d-sub" id="kcsMatchSub">Chọn phiếu bên trái → tự match KCS</div>
+            <div id="kcsMatchPanel" style="margin-top:12px;text-align:center;color:var(--ink-500);padding:40px 12px;font-size:13px">
+              <i class="bi bi-arrow-left-circle" style="font-size:28px;color:var(--ink-300)"></i>
+              <div style="margin-top:8px">Chọn 1 phiếu cân ở cột bên trái</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COL 3: Form Tạo Lot + Lưu kho -->
+        <div class="col-lg-4">
+          <div class="card-d hl" style="height:100%">
+            <h5 class="card-d-title"><span class="ic" style="background:var(--green-50);color:var(--green)"><i class="bi bi-3-circle-fill"></i></span> Tạo Lot + Lưu kho</h5>
+            <div class="card-d-sub">Mã Lot auto · Routing Silo/Pallet · In QR</div>
+            <div id="createLotPanel" style="margin-top:12px">
+              <div style="text-align:center;color:var(--ink-500);padding:40px 12px;font-size:13px">
+                <i class="bi bi-box-seam" style="font-size:28px;color:var(--ink-300)"></i>
+                <div style="margin-top:8px">Đợi chọn phiếu cân + KCS pass</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lots đã tạo qua app -->
+      <div class="card-d mt-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-archive-fill"></i></span> Lots đã tạo qua app <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+        <table class="tbl mt-2" style="font-size:12px">
+          <thead><tr><th>Mã Lot</th><th>Phiếu cân nguồn</th><th>NCC</th><th>Tên hàng</th><th class="text-mono">KL (kg)</th><th>Silo / Pallet</th><th>Tạo lúc</th><th></th></tr></thead>
+          <tbody id="lotsListBody"><tr><td colspan="8" class="muted" style="text-align:center;padding:16px">Chưa có Lot nào — chọn phiếu cân bên trên để tạo</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ═════════════ MODULE: KẾ HOẠCH SẢN XUẤT (UC-10/11) ═════════════ -->
     <section class="view" id="view-planning">
       <div class="page-header">
@@ -2583,30 +2712,124 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <section class="view" id="view-qc">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Worklist KCS <span class="chip chip-dim text-mono">UC-30 / UC-31</span></h1>
-          <div class="page-sub">KCS đi quanh nhà máy theo danh sách việc cần kiểm — không phải mở từng form GMP</div>
+          <h1 class="page-title">Kết quả KCS <span class="chip chip-amber text-mono">SYNC</span> <span class="chip chip-dim text-mono">READ-ONLY</span></h1>
+          <div class="page-sub">Dữ liệu kiểm tra chất lượng đồng bộ từ <b>PM KCS hiện có</b> · MES chỉ hiển thị kết quả + gắn Lot ID · Để nhập KCS mới, vui lòng vào PM KCS</div>
         </div>
-        <div class="page-actions"><span class="user-pill"><div class="avatar">TL</div>Trần Thị Lan · KCS</span></div>
+        <div class="page-actions">
+          <button class="btn-soft"><i class="bi bi-funnel"></i> Lọc</button>
+          <button class="btn-green" onclick="syncFromKcsSystem()"><i class="bi bi-arrow-repeat"></i> Sync từ PM KCS</button>
+        </div>
+      </div>
+
+      <!-- Integration banner -->
+      <div class="alert-d blue mb-3">
+        <i class="bi bi-info-circle-fill"></i>
+        <div><b>Module READ-ONLY:</b> Kết quả KCS (độ ẩm, tạp chất, đen vỡ, mốc, sàng) được nhập tại Tablet KCS thông qua <b>PM KCS riêng</b>. MES tự động sync và link với Production Lot để hỗ trợ quyết định PASS/FAIL trong nhật ký sản xuất.</div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Đã kiểm hôm nay</div><div class="kpi-val">12</div><div class="kpi-delta up">+3 vs hôm qua</div></div>
+        <div class="kpi"><div class="kpi-label">Pass HACCP</div><div class="kpi-val" style="color:var(--green)">10</div><div class="kpi-delta">83.3%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Cần xử lý lại</div><div class="kpi-val" style="color:var(--amber)">2</div><div class="kpi-delta">REWORK</div></div>
+        <div class="kpi navy"><div class="kpi-label">Sync cuối</div><div class="kpi-val" style="font-size:18px">19/05 15:32</div><div class="kpi-delta">~1 phút trước</div></div>
       </div>
 
       <div class="tab-bar">
-        <div class="tab-d active">Cần kiểm <span class="nav-badge red ms-1">3</span></div>
-        <div class="tab-d">Đang chờ kết quả</div>
-        <div class="tab-d">Đã kiểm hôm nay (12)</div>
+        <div class="tab-d active">Kết quả hôm nay <span class="nav-badge ms-1">12</span></div>
+        <div class="tab-d">Pass <span class="nav-badge green ms-1">10</span></div>
+        <div class="tab-d">Fail/Rework <span class="nav-badge red ms-1">2</span></div>
         <div class="tab-d">Mẫu lưu</div>
       </div>
 
       <div class="card-d">
-        <table class="tbl">
-          <thead><tr><th>Ưu tiên</th><th>Đối tượng kiểm</th><th>Loại CCP</th><th>Stage</th><th>Sẵn sàng từ</th><th>Hạn KCS</th><th></th></tr></thead>
-          <tbody>
-            <tr style="cursor:pointer"><td><span class="chip chip-red">❗ Khẩn</span></td><td class="mono">LOT-...004-S18</td><td><span class="chip chip-red">CCP-3 Color</span></td><td>Sau GMP10</td><td>11:42 (12 phút trước)</td><td>12:30</td><td><button class="btn-green" style="padding:5px 10px;font-size:11px"><i class="bi bi-clipboard-plus"></i>Lấy mẫu</button></td></tr>
-            <tr style="cursor:pointer"><td><span class="chip chip-amber">Cao</span></td><td class="mono">CAN-20260507-007 (xe vừa vào)</td><td><span class="chip chip-red">CCP-0 Tiếp nhận</span></td><td>GMP01</td><td>11:50</td><td>12:20</td><td><button class="btn-green" style="padding:5px 10px;font-size:11px"><i class="bi bi-clipboard-plus"></i>Lấy mẫu</button></td></tr>
-            <tr style="cursor:pointer"><td><span class="chip chip-amber">Cao</span></td><td class="mono">LOT-...002-S18 · 1.756kg</td><td><span class="chip chip-purple">Cupping cuối</span></td><td>Trước đóng bao</td><td>11:55</td><td>14:00</td><td><button class="btn-green" style="padding:5px 10px;font-size:11px"><i class="bi bi-cup-hot"></i>Cupping</button></td></tr>
-            <tr style="cursor:pointer"><td>Thường</td><td class="mono">LOT-...003-S16</td><td><span class="chip chip-red">CCP-4 Sau bóng</span></td><td>Sau GMP13</td><td>11:30</td><td>13:00</td><td><button class="btn-soft" style="padding:5px 10px;font-size:11px"><i class="bi bi-eye"></i>Xem</button></td></tr>
-          </tbody>
-        </table>
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard-data"></i></span> Bảng kết quả KCS đã sync</h5>
+        <div class="card-d-sub">Click row để xem chi tiết + link Lot trong Nhật ký Mẻ</div>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table class="tbl" style="font-size:12px;min-width:1200px">
+            <thead>
+              <tr>
+                <th>Số phiếu KCS</th>
+                <th>Lot Link</th>
+                <th>Sản phẩm</th>
+                <th>KCS</th>
+                <th class="text-mono">Ẩm %</th>
+                <th class="text-mono">Tạp %</th>
+                <th class="text-mono">Đen vỡ %</th>
+                <th class="text-mono">Mốc %</th>
+                <th>Kết quả</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="cursor:pointer" onclick="showToast('Mở chi tiết KCS 3KT05.26/229','info')">
+                <td class="mono"><b>3KT05.26/229</b></td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-006</span></td>
+                <td class="mono" style="font-size:11px">RXOST · S16</td>
+                <td>Trịnh Văn Bằng</td>
+                <td class="mono">15.20</td>
+                <td class="mono">1.17</td>
+                <td class="mono">4.00</td>
+                <td class="mono">0.20</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td class="mono" style="font-size:10.5px">19/05 14:15</td>
+              </tr>
+              <tr style="cursor:pointer" onclick="showToast('Mở chi tiết KCS 3KT05.26/228','info')">
+                <td class="mono">3KT05.26/228</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-005</span></td>
+                <td class="mono" style="font-size:11px">R213NE · S13</td>
+                <td>Trần Thị Lan</td>
+                <td class="mono">12.30</td>
+                <td class="mono">2.10</td>
+                <td class="mono">5.50</td>
+                <td class="mono">0.40</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td class="mono" style="font-size:10.5px">19/05 13:05</td>
+              </tr>
+              <tr style="cursor:pointer;background:#fef9c3" onclick="showToast('Mở chi tiết KCS 3KT05.26/227','info')">
+                <td class="mono">3KT05.26/227</td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-exclamation-triangle"></i> Chưa link</span></td>
+                <td class="mono" style="font-size:11px">R118CL · S18</td>
+                <td>Trần Thị Lan</td>
+                <td class="mono" style="color:var(--amber);font-weight:700">15.80</td>
+                <td class="mono">2.85</td>
+                <td class="mono">7.20</td>
+                <td class="mono">0.80</td>
+                <td><span class="chip chip-amber" style="font-size:9px"><i class="bi bi-arrow-repeat"></i> REWORK</span></td>
+                <td class="mono" style="font-size:10.5px">19/05 11:42</td>
+              </tr>
+              <tr style="cursor:pointer" onclick="showToast('Mở chi tiết KCS 3KT05.26/226','info')">
+                <td class="mono">3KT05.26/226</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-004</span></td>
+                <td class="mono" style="font-size:11px">R116CL · S16</td>
+                <td>Trịnh Văn Bằng</td>
+                <td class="mono">11.90</td>
+                <td class="mono">1.50</td>
+                <td class="mono">3.80</td>
+                <td class="mono">0.10</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td class="mono" style="font-size:10.5px">19/05 09:30</td>
+              </tr>
+              <tr style="cursor:pointer" onclick="showToast('Mở chi tiết KCS 3KT05.26/225','info')">
+                <td class="mono">3KT05.26/225</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-link-45deg"></i> LOT-003</span></td>
+                <td class="mono" style="font-size:11px">R118WP · S18</td>
+                <td>Trần Thị Lan</td>
+                <td class="mono">12.10</td>
+                <td class="mono">1.90</td>
+                <td class="mono">4.60</td>
+                <td class="mono">0.30</td>
+                <td><span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> PASS</span></td>
+                <td class="mono" style="font-size:10.5px">19/05 08:15</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert-d amber mt-3" style="font-size:12px"><i class="bi bi-info-circle-fill"></i><div>KCS chưa link Lot → cần thao tác trong <b>Nhật ký Mẻ</b>. Mọi quyết định REWORK / DOWNGRADE / REJECT → MES tự cập nhật status Lot.</div></div>
       </div>
+
+      <!-- HIDDEN: Form lấy mẫu KCS (cũ — không dùng nữa, KCS giờ là PM riêng) -->
+      <div style="display:none">
 
       <div class="card-d mt-3 hl">
         <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard2-pulse-fill"></i></span>Form lấy mẫu — đang mở: <span class="text-mono" style="color:var(--green)">LOT-...004-S18 / CCP-3</span></h5>
@@ -2621,6 +2844,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         </div>
         <div class="d-flex gap-2 mt-3"><button class="btn-green"><i class="bi bi-check2-circle"></i>Ký số & Hoàn tất</button><button class="btn-soft"><i class="bi bi-archive"></i>Lưu mẫu (≥300g/6 tháng)</button></div>
       </div>
+      </div><!-- /end HIDDEN form lấy mẫu -->
     </section>
 
     <!-- ═════════════ MODULE: ĐÓNG BAO (UC-40/41) ═════════════ -->
@@ -5168,7 +5392,8 @@ const MesStorage = {
     PO: 'mes_production_orders',
     SAMPLE: 'mes_sample_requests',
     TRUCK: 'mes_truck_receipts',
-    SAMPLE_LOG: 'mes_sample_inspection_logs'
+    SAMPLE_LOG: 'mes_sample_inspection_logs',
+    LOT: 'mes_production_lots'
   },
   list(key) {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); }
@@ -5659,7 +5884,7 @@ function exportSampleLogCsv() {
 
 // === Reset demo data ===
 function resetDemoData() {
-  if (!confirm('Xóa TOÀN BỘ dữ liệu demo (PO, Sample Request, Phiếu cân, Nhật ký mẫu)?')) return;
+  if (!confirm('Xóa TOÀN BỘ dữ liệu demo (PO, Sample Request, Phiếu cân, Nhật ký mẫu, Lots)?')) return;
   MesStorage.clearAll();
   renderPOList();
   renderSampleList();
@@ -5667,6 +5892,7 @@ function resetDemoData() {
   // Re-seed sample log demo
   seedSampleLogIfEmpty();
   renderSampleLogList();
+  renderLotsList();
   showToast('Đã xóa dữ liệu demo · Nhật ký mẫu đã re-seed demo', 'info');
 }
 
@@ -5677,6 +5903,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSampleList();
   renderTruckList();
   renderSampleLogList();
+  renderLotsList();
 });
 
 // === INTAKE STEPPER — switch between 3 stages ===
@@ -5702,6 +5929,256 @@ function syncProcessingPlans() {
   // Simulate API call
   setTimeout(() => {
     showToast('Đã sync 12 kế hoạch chế biến từ PM KD');
+  }, 1500);
+}
+
+// =================================================================
+// === INTAKE → PRODUCTION LOT (CORE workflow) =====================
+// =================================================================
+// Mock data: KCS results matched với từng phiếu cân
+const KCS_DATA_MAP = {
+  '3PC10.25/006': {
+    code: '3KT05.26/230',
+    kcs1: 'Trần Thị Lan',
+    kcs2: 'Trịnh Văn Bằng',
+    do_am: 14.50,
+    tap_chat: 1.85,
+    den_vo: 5.20,
+    moc: 0.30,
+    sang16: 88,
+    sang18: 82,
+    decision: 'PASS',
+    sample_id: 'MLU-20251002-NHO02-006'
+  },
+  '3PC10.25/007': {
+    code: '3KT05.26/231',
+    kcs1: 'Trần Thị Lan',
+    kcs2: 'Trịnh Văn Bằng',
+    do_am: 13.20,
+    tap_chat: 1.45,
+    den_vo: 4.10,
+    moc: 0.20,
+    sang13: 92,
+    sang16: 75,
+    decision: 'PASS',
+    sample_id: 'MLU-20251002-NHO01-007'
+  }
+};
+
+const TRUCK_RECEIPT_MAP = {
+  '3PC10.25/006': { ncc: 'NHO02', ncc_name: 'HTX Krông Búk', plate: '47A 16523', product: 'Robusta L1 S16', net_kg: 12180, bag_count: 203 },
+  '3PC10.25/007': { ncc: 'NHO01', ncc_name: 'Nguyễn Văn A', plate: '51C 28934', product: 'Robusta L2 S13', net_kg: 28450, bag_count: 474 }
+};
+
+let selectedReceiptId = null;
+
+function selectReceipt(el) {
+  // Highlight selected
+  document.querySelectorAll('.intake-card').forEach(c => {
+    c.style.background = 'var(--ink-50)';
+    c.style.borderColor = 'var(--ink-200)';
+  });
+  el.style.background = 'var(--brand-50)';
+  el.style.borderColor = 'var(--brand-500)';
+
+  const receiptId = el.getAttribute('data-receipt-id');
+  selectedReceiptId = receiptId;
+  renderKcsMatch(receiptId);
+  renderCreateLotForm(receiptId);
+}
+
+function renderKcsMatch(receiptId) {
+  const panel = document.getElementById('kcsMatchPanel');
+  const sub = document.getElementById('kcsMatchSub');
+  const kcs = KCS_DATA_MAP[receiptId];
+  if (!kcs) {
+    panel.innerHTML = '<div class="alert-d red" style="font-size:12px"><i class="bi bi-x-circle-fill"></i><div>Chưa có kết quả KCS — xe vừa vào, đợi KCS hoàn tất</div></div>';
+    sub.textContent = 'Chưa có kết quả KCS';
+    return;
+  }
+  sub.textContent = 'KCS đã pass · ' + kcs.code;
+  const decisionChip = kcs.decision === 'PASS'
+    ? '<span class="chip chip-green"><i class="bi bi-check"></i> PASS</span>'
+    : '<span class="chip chip-amber"><i class="bi bi-arrow-repeat"></i> ' + kcs.decision + '</span>';
+  panel.innerHTML = `
+    <div class="d-flex justify-content-between mb-2">
+      <span class="text-mono" style="font-weight:700;font-size:13px;color:var(--brand-600)">${kcs.code}</span>
+      ${decisionChip}
+    </div>
+    <div style="font-size:11.5px;color:var(--ink-700);margin-bottom:10px">KCS1: <b>${kcs.kcs1}</b> · KCS2: <b>${kcs.kcs2}</b></div>
+    <div style="background:var(--brand-50);border-radius:6px;padding:10px;font-size:11.5px">
+      <div class="row g-2">
+        <div class="col-6"><span class="muted">Ẩm:</span> <b class="text-mono">${kcs.do_am}%</b></div>
+        <div class="col-6"><span class="muted">Tạp chất:</span> <b class="text-mono">${kcs.tap_chat}%</b></div>
+        <div class="col-6"><span class="muted">Đen vỡ:</span> <b class="text-mono">${kcs.den_vo}%</b></div>
+        <div class="col-6"><span class="muted">Mốc:</span> <b class="text-mono">${kcs.moc}%</b></div>
+        <div class="col-6"><span class="muted">Sàng 16:</span> <b class="text-mono">${kcs.sang16 || '—'}</b></div>
+        <div class="col-6"><span class="muted">Sàng 18/13:</span> <b class="text-mono">${kcs.sang18 || kcs.sang13 || '—'}</b></div>
+      </div>
+    </div>
+    <div class="mt-2" style="font-size:11px;color:var(--ink-500)"><i class="bi bi-archive"></i> Mẫu lưu: <code class="text-mono">${kcs.sample_id}</code></div>
+  `;
+}
+
+function renderCreateLotForm(receiptId) {
+  const panel = document.getElementById('createLotPanel');
+  const kcs = KCS_DATA_MAP[receiptId];
+  const truck = TRUCK_RECEIPT_MAP[receiptId];
+  if (!truck) return;
+  if (!kcs || kcs.decision !== 'PASS') {
+    panel.innerHTML = '<div class="alert-d amber" style="font-size:12px"><i class="bi bi-exclamation-triangle-fill"></i><div>KCS chưa PASS — không cho phép lưu kho</div></div>';
+    return;
+  }
+  // Auto-generate Lot code: PRD-YYMMDD-NCC-SEQ
+  const now = new Date();
+  const ymd = String(now.getFullYear()).slice(2) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+  const seq = String(MesStorage.list(MesStorage.KEYS.LOT).length + 1).padStart(3, '0');
+  const lotCode = `PRD-${ymd}-${truck.ncc}-${seq}`;
+  panel.innerHTML = `
+    <div class="form-d">
+      <label>Mã Lot (auto)</label>
+      <input id="newLotCode" value="${lotCode}" readonly class="text-mono" style="background:var(--green-50);color:var(--green);font-weight:700;border-color:var(--green-100)">
+
+      <label class="mt-2">Khối lượng vào kho (kg)</label>
+      <input id="newLotQty" value="${truck.net_kg}" class="text-mono">
+
+      <label class="mt-2">Số bao 60kg</label>
+      <input id="newLotBagCount" value="${truck.bag_count}" class="text-mono">
+
+      <label class="mt-2">Phương án định tuyến</label>
+      <select id="newLotRouting">
+        <option value="silo">① Sàng tạp chất → Silo (sấy chung lô)</option>
+        <option value="pallet">② Trực tiếp vào kho pallet (ẩm đạt)</option>
+        <option value="quarantine">③ Cách ly chờ duyệt (blend khác)</option>
+      </select>
+
+      <label class="mt-2">Silo đích</label>
+      <select id="newLotSilo">
+        <option value="S-01">S-01 (Robusta R1) — 7.600 / 30.000 kg</option>
+        <option value="S-02">S-02 (Robusta R1) — 18.200 / 30.000 kg</option>
+        <option value="S-03">S-03 (Arabica) — 0 kg</option>
+      </select>
+
+      <label class="mt-2">Pallet kho NL</label>
+      <select id="newLotPallet">
+        <option value="P-NL-2026-014">P-NL-2026-014 (chưa đầy)</option>
+        <option value="new">+ Mở pallet mới</option>
+      </select>
+
+      <div class="alert-d amber mt-2" style="font-size:11px;padding:8px 10px">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>Silo S-01 đã chứa NL từ <b>NHO01</b>. Đổ ${truck.ncc} sẽ tạo blend 2-supplier — xác nhận.</div>
+      </div>
+
+      <button class="btn-green w-100 mt-3" onclick="createLot()"><i class="bi bi-check2-circle"></i> Tạo Lot + In ${truck.bag_count} nhãn QR</button>
+    </div>
+  `;
+}
+
+function createLot() {
+  if (!selectedReceiptId) return;
+  const code = document.getElementById('newLotCode').value;
+  const qty = parseFloat(document.getElementById('newLotQty').value || '0');
+  const bagCount = parseInt(document.getElementById('newLotBagCount').value || '0', 10);
+  const routing = document.getElementById('newLotRouting').value;
+  const silo = document.getElementById('newLotSilo').value;
+  const pallet = document.getElementById('newLotPallet').value;
+  const truck = TRUCK_RECEIPT_MAP[selectedReceiptId];
+  const kcs = KCS_DATA_MAP[selectedReceiptId];
+  const lot = {
+    code,
+    truck_receipt_code: selectedReceiptId,
+    qc_inspection_code: kcs?.code,
+    sample_id: kcs?.sample_id,
+    ncc: truck.ncc,
+    ncc_name: truck.ncc_name,
+    plate: truck.plate,
+    product: truck.product,
+    qty_kg: qty,
+    bag_count: bagCount,
+    routing,
+    silo_id: silo,
+    pallet_id: pallet,
+    kcs_data: kcs,
+    status: 'IN_STORAGE'
+  };
+  MesStorage.save(MesStorage.KEYS.LOT, lot);
+  // Remove from unlinked list
+  const card = document.querySelector(`.intake-card[data-receipt-id="${selectedReceiptId}"]`);
+  if (card) {
+    card.style.opacity = '.5';
+    card.style.background = '#f8fafc';
+    card.style.borderStyle = 'dashed';
+    card.innerHTML = `<div style="font-size:11px;color:var(--ink-500)"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i> ${selectedReceiptId} · đã có <code style="font-size:10px">${code}</code></div>`;
+    card.onclick = null;
+  }
+  // Reset right cols
+  document.getElementById('kcsMatchPanel').innerHTML = '<div style="text-align:center;color:var(--ink-500);padding:40px 12px;font-size:13px"><i class="bi bi-arrow-left-circle" style="font-size:28px;color:var(--ink-300)"></i><div style="margin-top:8px">Chọn phiếu khác để tiếp tục</div></div>';
+  document.getElementById('kcsMatchSub').textContent = 'Chọn phiếu bên trái → tự match KCS';
+  document.getElementById('createLotPanel').innerHTML = '<div style="text-align:center;color:var(--ink-500);padding:40px 12px;font-size:13px"><i class="bi bi-box-seam" style="font-size:28px;color:var(--ink-300)"></i><div style="margin-top:8px">Đợi chọn phiếu cân + KCS pass</div></div>';
+  selectedReceiptId = null;
+  renderLotsList();
+  showToast('Đã tạo ' + code + ' + in ' + bagCount + ' nhãn QR · vào Silo ' + silo);
+}
+
+function renderLotsList() {
+  const tbody = document.getElementById('lotsListBody');
+  if (!tbody) return;
+  const rows = MesStorage.list(MesStorage.KEYS.LOT);
+  // Update KPIs
+  const kpiLots = document.getElementById('kpiLotsCreated');
+  if (kpiLots) kpiLots.textContent = rows.length;
+  const kpiUnlinked = document.getElementById('kpiUnlinkedReceipts');
+  if (kpiUnlinked) {
+    const total = 4; // demo total
+    kpiUnlinked.textContent = Math.max(0, total - rows.length - 2);
+  }
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:16px">Chưa có Lot nào — chọn phiếu cân bên trên để tạo</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(lot => `
+    <tr>
+      <td class="mono" style="font-weight:700;color:var(--green)">${lot.code}</td>
+      <td class="mono">${lot.truck_receipt_code}</td>
+      <td>${lot.ncc} · ${lot.ncc_name}</td>
+      <td style="font-size:11px">${lot.product}</td>
+      <td class="mono">${lot.qty_kg.toLocaleString()}</td>
+      <td><span class="chip chip-blue" style="font-size:9px">${lot.silo_id}</span> <span class="muted" style="font-size:10px">${lot.pallet_id}</span></td>
+      <td class="mono" style="font-size:10.5px">${new Date(lot.created_at).toLocaleString('vi-VN', {hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'})}</td>
+      <td><button class="btn-soft" style="font-size:9px;padding:2px 5px" onclick="deleteLot(${lot.id})"><i class="bi bi-trash"></i></button></td>
+    </tr>
+  `).join('');
+}
+
+function deleteLot(id) {
+  if (!confirm('Xóa Lot này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.LOT).filter(l => l.id !== id);
+  localStorage.setItem(MesStorage.KEYS.LOT, JSON.stringify(arr));
+  renderLotsList();
+  showToast('Đã xóa Lot', 'info');
+}
+
+// === Integration stubs (READ-ONLY modules) ===
+function syncFromWeighSystem() {
+  showToast('Đang sync phiếu cân từ PM Cân điện tử...', 'info');
+  setTimeout(() => {
+    const el = document.getElementById('kpiLastSync');
+    if (el) {
+      const now = new Date();
+      el.textContent = String(now.getDate()).padStart(2,'0') + '/' +
+                       String(now.getMonth()+1).padStart(2,'0') + ' ' +
+                       String(now.getHours()).padStart(2,'0') + ':' +
+                       String(now.getMinutes()).padStart(2,'0');
+    }
+    showToast('Đã sync 14 phiếu cân (2 mới) từ PM Cân');
+  }, 1500);
+}
+
+function syncFromKcsSystem() {
+  showToast('Đang sync kết quả KCS từ PM KCS...', 'info');
+  setTimeout(() => {
+    showToast('Đã sync 12 kết quả KCS (1 mới) từ PM KCS');
   }, 1500);
 }
 
