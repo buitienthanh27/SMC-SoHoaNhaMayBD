@@ -1,10 +1,20 @@
 # KẾ HOẠCH TRIỂN KHAI — BỔ SUNG DATA FLOW GAPS
 
 **Dự án:** CPNX-MES — Số hóa Nhà máy Chế biến Cà phê Nhân Xanh  
-**Phiên bản:** 1.0  
+**Phiên bản:** 1.2  
 **Ngày tạo:** 19/05/2026  
-**Dựa trên:** BA_DANH_GIA_DATA_FLOW_MES.md (đánh giá 8.1/10)  
-**Người tạo:** System Architect  
+**Cập nhật:**
+- 19/05/2026 — v1.1: Bổ sung tích hợp PM SMC KD + Sổ Ghi Mẫu mở rộng + Đối chiếu Mẫu vs TP
+- 19/05/2026 — v1.2: Bổ sung Cân Xe + KCS NL theo phiếu thực tế + Master Data KH/HĐ + Quality Specs theo HĐ + Nhật Ký SX Tổng Hợp (theo yêu cầu KH 19/05/2026)
+
+**Dựa trên:**
+- BA_DANH_GIA_DATA_FLOW_MES.md (đánh giá 8.1/10)
+- File Excel NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026
+- Phiếu Cân Xe thực tế SMC (3PC10.25/008) — Image 38
+- Phiếu KCS Hàng Nhập SMC (3KT05.26/229) — Image 39
+- Form PM KCS hiện tại SMC (3 tab Cafe/Tiêu/Cân xe) — Image 37
+
+**Người tạo:** BA — Bùi Tiến Thanh  
 
 ---
 
@@ -30,6 +40,14 @@
 | GAP-5 | Packing Orders (TỊNH-XUẤT) entity | Không số hóa lệnh đóng gói từ Zalo | **P2** |
 | GAP-6 | Maintenance Management | Thiếu quản lý bảo trì thiết bị (ISA-95 Level 3.4) | **P3** |
 | GAP-7 | OEE Metrics | Chưa tính Availability, Performance, Quality | **P3** |
+| GAP-8 | **Tích hợp PM SMC KD** | Chưa có API tích hợp với PM Kinh Doanh | **P1** |
+| GAP-9 | **Sổ Ghi Mẫu mở rộng** | Chưa có entity lưu nhật ký gửi mẫu theo format Excel | **P1** |
+| GAP-10 | **Đối chiếu Mẫu vs TP** | Chưa có logic so sánh kết quả mẫu với thành phẩm | **P2** |
+| GAP-11 | **Cân Xe Enhancement** | `truck_receipts` chưa link Mã hàng + Kho nhập + Số HĐ cân theo phiếu thực tế | **P1** |
+| GAP-12 | **KCS Nguyên Liệu Enhancement** | `qc_inspections` chưa đủ 14 chỉ tiêu theo phiếu KCS NL thực tế + đơn vị giám định | **P1** |
+| GAP-13 | **Master Data Sync KH/HĐ từ PM KD** | Sample Log chỉ có text customer_name, contract_code — chưa có FK về master | **P1** |
+| GAP-14 | **Quality Specs theo Hợp Đồng** | Specs hiện chỉ theo SKU template, chưa theo từng HĐ (1 HĐ có specs riêng) | **P1** |
+| GAP-15 | **Nhật Ký SX Tổng Hợp** | Cân Xe + KCS NL + Lịch CB + Mẫu rời rạc, KH muốn 1 màn hình thống nhất | **P1** |
 
 ---
 
@@ -591,3 +609,1087 @@ MILESTONES:
 | Tech Lead | | | _______ |
 | BA | Bùi Tiến Thanh | | _______ |
 | Product Owner | | | _______ |
+
+---
+
+## 9. TÍCH HỢP API VỚI PM SMC KD (GAP-8)
+
+### 9.1 Tổng quan
+
+Phần mềm Kinh Doanh (PM SMC KD) là hệ thống quản lý hợp đồng và khách hàng hiện có của SMC. CPNX-MES cần tích hợp để:
+- **Pull**: Lấy danh sách khách hàng, hợp đồng, tiêu chuẩn chất lượng, kế hoạch chế biến
+- **Push**: Gửi kết quả mẫu, cập nhật tiến độ, xác nhận đóng hàng
+- **Webhook**: Nhận thông báo khi có kế hoạch chế biến mới, lệnh xuất hàng, phản hồi khách
+
+### 9.2 Luồng dữ liệu tích hợp
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    LUỒNG TÍCH HỢP PM KD ↔ CPNX-MES                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  PM SMC KD                                              CPNX-MES            │
+│  ─────────                                              ─────────           │
+│  ① Tạo HĐ + KH chế biến ─────────────────────────────▶ Lưu + Hiển thị      │
+│                                                         Lên kế hoạch SX     │
+│                                                                              │
+│  ② Nhận kết quả mẫu ◀─────────────────────────────────  Gửi mẫu + KCS      │
+│                                                                              │
+│  ③ Phản hồi khách (Đạt/Reject) ──────────────────────▶ Cập nhật trạng thái │
+│                                                                              │
+│  ④ Tạo lệnh xuất hàng ───────────────────────────────▶ Thực hiện đóng hàng │
+│                                                                              │
+│  ⑤ Nhận xác nhận đóng hàng ◀─────────────────────────  Xác nhận VGM/Seal   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 9.3 Database Schema
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-8.1: Bảng mapping với PM KD
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_integration_mappings (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    entity_type NVARCHAR(50) NOT NULL,    -- 'customer', 'contract', 'processing_plan'
+    local_id BIGINT NOT NULL,
+    kd_id NVARCHAR(50) NOT NULL,
+    kd_code NVARCHAR(50) NULL,
+    last_synced_at DATETIME2 NULL,
+    sync_status NVARCHAR(20) DEFAULT 'SYNCED',
+    sync_error NVARCHAR(500) NULL,
+    
+    CONSTRAINT UQ_kd_mapping_local UNIQUE (tenant_id, entity_type, local_id),
+    CONSTRAINT UQ_kd_mapping_kd UNIQUE (tenant_id, entity_type, kd_id)
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-8.2: Kế hoạch chế biến từ PM KD
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_processing_plans (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    kd_id NVARCHAR(50) NOT NULL,
+    code NVARCHAR(40) NOT NULL,           -- 'KCB26051902'
+    
+    -- Thông tin từ PM KD
+    contract_code NVARCHAR(40) NULL,
+    buyer_code NVARCHAR(40) NULL,
+    customer_name NVARCHAR(200) NULL,
+    product_code NVARCHAR(20) NULL,       -- 'R116CL', 'R213NE'
+    factory_code NVARCHAR(20) NULL,
+    
+    -- Kế hoạch
+    target_weight_kg DECIMAL(14,2) NULL,
+    export_month NVARCHAR(10) NULL,       -- '02/2026'
+    lot_code NVARCHAR(50) NULL,
+    remark NVARCHAR(500) NULL,
+    
+    -- Tiến độ
+    progress_weight_kg DECIMAL(14,2) DEFAULT 0,
+    linked_lot_codes NVARCHAR(MAX) NULL,  -- JSON array
+    
+    -- Trạng thái
+    status NVARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    -- PENDING → IN_PROGRESS → COMPLETED
+    
+    -- Audit
+    received_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    last_progress_at DATETIME2 NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    
+    CONSTRAINT UQ_kd_pp_code UNIQUE (tenant_id, code),
+    INDEX IX_kd_pp_status (tenant_id, status),
+    INDEX IX_kd_pp_contract (contract_code)
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-8.3: Log webhook events
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_webhook_logs (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    event_type NVARCHAR(50) NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    processed_at DATETIME2 NULL,
+    process_status NVARCHAR(20) DEFAULT 'PENDING',
+    error_message NVARCHAR(500) NULL,
+    received_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    
+    INDEX IX_kd_webhook_status (process_status, received_at)
+);
+```
+
+### 9.4 API Endpoints
+
+#### A. Pull APIs (CPNX-MES gọi PM KD)
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| GET | `/api/kd/customers` | Danh sách khách hàng |
+| GET | `/api/kd/contracts?status=ACTIVE` | Hợp đồng đang hiệu lực |
+| GET | `/api/kd/contracts/{id}/quality-specs` | Tiêu chuẩn CL theo HĐ |
+| GET | `/api/kd/processing-plans?factory=BD` | Kế hoạch chế biến |
+| GET | `/api/kd/cargo-lists?status=PENDING` | Lệnh xuất hàng chờ |
+
+#### B. Push APIs (CPNX-MES gửi PM KD)
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| PUT | `/api/kd/processing-plans/{id}/progress` | Cập nhật tiến độ |
+| POST | `/api/kd/sample-results` | Gửi kết quả mẫu |
+| POST | `/api/kd/cargo-lists/{id}/confirm-stuffing` | Xác nhận đóng hàng |
+
+#### C. Webhook Handlers (PM KD gọi CPNX-MES)
+
+| Event | Endpoint | Trigger |
+|-------|----------|---------|
+| `PROCESSING_PLAN_CREATED` | `/webhook/kd/processing-plan` | Có KH chế biến mới |
+| `CARGO_LIST_CREATED` | `/webhook/kd/cargo-list` | Có lệnh xuất mới |
+| `SAMPLE_FEEDBACK_RECEIVED` | `/webhook/kd/sample-feedback` | Khách phản hồi mẫu |
+
+---
+
+## 10. SỔ GHI MẪU MỞ RỘNG (GAP-9)
+
+### 10.1 Phân tích từ Excel hiện tại
+
+Cấu trúc file **NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026.xlsx**:
+
+| Cột Excel | Ý nghĩa | DB Field |
+|-----------|---------|----------|
+| NGÀY | Ngày gửi mẫu | `send_date` |
+| KHÁCH HÀNG | Tên KH (NESTLE/PORTUGAL) | `customer_name` |
+| HỢP ĐỒNG | Số HĐ (2000048034) | `contract_code` |
+| LOẠI HÀNG | Mã hàng (R116CL, R213NE) | `product_code` |
+| SỐ LOT | Mã lot (SBD0001) | `lot_code` |
+| SỐ LƯỢNG | Khối lượng (21.6T) | `lot_weight_kg` |
+| VỊ TRÍ | Vị trí kho (BA1, BB1) | `storage_location_code` |
+| LOT CB | Số lot chế biến (1, 2, 3...) | `processing_lot_no` |
+| ĐẠT | Đánh dấu đạt | `is_approved` |
+| KO ĐẠT | Đánh dấu không đạt | `is_rejected` |
+| GỞI MẪU | Khách gửi (NESTLE) | `sent_to` |
+
+**Thống kê mẫu:**
+- Tổng: 86 mẫu, Đạt: 64 (74%), Không đạt: 23 (26%)
+
+### 10.2 Database Schema
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-9.1: Sổ Ghi Mẫu (Sample Logs)
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE sample_logs (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    code NVARCHAR(40) NOT NULL,           -- 'SBD0001' hoặc 'SL-20260519-001'
+    
+    -- Link PM KD
+    kd_processing_plan_id BIGINT NULL,    -- FK → kd_processing_plans
+    contract_id BIGINT NULL,              -- FK → contracts
+    contract_code NVARCHAR(40) NULL,
+    
+    -- Khách hàng
+    customer_id INT NULL,                 -- FK → customers
+    customer_name NVARCHAR(200) NOT NULL, -- NESTLE/PORTUGAL
+    
+    -- Sản phẩm
+    product_code_id INT NULL,             -- FK → product_codes
+    product_code NVARCHAR(20) NOT NULL,   -- R116CL, R213NE
+    
+    -- Lot thông tin
+    lot_code NVARCHAR(50) NULL,           -- SBD0001
+    lot_weight_kg DECIMAL(12,2) NULL,     -- 21600 (21.6T)
+    storage_location_id INT NULL,         -- FK → storage_locations
+    storage_location_code NVARCHAR(30) NULL, -- BA1, BB1
+    processing_lot_no INT NULL,           -- 1, 2, 3... (LOT CB)
+    
+    -- Thông tin mẫu
+    sample_weight_g INT DEFAULT 500,
+    sample_count INT DEFAULT 1,
+    
+    -- Trạng thái
+    status NVARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    -- PENDING → SAMPLING → SENT → WAITING_FEEDBACK → APPROVED/REJECTED
+    
+    -- Ngày tháng
+    request_date DATE NOT NULL DEFAULT CAST(GETUTCDATE() AS DATE),
+    send_date DATE NULL,
+    feedback_date DATE NULL,
+    
+    -- Kết quả
+    is_approved BIT NULL,
+    is_rejected BIT NULL,
+    sent_to NVARCHAR(100) NULL,           -- NESTLE, MARUBENI
+    
+    -- Phản hồi khách
+    feedback_note NVARCHAR(MAX) NULL,
+    feedback_by NVARCHAR(100) NULL,       -- "Mr. Thieu - SMC KD"
+    
+    -- Link entities
+    sample_request_id BIGINT NULL,        -- FK → sample_requests
+    sample_id BIGINT NULL,                -- FK → samples
+    
+    -- Tiêu chuẩn CL
+    quality_specs_json NVARCHAR(MAX) NULL,
+    
+    -- Kết quả KCS
+    kcs_measurements_json NVARCHAR(MAX) NULL,
+    kcs_inspector_id INT NULL,            -- FK → employees
+    kcs_inspected_at DATETIME2 NULL,
+    
+    -- Audit
+    created_by_employee_id INT NOT NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    updated_at DATETIME2 NULL,
+    
+    CONSTRAINT UQ_sample_logs_code UNIQUE (tenant_id, code),
+    INDEX IX_sample_logs_status (tenant_id, status),
+    INDEX IX_sample_logs_customer (customer_name),
+    INDEX IX_sample_logs_contract (contract_code),
+    INDEX IX_sample_logs_date (request_date)
+);
+
+-- View thống kê theo khách hàng
+CREATE VIEW v_sample_log_summary AS
+SELECT 
+    tenant_id,
+    customer_name,
+    COUNT(*) as total_samples,
+    SUM(CASE WHEN is_approved = 1 THEN 1 ELSE 0 END) as approved_count,
+    SUM(CASE WHEN is_rejected = 1 THEN 1 ELSE 0 END) as rejected_count,
+    SUM(CASE WHEN status = 'WAITING_FEEDBACK' THEN 1 ELSE 0 END) as pending_count,
+    CAST(SUM(CASE WHEN is_approved = 1 THEN 1 ELSE 0 END) * 100.0 / 
+         NULLIF(COUNT(*), 0) AS DECIMAL(5,2)) as approval_rate
+FROM sample_logs
+WHERE status NOT IN ('PENDING', 'CANCELLED')
+GROUP BY tenant_id, customer_name;
+```
+
+### 10.3 Workflow Sổ Ghi Mẫu
+
+```
+PENDING ─(KCS lấy mẫu)→ SAMPLING ─(Gửi đi)→ SENT ─(Chờ)→ WAITING_FEEDBACK
+                                                              │
+                                               ┌──────────────┼──────────────┐
+                                               ▼              │              ▼
+                                          APPROVED            │          REJECTED
+```
+
+### 10.4 UI Components
+
+| Component | Mô tả | Priority |
+|-----------|-------|----------|
+| DataTable Sổ Ghi Mẫu | Filter theo KH, HĐ, trạng thái | P1 |
+| Modal Thêm mẫu | Import từ Processing Plan PM KD | P1 |
+| Form KCS | Ghi nhận kết quả kiểm tra | P1 |
+| Form Phản hồi | Cập nhật Đạt/Không đạt | P1 |
+| Dashboard Thống kê | Chart theo KH, tỷ lệ đạt | P2 |
+
+---
+
+## 11. ĐỐI CHIẾU MẪU VS THÀNH PHẨM (GAP-10)
+
+### 11.1 Mục đích
+
+So sánh kết quả KCS của **mẫu gửi khách** với **thành phẩm thực tế** để:
+- Phát hiện chênh lệch trước khi xuất hàng
+- Cảnh báo nếu thành phẩm không khớp mẫu đã được khách duyệt
+- Tránh tranh chấp chất lượng sau xuất
+
+### 11.2 Database Schema
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-10: Đối chiếu Mẫu vs Thành Phẩm
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE sample_product_reconciliations (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    sample_log_id BIGINT NOT NULL,        -- FK → sample_logs
+    production_lot_id BIGINT NOT NULL,    -- FK → production_lots
+    
+    -- Kết quả mẫu
+    sample_moisture DECIMAL(5,2) NULL,
+    sample_defect DECIMAL(5,2) NULL,
+    sample_screen DECIMAL(5,2) NULL,
+    sample_density DECIMAL(6,2) NULL,
+    
+    -- Kết quả thành phẩm
+    finished_moisture DECIMAL(5,2) NULL,
+    finished_defect DECIMAL(5,2) NULL,
+    finished_screen DECIMAL(5,2) NULL,
+    finished_density DECIMAL(6,2) NULL,
+    
+    -- Chênh lệch
+    variance_moisture DECIMAL(5,2) NULL,
+    variance_defect DECIMAL(5,2) NULL,
+    variance_screen DECIMAL(5,2) NULL,
+    variance_density DECIMAL(6,2) NULL,
+    
+    -- Đánh giá
+    overall_status NVARCHAR(20) NOT NULL, -- 'MATCH', 'WARNING', 'MISMATCH'
+    warning_fields NVARCHAR(200) NULL,    -- CSV: 'moisture,defect'
+    
+    -- Hành động
+    action_taken NVARCHAR(20) NULL,       -- 'NONE', 'RETEST', 'ADJUST', 'HOLD'
+    action_note NVARCHAR(500) NULL,
+    
+    -- Audit
+    reconciled_by_employee_id INT NOT NULL,
+    reconciled_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    
+    CONSTRAINT UQ_spr_sample_lot UNIQUE (sample_log_id, production_lot_id),
+    CONSTRAINT FK_spr_sample FOREIGN KEY (sample_log_id) 
+        REFERENCES sample_logs(id),
+    CONSTRAINT FK_spr_lot FOREIGN KEY (production_lot_id) 
+        REFERENCES production_lots(id),
+    INDEX IX_spr_status (overall_status)
+);
+```
+
+### 11.3 Business Rules
+
+```javascript
+// BR-10.1: Ngưỡng cảnh báo chênh lệch
+const VARIANCE_THRESHOLDS = {
+    moisture: 0.5,    // Chênh > 0.5% → WARNING
+    defect: 1.0,      // Chênh > 1.0% → WARNING
+    screen: 2.0,      // Chênh > 2.0% → WARNING
+    density: 10       // Chênh > 10 g/l → WARNING
+};
+
+// BR-10.2: Logic đối chiếu
+function reconcileSampleVsProduct(sampleLog, productionLot, finishedQC) {
+    const result = {
+        warningFields: [],
+        overallStatus: 'MATCH'
+    };
+    
+    const sampleMeasures = JSON.parse(sampleLog.kcs_measurements_json);
+    const finishedMeasures = finishedQC.measurements_json;
+    
+    // So sánh từng chỉ tiêu
+    for (const [field, threshold] of Object.entries(VARIANCE_THRESHOLDS)) {
+        const sampleValue = sampleMeasures[field];
+        const finishedValue = finishedMeasures[field];
+        
+        if (sampleValue != null && finishedValue != null) {
+            const variance = Math.abs(finishedValue - sampleValue);
+            
+            if (variance > threshold) {
+                result.warningFields.push(field);
+                result.overallStatus = 'WARNING';
+            }
+        }
+    }
+    
+    // Nếu >2 fields warning → MISMATCH
+    if (result.warningFields.length > 2) {
+        result.overallStatus = 'MISMATCH';
+    }
+    
+    return result;
+}
+```
+
+### 11.4 UI Components
+
+| Component | Mô tả | Trigger |
+|-----------|-------|---------|
+| So sánh Panel | Bảng so sánh Mẫu vs TP | Khi QC final lot đã có mẫu approved |
+| Alert Badge | Warning khi có chênh lệch | Realtime |
+| Action Buttons | Retest / Adjust / Hold | KCS quyết định |
+| Report | Báo cáo reconciliation | Export Excel/PDF |
+
+---
+
+## 12. KẾ HOẠCH TRIỂN KHAI BỔ SUNG
+
+### 12.1 Sprint 5 — Tích hợp PM KD + Sổ Ghi Mẫu
+
+| Task | Mô tả | Est. |
+|------|-------|------|
+| DB-5.1 | Migration: kd_integration_mappings | 2h |
+| DB-5.2 | Migration: kd_processing_plans | 2h |
+| DB-5.3 | Migration: kd_webhook_logs | 1h |
+| DB-5.4 | Migration: sample_logs | 3h |
+| API-5.1 | Webhook handlers (3 events) | 8h |
+| API-5.2 | Pull APIs client (5 endpoints) | 6h |
+| API-5.3 | Push APIs (3 endpoints) | 4h |
+| SVC-5.1 | S_KDIntegration service | 8h |
+| SVC-5.2 | S_SampleLog service | 6h |
+| UI-5.1 | Sổ Ghi Mẫu DataTable + CRUD | 8h |
+| UI-5.2 | Import từ Processing Plan | 4h |
+| UI-5.3 | Hiển thị KH chế biến từ PM KD | 4h |
+| | **Tổng Sprint 5** | **56h** |
+
+### 12.2 Sprint 6 — Đối chiếu Mẫu vs TP
+
+| Task | Mô tả | Est. |
+|------|-------|------|
+| DB-6.1 | Migration: sample_product_reconciliations | 2h |
+| SVC-6.1 | S_SampleReconciliation service | 6h |
+| API-6.1 | Reconciliation endpoints | 4h |
+| UI-6.1 | So sánh Panel | 6h |
+| UI-6.2 | Alert + Action buttons | 4h |
+| UI-6.3 | Report export | 4h |
+| | **Tổng Sprint 6** | **26h** |
+
+### 12.3 Timeline tổng hợp
+
+```
+TUẦN        1    2    3    4    5    6    7    8
+────────────────────────────────────────────────────
+Sprint 3    ████████          (PO + Sample Request)
+Sprint 4              ████████ (Blend + Quality)
+Sprint 5                      ████████ (PM KD + Sổ Ghi Mẫu)
+Sprint 6                              ████████ (Đối chiếu)
+
+MILESTONES:
+├── Tuần 4: Sprint 3+4 complete
+├── Tuần 6: PM KD integration live
+├── Tuần 8: Full sample workflow complete
+└── Tuần 9: UAT đối chiếu Mẫu vs TP
+```
+
+---
+
+## PHỤ LỤC
+
+### A. Mapping PM KD → CPNX-MES
+
+| PM KD Field | CPNX-MES Field | Transform |
+|-------------|----------------|-----------|
+| `ContractCode` | `contracts.code` | Direct |
+| `BuyerCode` | `contracts.buyer_contract_ref` | Direct |
+| `CustomerName` | `customers.name` | Lookup/Create |
+| `ProductCode` | `product_codes.code` | Direct |
+| `FactoryCode` | `tenants.code` | Map: "Simexco Tân Hoà" → "SMC-TH" |
+| `Weight` | `target_weight_kg` | × 1000 (T → kg) |
+| `ExportMonth` | `export_month` | Direct (MM/YYYY) |
+
+### B. Quality Specs JSON Format
+
+```json
+{
+  "moisture": { "max": 12.5, "unit": "%" },
+  "defect_total": { "max": 6.5, "unit": "%" },
+  "defect_breakdown": {
+    "NU": { "max": 2, "label": "Hạt nâu" },
+    "DEN": { "max": 3, "label": "Hạt đen" }
+  },
+  "screen": { "min": 85, "unit": "%" },
+  "density": { "min": 610, "unit": "g/l" }
+}
+```
+
+### C. Liên hệ Integration
+
+| Người | Vai trò | Phụ trách |
+|-------|---------|-----------|
+| Mr. Thieu | PM SMC KD | API specs, feedback khách |
+| BA Thanh | CPNX-MES | Integration design |
+
+---
+
+## 13. CÂN XE ENHANCEMENT (GAP-11)
+
+### 13.1 Bối cảnh
+
+Hiện tại `truck_receipts` đã có ở MVP cũ với các trường cơ bản (BSX, gross/tare/net, harvest_event_ids). Tuy nhiên, phiếu Cân Xe thực tế của SMC (mã 3PC10.25/008 — Image 38) yêu cầu thêm:
+
+| Trường trên phiếu | Mô tả | Trạng thái |
+|---|---|---|
+| Số phiếu (3PC10.25/008) | Số phiếu theo format SMC | ⚠️ Cần generator |
+| Tên khách hàng (Chi nhánh Hòa Phú) | Có thể là chi nhánh nội bộ hoặc NCC | ⚠️ Cần FK |
+| Tên hàng (Robusta Loại 1, sàng 16, đánh bóng) | **Mã hàng + đặc tả** | ❌ Thiếu link |
+| Tên kho (Chi Nhánh Bình Dương) | Kho đích nhập NL | ❌ Thiếu link |
+| Kiểu cân (Hàng nhập) | enum: Hàng nhập / Hàng xuất / Nội bộ | ❌ Thiếu |
+| Loại bao + Số bao + TL bao | Chi tiết đóng gói NL khi nhập | ❌ Thiếu |
+| Trọng lượng thực hàng (sau trừ bì) | gross - tare - (số_bao × tl_bao) | ⚠️ Cần tính lại |
+| Số HĐ cân (Sample Form Image 37 — "Số hợp đồng cân") | Link với Contract của PM KD | ❌ Thiếu |
+| 4 chữ ký (Lái xe, Thủ kho, Bảo vệ, NV cân) | Audit chữ ký giấy | ❌ Thiếu |
+
+### 13.2 Database Schema bổ sung
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-11.1: Mở rộng truck_receipts theo phiếu thực tế SMC
+-- ═══════════════════════════════════════════════════════════════
+
+ALTER TABLE truck_receipts ADD
+    -- Liên kết Mã hàng + Kho
+    product_code_id INT NULL,                 -- FK → product_codes (mã hàng NL)
+    product_description NVARCHAR(200) NULL,   -- 'Robusta Loại 1, sàng 16, đánh bóng'
+    storage_location_id INT NULL,             -- FK → storage_locations (kho nhập)
+    storage_location_name NVARCHAR(200) NULL, -- 'Chi Nhánh Bình Dương'
+    
+    -- Loại phiếu
+    weighing_type NVARCHAR(20) NOT NULL DEFAULT 'INBOUND',
+    -- INBOUND (hàng nhập) / OUTBOUND (hàng xuất) / INTERNAL (nội bộ)
+    
+    -- Khách hàng (có thể là chi nhánh nội bộ hoặc NCC)
+    counterparty_type NVARCHAR(20) NULL,      -- 'SUPPLIER', 'BRANCH', 'CUSTOMER'
+    counterparty_id INT NULL,
+    counterparty_name NVARCHAR(200) NULL,     -- 'Chi nhánh Hòa Phú'
+    
+    -- Bao bì chi tiết
+    bag_type NVARCHAR(20) NULL,               -- 'BBB1.0', 'PPA60', 'JBA70'
+    bag_count INT NULL,                       -- 32
+    bag_unit_weight_g DECIMAL(10,2) NULL,     -- 2500.00 (g/bao)
+    actual_goods_weight_kg DECIMAL(14,2) NULL,-- 33330 (sau trừ bì chi tiết)
+    
+    -- HĐ + thời gian
+    weighing_contract_no NVARCHAR(40) NULL,   -- 'Số HĐ cân' từ PM KD
+    contract_id BIGINT NULL,                  -- FK → kd_contracts
+    gate_in_at DATETIME2 NULL,                -- 02/10/2025 14:11
+    gate_out_at DATETIME2 NULL,               -- 02/10/2025 15:02
+    
+    -- 4 chữ ký
+    driver_name NVARCHAR(100) NULL,
+    warehouse_keeper_employee_id INT NULL,    -- Thủ kho
+    security_employee_id INT NULL,            -- Bảo vệ
+    weighbridge_operator_employee_id INT NULL,-- NV cân xe
+    
+    -- Printout
+    printed_no NVARCHAR(40) NULL,             -- '3PC10.25/008'
+    printed_at DATETIME2 NULL;
+
+CREATE INDEX IX_truck_receipts_product ON truck_receipts(product_code_id);
+CREATE INDEX IX_truck_receipts_storage ON truck_receipts(storage_location_id);
+CREATE INDEX IX_truck_receipts_contract ON truck_receipts(contract_id);
+```
+
+### 13.3 In phiếu (Print Template)
+
+| Vùng phiếu | Trường DB |
+|---|---|
+| Header (Logo + Tên cty) | Constant |
+| Số phiếu (3PC10.25/008) | `printed_no` |
+| Số xe | `vehicle_plate` |
+| Tên khách hàng | `counterparty_name` |
+| Tên hàng | `product_description` |
+| Trọng lượng xe + hàng / xe / hàng | `gross_kg` / `tare_kg` / `net_kg` |
+| Trọng lượng bao bì + bảng chi tiết | `bag_type`, `bag_count`, `bag_unit_weight_g` |
+| Trọng lượng thực hàng | `actual_goods_weight_kg` |
+| Ngày giờ vào/ra cân | `gate_in_at` / `gate_out_at` |
+| Kiểu cân | `weighing_type` |
+| Tên kho | `storage_location_name` |
+| Ngày in phiếu | `printed_at` |
+| 4 ký tên | Tên 4 employees |
+
+---
+
+## 14. KCS NGUYÊN LIỆU ENHANCEMENT (GAP-12)
+
+### 14.1 Bối cảnh
+
+Phiếu KCS Hàng Nhập thực tế (mã 3KT05.26/229 — Image 39) có 14 chỉ tiêu chi tiết, đơn vị giám định, số phiếu lưu mẫu mà schema `qc_inspections` chưa cover.
+
+### 14.2 Database Schema bổ sung
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-12.1: Bảng KCS Nguyên Liệu chuyên biệt
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE raw_material_inspections (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    code NVARCHAR(40) NOT NULL,               -- '3KT05.26/229'
+    
+    -- Link nguồn gốc
+    truck_receipt_id BIGINT NOT NULL,         -- FK → truck_receipts
+    qc_inspection_id BIGINT NULL,             -- FK → qc_inspections (parent generic)
+    
+    -- Thông tin chung
+    inspection_date DATE NOT NULL,
+    customer_name NVARCHAR(200) NULL,         -- 'CÔNG TY TNHH CÀ PHÊ PHÚC NGHI'
+    vehicle_plate NVARCHAR(20) NULL,          -- '49H 01468'
+    product_code_id INT NULL,                 -- FK → product_codes
+    product_description NVARCHAR(200) NULL,   -- 'RXOST - Cà phê nhân xô'
+    description_note NVARCHAR(200) NULL,      -- 'PHÁT'
+    total_weight_kg DECIMAL(14,2) NOT NULL,   -- 43490
+    
+    -- Đơn vị giám định
+    inspection_unit_type NVARCHAR(20) NOT NULL DEFAULT 'SELF',
+    -- SELF (Tự kiểm) / CAFECONTROL / SGS / CARGOMAR / CUSTOM
+    inspection_unit_name NVARCHAR(100) NULL,
+    sample_storage_no NVARCHAR(40) NULL,      -- '19HN' (Số phiếu lưu mẫu)
+    
+    -- Vị trí + Loại bao
+    storage_position NVARCHAR(50) NULL,       -- 'NM1'
+    bag_specification NVARCHAR(100) NULL,     -- '504 PPA60 * 120.00 Gram'
+    
+    -- 14 chỉ tiêu (mỗi cột là 1 phép đo)
+    moisture_percent DECIMAL(5,2) NULL,       -- Độ ẩm: 15.20
+    impurity_percent DECIMAL(5,2) NULL,       -- Tạp chất: 1.17
+    black_broken_percent DECIMAL(5,2) NULL,   -- Đen vỡ: 4.00
+    brown_percent DECIMAL(5,2) NULL,          -- Nâu: 5.00
+    burnt_percent DECIMAL(5,2) NULL,          -- Cháy: 0.40
+    moldy_percent DECIMAL(5,2) NULL,          -- Mốc: 0.20
+    other_type_percent DECIMAL(5,2) NULL,     -- Khác loại: 0.50
+    sterile_percent DECIMAL(5,2) NULL,        -- Quả bi: 0.00
+    tln1_percent DECIMAL(5,2) NULL,           -- TLN1: 13.00 (Tỷ lệ nhân 1)
+    tln2_percent DECIMAL(5,2) NULL,           -- TLN2: 23.10 (Tỷ lệ nhân 2)
+    
+    -- Cỡ hạt trên sàng (JSON hoặc cột riêng)
+    screen_breakdown_json NVARCHAR(500) NULL, -- '{"S18":59,"S16":85,"S13":90,"S12":98}'
+    screen_18 DECIMAL(5,2) NULL,
+    screen_16 DECIMAL(5,2) NULL,
+    screen_13 DECIMAL(5,2) NULL,
+    screen_12 DECIMAL(5,2) NULL,
+    
+    -- Chất lượng khác (free text)
+    quality_other_note NVARCHAR(500) NULL,
+    general_note NVARCHAR(500) NULL,
+    
+    -- Kết luận
+    inspection_status NVARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+    -- DRAFT / PASS / CONDITIONAL_PASS / REJECT
+    decision_note NVARCHAR(500) NULL,
+    
+    -- 3 chữ ký
+    supervisor_employee_id INT NULL,          -- Giám sát
+    kcs1_employee_id INT NULL,
+    kcs2_employee_id INT NULL,                -- 'Trịnh Văn Bằng'
+    
+    -- Audit
+    created_by INT NOT NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    updated_at DATETIME2 NULL,
+    updated_by INT NULL,
+    
+    CONSTRAINT UQ_rmi_code UNIQUE (tenant_id, code),
+    CONSTRAINT FK_rmi_truck FOREIGN KEY (truck_receipt_id) 
+        REFERENCES truck_receipts(id),
+    INDEX IX_rmi_truck (truck_receipt_id),
+    INDEX IX_rmi_date (tenant_id, inspection_date)
+);
+```
+
+### 14.3 Form 3 Tab (theo PM KCS hiện tại — Image 37)
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ THÊM PHIẾU KIỂM TRA CHẤT LƯỢNG (KCS)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ Tab 1: Thông số hàng hóa CAFE   (cho cà phê)                    │
+│ Tab 2: Thông số hàng hóa TIÊU   (cho hồ tiêu)                   │
+│ Tab 3: Thông tin CÂN XE         (link với truck_receipts)       │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+**Tab 1 (Cafe):** Độ ẩm, W thực tế, Tạp chất, Đen vỡ, Cháy, Sàng 18/16/13/12, TLN1, TLN2, Hạt xốp, Quả bi, Mốc, Nâu, Khác loại, Chất lượng khác, Đơn vị giám định, Ghi chú.
+
+**Tab 3 (Cân xe):** Hiển thị thông tin từ `truck_receipts` đã liên kết — số phiếu, BSX, ngày giờ, trọng lượng, mã hàng, kho.
+
+---
+
+## 15. MASTER DATA SYNC KH/HỢP ĐỒNG TỪ PM KD (GAP-13)
+
+### 15.1 Vấn đề v1.1
+
+Trong v1.1, `sample_logs` đang lưu `customer_name` (NVARCHAR(200)) và `contract_code` (NVARCHAR(40)) dưới dạng **text rời**, không có FK về master data. Hệ quả:
+- Sai chính tả khi nhập tay
+- Không tự động load specs theo HĐ
+- Không group/report theo KH chính xác
+
+### 15.2 Database Schema bổ sung
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-13.1: Master Customer sync từ PM KD
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_customers (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    kd_id NVARCHAR(50) NOT NULL,              -- ID từ PM KD
+    code NVARCHAR(40) NOT NULL,               -- 'NESTRADE', 'MARUBENI', 'EFICO'
+    name NVARCHAR(200) NOT NULL,
+    short_name NVARCHAR(50) NULL,
+    country NVARCHAR(100) NULL,               -- 'PORTUGAL', 'JAPAN'
+    region NVARCHAR(50) NULL,                 -- 'EU', 'ASIA'
+    
+    -- Contact
+    contact_person NVARCHAR(100) NULL,
+    contact_email NVARCHAR(200) NULL,
+    contact_phone NVARCHAR(30) NULL,
+    
+    -- Tax
+    tax_code NVARCHAR(30) NULL,
+    address NVARCHAR(500) NULL,
+    
+    -- Sync
+    is_active BIT NOT NULL DEFAULT 1,
+    last_synced_at DATETIME2 NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    updated_at DATETIME2 NULL,
+    
+    CONSTRAINT UQ_kd_customers_kd_id UNIQUE (tenant_id, kd_id),
+    CONSTRAINT UQ_kd_customers_code UNIQUE (tenant_id, code),
+    INDEX IX_kd_customers_active (tenant_id, is_active)
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-13.2: Master Contracts sync từ PM KD
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_contracts (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    kd_id NVARCHAR(50) NOT NULL,
+    
+    -- Mã HĐ
+    contract_code NVARCHAR(40) NOT NULL,      -- '2000048034'
+    buyer_contract_ref NVARCHAR(40) NULL,     -- Mã HĐ phía khách
+    contract_type NVARCHAR(20) NULL,          -- 'FOB', 'CIF', 'EXW'
+    
+    -- Đối tác
+    customer_id INT NOT NULL,                 -- FK → kd_customers
+    
+    -- SP + Số lượng
+    product_code_id INT NULL,                 -- FK → product_codes
+    product_code NVARCHAR(20) NULL,           -- 'R116CL', 'R213NE'
+    total_quantity_kg DECIMAL(16,2) NULL,
+    delivered_quantity_kg DECIMAL(16,2) DEFAULT 0,
+    
+    -- Thời gian
+    contract_date DATE NULL,
+    delivery_from_date DATE NULL,
+    delivery_to_date DATE NULL,
+    export_month NVARCHAR(10) NULL,           -- '02/2026'
+    
+    -- Giá
+    unit_price_usd DECIMAL(12,4) NULL,
+    
+    -- Yêu cầu mẫu
+    requires_sample_approval BIT DEFAULT 0,   -- Cần mẫu duyệt trước xuất?
+    sample_lot_count INT NULL,                -- Mỗi lô cần lấy bao nhiêu mẫu
+    
+    -- Status
+    status NVARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    -- DRAFT / ACTIVE / COMPLETED / CANCELLED
+    
+    -- Sync
+    last_synced_at DATETIME2 NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    
+    CONSTRAINT UQ_kd_contracts_kd_id UNIQUE (tenant_id, kd_id),
+    CONSTRAINT UQ_kd_contracts_code UNIQUE (tenant_id, contract_code),
+    CONSTRAINT FK_kd_contracts_customer FOREIGN KEY (customer_id) 
+        REFERENCES kd_customers(id),
+    INDEX IX_kd_contracts_status (tenant_id, status),
+    INDEX IX_kd_contracts_customer (customer_id)
+);
+
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-13.3: Cập nhật sample_logs với FK chuẩn
+-- ═══════════════════════════════════════════════════════════════
+
+ALTER TABLE sample_logs ADD
+    kd_customer_id INT NULL,                  -- FK → kd_customers
+    kd_contract_id BIGINT NULL;               -- FK → kd_contracts
+
+ALTER TABLE sample_logs ADD CONSTRAINT FK_sample_logs_kd_customer 
+    FOREIGN KEY (kd_customer_id) REFERENCES kd_customers(id);
+ALTER TABLE sample_logs ADD CONSTRAINT FK_sample_logs_kd_contract 
+    FOREIGN KEY (kd_contract_id) REFERENCES kd_contracts(id);
+
+CREATE INDEX IX_sample_logs_kd_customer ON sample_logs(kd_customer_id);
+CREATE INDEX IX_sample_logs_kd_contract ON sample_logs(kd_contract_id);
+```
+
+### 15.3 Sync API
+
+| Method | Endpoint PM KD | Trigger | Frequency |
+|---|---|---|---|
+| GET | `/api/kd/customers?updated_after=...` | Manual + Webhook `CUSTOMER_UPDATED` | Daily + on-demand |
+| GET | `/api/kd/contracts?status=ACTIVE` | Manual + Webhook `CONTRACT_CREATED/UPDATED` | Daily + on-demand |
+| GET | `/api/kd/contracts/{id}/quality-specs` | Khi load form Sample Log | On-demand |
+
+---
+
+## 16. QUALITY SPECS THEO HỢP ĐỒNG (GAP-14)
+
+### 16.1 Lý do
+
+File NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026 cho thấy 1 HĐ có specs riêng (thường khắt khe hơn template SKU chung). Schema `quality_spec_templates` chỉ theo SKU code (R2NE, 16CL) chưa đủ.
+
+### 16.2 Database Schema bổ sung
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-14.1: Specs theo Hợp Đồng (override template SKU)
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE TABLE kd_contract_quality_specs (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    kd_contract_id BIGINT NOT NULL,
+    
+    -- Specs (chuẩn EU/Nestle/UCC)
+    spec_json NVARCHAR(MAX) NOT NULL,
+    /*
+    {
+        "moisture": { "max": 12.5, "unit": "%" },
+        "defect_total": { "max": 6.5, "unit": "%" },
+        "NU": { "max": 2, "label": "Hạt nâu" },
+        "DEN": { "max": 3, "label": "Hạt đen" },
+        "SCREEN": { "S18": 5, "S16": 85, "S13": 90, "S12": 98 },
+        "DENSITY": { "min": 610, "unit": "g/l" },
+        "FOREIGN_MATTER": { "max": 0.1 }
+    }
+    */
+    
+    -- Tham chiếu template gốc (nếu có)
+    base_template_id INT NULL,                -- FK → quality_spec_templates
+    
+    -- Override flag
+    is_override BIT NOT NULL DEFAULT 0,       -- 1 = chặt hơn template
+    override_note NVARCHAR(500) NULL,         -- 'Khách yêu cầu Mốc < 0.1%'
+    
+    -- Effective
+    effective_from DATE NULL,
+    effective_to DATE NULL,
+    
+    created_at DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    
+    CONSTRAINT FK_cqs_contract FOREIGN KEY (kd_contract_id) 
+        REFERENCES kd_contracts(id),
+    CONSTRAINT FK_cqs_template FOREIGN KEY (base_template_id) 
+        REFERENCES quality_spec_templates(id),
+    INDEX IX_cqs_contract (kd_contract_id)
+);
+```
+
+### 16.3 Business Rule
+
+```javascript
+// BR-14.1: Resolve quality specs cho 1 sample
+function resolveQualitySpecs(sampleLog) {
+    // Ưu tiên 1: Specs theo HĐ (nếu có)
+    if (sampleLog.kd_contract_id) {
+        const contractSpec = await getContractSpec(sampleLog.kd_contract_id);
+        if (contractSpec) return contractSpec.spec_json;
+    }
+    
+    // Ưu tiên 2: Template theo SKU
+    const skuTemplate = await getSkuTemplate(sampleLog.product_code);
+    if (skuTemplate) return skuTemplate.specs_json;
+    
+    // Fallback: spec default
+    return DEFAULT_SPECS;
+}
+```
+
+---
+
+## 17. NHẬT KÝ SẢN XUẤT TỔNG HỢP (GAP-15)
+
+### 17.1 Yêu cầu khách hàng (19/05/2026)
+
+> "SMC NM BD đã đồng ý việc đưa chức năng ghi nhận kết quả KCS vào bên trong Nhật Ký Sản Xuất. Như vậy, cũng đưa Kết quả cân xe vào Nhật Ký Sản Xuất."
+
+Workflow tổng thể 1 màn hình:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│         NHẬT KÝ SẢN XUẤT TỔNG HỢP — NGÀY 19/05/2026                    │
+├─────────────────────────────────────────────────────────────────────────┤
+│  ① CÂN XE        ─►  ② KCS NL    ─►  ③ NHẬP KHO NL                    │
+│     (Image 38)        (Image 39)        (storage_locations)             │
+│                                                                          │
+│  ④ LỊCH CHẾ BIẾN ─►  ⑤ LỊCH GỬI MẪU ─►  ⑥ PHẢN HỒI KH                 │
+│     (PO theo 2 DC)    (sample_logs)      (kd_webhook)                   │
+│                                                                          │
+│  ⑦ CHẾ BIẾN     ─►  ⑧ KCS THÀNH PHẨM ─►  ⑨ ĐỐI CHIẾU MẪU vs TP        │
+│     (process_runs)   (qc_inspections)     (sample_product_reconcil.)    │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 17.2 View Database (tổng hợp 9 bước)
+
+```sql
+-- ═══════════════════════════════════════════════════════════════
+-- GAP-15.1: View tổng hợp 1 ngày sản xuất
+-- ═══════════════════════════════════════════════════════════════
+
+CREATE VIEW v_daily_production_journal AS
+SELECT 
+    CAST(tr.gate_in_at AS DATE) AS production_date,
+    tr.tenant_id,
+    
+    -- ① Cân xe
+    tr.id AS truck_receipt_id,
+    tr.printed_no AS weighing_no,
+    tr.vehicle_plate,
+    tr.net_kg,
+    tr.product_description,
+    
+    -- ② KCS NL
+    rmi.id AS raw_material_inspection_id,
+    rmi.code AS kcs_no,
+    rmi.inspection_status AS kcs_status,
+    rmi.moisture_percent,
+    rmi.black_broken_percent,
+    
+    -- ③ Nhập kho
+    tr.storage_location_name,
+    
+    -- ④ Lịch chế biến (nếu lot này đã được đưa vào PO)
+    po.code AS production_order_code,
+    po.status AS po_status,
+    
+    -- ⑤ Lịch gửi mẫu
+    sl.code AS sample_log_code,
+    sl.status AS sample_status,
+    
+    -- ⑥ Phản hồi KH
+    sl.feedback_date,
+    sl.is_approved,
+    
+    -- ⑦ Chế biến (process_runs latest)
+    pr.id AS latest_process_run_id,
+    pr.status AS process_status,
+    
+    -- ⑧ KCS thành phẩm
+    fqi.id AS finished_qc_id,
+    
+    -- ⑨ Đối chiếu
+    spr.overall_status AS reconciliation_status
+FROM truck_receipts tr
+LEFT JOIN raw_material_inspections rmi ON rmi.truck_receipt_id = tr.id
+LEFT JOIN production_lots pl ON pl.truck_receipt_id = tr.id
+LEFT JOIN process_runs pr ON pr.lot_id = pl.id
+LEFT JOIN production_order_items poi ON poi.id = pr.production_order_item_id
+LEFT JOIN production_orders po ON po.id = poi.production_order_id
+LEFT JOIN sample_logs sl ON sl.lot_code = pl.lot_code
+LEFT JOIN qc_inspections fqi ON fqi.lot_id = pl.id AND fqi.inspection_type = 'FINISHED'
+LEFT JOIN sample_product_reconciliations spr ON spr.sample_log_id = sl.id;
+```
+
+### 17.3 UI Component
+
+| Component | Mô tả |
+|---|---|
+| Timeline 9 bước | Mỗi ngày 1 timeline, click bước nào mở detail bước đó |
+| Filter | Theo ngày / dây chuyền / mã hàng / KH |
+| Kanban status | Mỗi bước có badge: ✅ DONE, ⏳ IN_PROGRESS, ⚠️ WARNING, ❌ FAILED |
+| Drill-down | Click 1 dòng → mở modal đầy đủ thông tin 9 bước |
+| Export | Xuất Excel báo cáo ngày |
+
+---
+
+## 18. KẾ HOẠCH TRIỂN KHAI BỔ SUNG (v1.2)
+
+### 18.1 Sprint 7 — Cân Xe + KCS NL Enhancement (GAP-11, GAP-12)
+
+| Task | Mô tả | Est. |
+|---|---|---|
+| DB-7.1 | Migration: ALTER truck_receipts (15 cột mới) | 3h |
+| DB-7.2 | Migration: raw_material_inspections | 4h |
+| SVC-7.1 | S_TruckReceipt (cập nhật với product_code, storage, contract) | 6h |
+| SVC-7.2 | S_RawMaterialInspection (CRUD + 14 chỉ tiêu) | 8h |
+| API-7.1 | Endpoints Cân Xe + KCS NL | 4h |
+| UI-7.1 | Form Cân Xe + Print Template (Image 38) | 8h |
+| UI-7.2 | Form KCS NL 3 tab (Image 37) + Print Template (Image 39) | 12h |
+| | **Tổng Sprint 7** | **45h** |
+
+### 18.2 Sprint 8 — Master Data Sync + Quality Specs (GAP-13, GAP-14)
+
+| Task | Mô tả | Est. |
+|---|---|---|
+| DB-8.1 | Migration: kd_customers, kd_contracts, kd_contract_quality_specs | 4h |
+| DB-8.2 | Migration: ALTER sample_logs (thêm FK kd_customer_id, kd_contract_id) | 1h |
+| SVC-8.1 | S_KDCustomer + sync logic | 6h |
+| SVC-8.2 | S_KDContract + sync logic + quality specs resolution | 8h |
+| API-8.1 | Sync endpoints (3 GET PM KD) + scheduled job | 6h |
+| API-8.2 | Webhook handler CUSTOMER_UPDATED, CONTRACT_UPDATED | 4h |
+| UI-8.1 | Master KH + HĐ DataTable (read-only, sync indicator) | 6h |
+| UI-8.2 | Cập nhật Sample Log form: dropdown KH/HĐ từ master + auto-load specs | 4h |
+| | **Tổng Sprint 8** | **39h** |
+
+### 18.3 Sprint 9 — Nhật Ký SX Tổng Hợp (GAP-15)
+
+| Task | Mô tả | Est. |
+|---|---|---|
+| DB-9.1 | View v_daily_production_journal | 3h |
+| SVC-9.1 | S_DailyProductionJournal (query view + aggregate) | 6h |
+| API-9.1 | Endpoint GetDailyJournal + Export | 4h |
+| UI-9.1 | Timeline 9 bước với Kanban status | 12h |
+| UI-9.2 | Modal drill-down chi tiết | 6h |
+| UI-9.3 | Export Excel báo cáo ngày | 4h |
+| | **Tổng Sprint 9** | **35h** |
+
+### 18.4 Timeline điều chỉnh
+
+```
+TUẦN          1  2  3  4  5  6  7  8  9 10 11 12 13 14
+──────────────────────────────────────────────────────────
+Sprint 3      ███████                                   (PO + Sample Request)
+Sprint 4            ███████                             (Blend + Quality)
+Sprint 5                  ███████                       (PM KD basic + Sổ Mẫu)
+Sprint 6                        ███████                 (Đối chiếu)
+Sprint 7  NEW                         ███████           (Cân Xe + KCS NL)
+Sprint 8  NEW                               ███████     (Master KH/HĐ)
+Sprint 9  NEW                                     ██████ (Nhật Ký SX Tổng Hợp)
+
+MILESTONES:
+├── Tuần 4:  Sprint 3+4 complete (PO + Quality)
+├── Tuần 6:  PM KD integration basic
+├── Tuần 8:  Sample workflow complete
+├── Tuần 10: Cân Xe + KCS NL theo phiếu thực tế
+├── Tuần 12: Master KH/HĐ sync từ PM KD
+└── Tuần 14: Nhật Ký SX Tổng Hợp (1 màn hình end-to-end)
+```
+
+---
+
+## 19. MA TRẬN PHÂN CÔNG (theo yêu cầu KH "thực hiện theo bảng phân công 1-2-3-4")
+
+| Phân công | Bộ phận | Nhiệm vụ chính | Tham chiếu sprint |
+|---|---|---|---|
+| **1. Cân Xe** | Bảo vệ + NV Cân | Ghi nhận BSX, cân vào/ra, in phiếu cân | Sprint 7 — GAP-11 |
+| **2. Kiểm tra Nguyên Liệu** | KCS1 + KCS2 + Giám sát | Lấy mẫu, đo 14 chỉ tiêu, kết luận PASS/REJECT | Sprint 7 — GAP-12 |
+| **3. Nhập Kho NL** | Thủ kho | Định vị vị trí kho, ghi nhận NHẬP KHO | Sprint 7 — `storage_locations` |
+| **4. Lập Lịch Chế Biến** | QL Sản xuất | Tạo PO theo 2 dây chuyền NM1/NM2 | Sprint 3 — `production_orders` |
+
+→ Module **Phân công Trách nhiệm** (`responsibility_assignments`) cần được implement ở Sprint 7 để mapping 4 vai trò này với từng bước workflow.
+
+---
+
+## 20. RỦI RO MỚI & MITIGATION
+
+| Risk | Impact | Probability | Mitigation |
+|---|---|---|---|
+| PM KCS hiện tại của SMC đang có data lịch sử | High | High | Migration script + import lịch sử trước go-live |
+| User SMC đã quen với PM KCS cũ | High | High | Mirror UX 3-tab Form trên CPNX-MES + training |
+| Sync KH/HĐ PM KD không realtime | Medium | Medium | Webhook + scheduled job 4h/lần làm fallback |
+| Phiếu cân giấy in song song với hệ thống | Medium | High | Cho phép in từ CPNX-MES bằng template đồng nhất với form giấy hiện tại |
+| Nhật Ký SX Tổng Hợp quá tải UI | Medium | Medium | Lazy load + pagination + filter mặc định "Hôm nay" |
+
+---
+
+## 21. TÓM TẮT THAY ĐỔI v1.2 so với v1.1
+
+| Hạng mục | v1.1 | v1.2 |
+|---|---|---|
+| Số GAP | 10 | **15** (thêm GAP-11→15) |
+| Số Sprint | 6 (Sprint 1-6) | **9** (Sprint 1-9) |
+| Tổng giờ ước tính | ~110h | **~229h** (thêm 119h cho 3 sprint mới) |
+| Timeline | 8 tuần | **14 tuần** |
+| Schema bổ sung | 5 bảng | **5 bảng cũ + 4 bảng mới** (raw_material_inspections, kd_customers, kd_contracts, kd_contract_quality_specs) + 1 view + ALTER truck_receipts |
+| Coverage yêu cầu KH | 80% | **100%** (đã cover toàn bộ 4 yêu cầu mới 19/05) |
+
+---
+
+*— Cập nhật v1.2 — 19/05/2026 — BA Bùi Tiến Thanh —*

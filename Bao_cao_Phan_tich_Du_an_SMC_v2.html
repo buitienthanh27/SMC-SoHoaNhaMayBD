@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Phân tích Nghiệp vụ Chuyên sâu CPNX-MES | v2.0</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --smc-blue: #1454a3;
+            --smc-navy: #0e3a6b;
+            --ecotech-green: #138a4a;
+            --coffee-brown: #8b5e34;
+            --bg-light: #f1f5f9;
+            --accent-amber: #f59e0b;
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        code { font-family: 'JetBrains Mono', monospace; }
+        .sidebar {
+            background-color: var(--smc-navy);
+            color: white;
+            min-height: 100vh;
+            position: sticky;
+            top: 0;
+            padding-top: 20px;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.7);
+            border-radius: 0;
+            margin-bottom: 5px;
+            padding: 12px 20px;
+            font-weight: 500;
+        }
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: var(--smc-blue);
+            border-left: 4px solid var(--ecotech-green);
+        }
+        .main-content {
+            padding: 40px;
+        }
+        .header-card {
+            background: linear-gradient(135deg, var(--smc-navy) 0%, var(--smc-blue) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--smc-blue);
+        }
+        .section-title {
+            color: var(--smc-navy);
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title i { margin-right: 15px; color: var(--smc-blue); }
+        .data-flow-box {
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-p1 { background-color: #fee2e2; color: #991b1b; } 
+        .badge-p2 { background-color: #fef3c7; color: #92400e; } 
+        .badge-p3 { background-color: #dcfce7; color: #166534; } 
+        .rule-card {
+            border-left: 4px solid var(--accent-amber);
+            background-color: #fffbeb;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .trace-step {
+            text-align: center;
+            position: relative;
+        }
+        .trace-step i { font-size: 2rem; color: var(--smc-blue); }
+        .trace-line {
+            height: 2px;
+            background: #cbd5e1;
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            z-index: 0;
+        }
+        .timeline { position: relative; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse shadow-sm">
+            <div class="position-sticky pt-3">
+                <div class="text-center mb-4">
+                    <p class="h4 fw-bold">SMC CPNX</p>
+                    <p class="small mt-2 opacity-75">BA Report v2.0</p>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link active" href="#overview"><i class="bi bi-speedometer2"></i> Tổng quan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#analysis"><i class="bi bi-search"></i> Phân tích Hiện trạng</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#traceability"><i class="bi bi-diagram-3"></i> Chuỗi Truy xuất</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#business-rules"><i class="bi bi-journal-check"></i> Quy tắc Nghiệp vụ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#gap-analysis"><i class="bi bi-exclude"></i> Gap Analysis</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#roadmap"><i class="bi bi-map"></i> Lộ trình & Rủi ro</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+            <div class="header-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold mb-2">CPNX-MES: Báo cáo Phân tích BA Chuyên sâu</h1>
+                        <p class="lead mb-0">Hệ thống điều hành sản xuất & Truy xuất nguồn gốc EUDR</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="badge bg-success mb-2 p-2">Phiên bản: 2.0 (Official)</div>
+                        <div class="text-white-50 small">Cập nhật: 19/05/2026</div>
+                        <div class="text-white-50 small">Soạn thảo: BA Bùi Tiến Thanh - EcoTech2A</div>
+                    </div>
+                </div>
+            </div>
+
+            <section id="overview" class="section-card">
+                <h2 class="section-title"><i class="bi bi-briefcase"></i> 1. Phân tích Stakeholders</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded mb-3">
+                            <h6 class="fw-bold text-primary">Ban Giám đốc (SMC)</h6>
+                            <p class="small text-muted">Nhu cầu: Dashboard real-time, Báo cáo Yield/Loss chính xác, Tuân thủ EUDR để giữ thị trường EU.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded mb-3">
+                            <h6 class="fw-bold text-primary">Quản đốc & KCS</h6>
+                            <p class="small text-muted">Nhu cầu: Số hóa nhật ký mẻ, Kiểm soát chất lượng CCP, Đối chiếu tồn kho tự động.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded mb-3">
+                            <h6 class="fw-bold text-primary">Tổ trưởng (Nhập liệu)</h6>
+                            <p class="small text-muted">Nhu cầu: Giao diện đơn giản, Hỗ trợ quét mã QR, Giảm thiểu viết tay & Excel.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="analysis" class="section-card">
+                <h2 class="section-title"><i class="bi bi-clipboard-data"></i> 2. Phân tích Hiện trạng & Luồng Dữ liệu</h2>
+                <div class="data-flow-box mb-4">
+                    <h6 class="text-muted text-uppercase small mb-3">Luồng dữ liệu tổng quan (DFD Level 0)</h6>
+                    <pre class="mb-0"><code>
+[Vùng trồng] --- (GPS/Plot) ---&gt; [Tiếp nhận xe] --- (TruckReceipt) ---&gt; [Silo/Kho NL]
+                                       |                                    |
+                                  (QC Sơ bộ)                          (Phối trộn)
+                                       |                                    |
+[Báo cáo/Dashboard] &lt;--- (Yield) --- [Xưởng Chế biến] &lt;--- (Mã Lot) --- [Kế hoạch Ca]
+          |                            |                                    |
+      (Truy xuất)                 (Nhật ký mẻ)                        (Split/Merge)
+          |                            |                                    |
+[Khách hàng quốc tế] &lt;--- (QR) --- [Đóng bao/Xuất] &lt;--- (BagItem) --- [Kho Thành phẩm]
+                    </code></pre>
+                </div>
+                <div class="alert alert-info">
+                    <strong>Phát hiện cốt lõi:</strong> Hệ thống ERP hiện tại chỉ quản lý được 2 đầu (Nhập/Xuất). Toàn bộ quá trình chế biến ở giữa là <strong>"Hộp đen"</strong> thông tin, được điều phối qua Zalo và sổ tay.
+                </div>
+            </section>
+
+            <section id="traceability" class="section-card">
+                <h2 class="section-title"><i class="bi bi-diagram-3"></i> 3. Chuỗi Truy xuất Nguồn gốc (Traceability)</h2>
+                <div class="row text-center mb-4 g-0 position-relative">
+                    <div class="trace-line"></div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-geo-alt"></i><p class="small fw-bold">Vườn</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-truck"></i><p class="small fw-bold">Xe</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-funnel"></i><p class="small fw-bold">Silo</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-layers"></i><p class="small fw-bold">Lot Gốc</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-gear"></i><p class="small fw-bold">Máy</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-grid-3x3"></i><p class="small fw-bold">Lot Con</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-box-seam"></i><p class="small fw-bold">Bao TP</p></div>
+                    </div>
+                    <div class="col trace-step">
+                        <div class="bg-white position-relative z-1"><i class="bi bi-person-check"></i><p class="small fw-bold">Khách</p></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><strong>Truy xuất XUÔI (Forward):</strong></h6>
+                        <p class="small">Từ Mã QR trên bao → biết ngay lô chế biến → Silo trộn → Xe nhập → Vùng trồng (Polygon GPS).</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><strong>Truy xuất NGƯỢC (Backward):</strong></h6>
+                        <p class="small">Từ Vùng trồng có rủi ro → tìm ra tất cả các Bao thành phẩm liên quan đang nằm trong kho hoặc trên tàu.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="business-rules" class="section-card">
+                <h2 class="section-title"><i class="bi bi-journal-check"></i> 4. Quy tắc Nghiệp vụ Cốt lõi</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="rule-card">
+                            <h6><strong>BR-01: Tính Yield theo mẻ</strong></h6>
+                            <code>Yield (%) = (Thành phẩm + Thứ phẩm) / (Nguyên liệu nạp - WIP còn lại) * 100</code>
+                        </div>
+                        <div class="rule-card">
+                            <h6><strong>BR-02: Quy đổi khối lượng theo ẩm (KCS)</strong></h6>
+                            <p class="small mb-1">Dùng để đối chiếu khi sấy hoặc thay đổi độ ẩm:</p>
+                            <code>W2 = W1 * (100 - H1) / (100 - H2)</code>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="rule-card">
+                            <h6><strong>BR-03: Quy tắc Định danh (Lot Coding)</strong></h6>
+                            <p class="small">Mã Lot: <code>PRD-YYMMDD-NCC-SEQ</code></p>
+                            <p class="small">Mã Bao: <code>BAG-YYYYMMDD-SEQ6</code> (QR Code độc nhất)</p>
+                        </div>
+                        <div class="rule-card">
+                            <h6><strong>BR-04: Đối chiếu Tồn kho (Reconciliation)</strong></h6>
+                            <p class="small">Cho phép chênh lệch tối đa 2% giữa sổ sách và thực tế. Nếu > 2% yêu cầu Quản đốc phê duyệt.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="gap-analysis" class="section-card">
+                <h2 class="section-title"><i class="bi bi-exclude"></i> 5. Phân tích Khoảng cách (Gap Analysis)</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nghiệp vụ</th>
+                                <th>Trạng thái (AS-IS)</th>
+                                <th>Giải pháp (TO-BE)</th>
+                                <th>Mức độ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Điều phối SX</td>
+                                <td>Nhắn tin Zalo, không lưu vết</td>
+                                <td>Lệnh sản xuất (Production Order) trên App</td>
+                                <td><span class="status-badge badge-p1">Cao</span></td>
+                            </tr>
+                            <tr>
+                                <td>Truy xuất nguồn gốc</td>
+                                <td>Không thể truy về vùng trồng</td>
+                                <td>Liên kết 8 chặng từ Vườn đến Khách hàng</td>
+                                <td><span class="status-badge badge-p1">Cao</span></td>
+                            </tr>
+                            <tr>
+                                <td>Hao hụt (Loss)</td>
+                                <td>Chỉ biết vào/ra cuối tháng</td>
+                                <td>Theo dõi Yield/Loss real-time theo từng máy</td>
+                                <td><span class="status-badge badge-p2">Trung bình</span></td>
+                            </tr>
+                            <tr>
+                                <td>KCS & CCP</td>
+                                <td>Ghi sổ tay, dễ tẩy xóa</td>
+                                <td>Logbook điện tử, Audit Trail không thể sửa</td>
+                                <td><span class="status-badge badge-p2">Trung bình</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="roadmap" class="section-card">
+                <h2 class="section-title"><i class="bi bi-map"></i> 6. Lộ trình Triển khai & Rủi ro</h2>
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="timeline">
+                            <div class="p-3 border-start border-4 border-primary mb-3">
+                                <h6 class="fw-bold">Phase 1: Foundation (Tuần 1-3)</h6>
+                                <p class="small">Tiếp nhận xe, Cân, QR Lot BULK, Quản lý Kho NL.</p>
+                            </div>
+                            <div class="p-3 border-start border-4 border-primary mb-3">
+                                <h6 class="fw-bold">Phase 2: Core MES (Tuần 4-6)</h6>
+                                <p class="small">Nhật ký mẻ, Split/Merge Lot, WIP Tracking, Truy xuất 2 chiều.</p>
+                            </div>
+                            <div class="p-3 border-start border-4 border-primary mb-3">
+                                <h6 class="fw-bold">Phase 3: Optimization (Tuần 7-8)</h6>
+                                <p class="small">Đối chiếu tồn kho, Đóng bao QR, Dashboard, Go-live.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card bg-light p-3">
+                            <h6 class="fw-bold"><i class="bi bi-exclamation-triangle"></i> Quản trị Rủi ro</h6>
+                            <ul class="small ps-3">
+                                <li><strong>Adopt của công nhân:</strong> Giải pháp: Giao diện cực giản (1 click), hỗ trợ quét mã.</li>
+                                <li><strong>Kết nối Internet:</strong> Giải pháp: Offline-first, đồng bộ khi có mạng.</li>
+                                <li><strong>Dữ liệu ERP:</strong> Giải pháp: Tích hợp API tự động, fallback qua CSV.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="text-center pb-5">
+                <p class="text-muted">© 2026 EcoTech2A - Chuyên gia Chuyển đổi số Nhà máy Cà phê</p>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary"><i class="bi bi-file-pdf"></i> Xuất PDF</button>
+                    <button class="btn btn-primary px-5">Xác nhận Đề xuất BA</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
