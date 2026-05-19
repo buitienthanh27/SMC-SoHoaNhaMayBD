@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CPNX-MES · Coffee Processing MES | ECOTECH 2A JSC</title>
-<link rel="icon" type="image/png" href="ecotech2a/logos/new logo EcoTech 2A 2026_ circular logo.png">
-<meta name="description" content="CPNX-MES — Nền tảng số hóa nhà máy chế biến cà phê nhân xanh. WebGIS · EUDR · GHG · Net Zero. Powered by ECOTECH 2A JSC.">
+<title>CPNX-MES · Coffee Processing MES | Simexco</title>
+<link rel="icon" type="image/png" href="SMC/logos/simexco-favicon.png">
+<meta name="description" content="CPNX-MES — Nền tảng số hóa nhà máy chế biến cà phê nhân xanh. WebGIS · EUDR · GHG · Net Zero. Powered by Simexco.">
 
 <!-- Bootstrap 5 -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-<!-- Fonts (ECOTECH 2A — Montserrat + JetBrains Mono cho số) -->
+<!-- Fonts (Simexco — Montserrat + JetBrains Mono cho số) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,13 +21,13 @@
 
 <style>
 :root{
-  /* === ECOTECH 2A — Forest green primary === */
-  --brand-50:#e8f4ec;
-  --brand-100:#c4e2ce;
-  --brand-200:#95cbab;
-  --brand-500:#1f7a47; /* PRIMARY */
-  --brand-600:#186138;
-  --brand-700:#11472a;
+  /* === Simexco — Blue primary (theo ux-design-system.md) === */
+  --brand-50:#eaf1fb;
+  --brand-100:#d1dff5;
+  --brand-200:#a3bfeb;
+  --brand-500:#1454a3; /* PRIMARY */
+  --brand-600:#10448a;
+  --brand-700:#0c3470;
 
   /* === Navy/teal — corporate trust, topbar/footer === */
   --navy-500:#0e3a6b;
@@ -41,9 +41,9 @@
   --coffee-500:#8b5e34;
   --coffee-700:#5c3d1f;
 
-  --green:#1f7a47;
-  --green-50:#e8f4ec;
-  --green-100:#c4e2ce;
+  --green:#138a4a;
+  --green-50:#dcfce7;
+  --green-100:#bbf7d0;
   --gold:#be9c79;
   --gold-50:#f7f1e9;
   --red:#db2222;
@@ -252,7 +252,7 @@ a:hover{color:var(--brand-700)}
 }
 
 .nav-item.active {
-  background: rgba(19, 138, 74, 0.08);
+  background: var(--brand-50);
   color: var(--brand-700); font-weight: 700;
 }
 
@@ -285,7 +285,7 @@ a:hover{color:var(--brand-700)}
 .nav-badge.red { background: #fee2e2; color: #991b1b; }
 
 .nav-item.active .nav-badge {
-  background: rgba(19, 138, 74, 0.15); color: var(--brand-700);
+  background: rgba(20, 84, 163, 0.15); color: var(--brand-700);
 }
 /* ── HAMBURGER ── */
 .hamburger{display:none;align-items:center;justify-content:center;width:40px;height:40px;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:0;margin-left:4px}
@@ -503,7 +503,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 @keyframes scrollPartners{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .animate-in{animation:fadeInUp .55s cubic-bezier(.22,1,.36,1) both}
 .animate-scale{animation:fadeInScale .45s cubic-bezier(.22,1,.36,1) both}
-.hero-ecotech{animation:fadeInScale .7s cubic-bezier(.22,1,.36,1) both}
+.hero-simexco{animation:fadeInScale .7s cubic-bezier(.22,1,.36,1) both}
 .kpi{animation:fadeInUp .5s cubic-bezier(.22,1,.36,1) both}
 .kpi:nth-child(1){animation-delay:.05s}
 .kpi:nth-child(2){animation-delay:.1s}
@@ -591,7 +591,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   .nav-item .nav-label{line-height:1.4}
   .kpi-grid{grid-template-columns:1fr 1fr}
   .kpi-val{font-size:20px}
-  .hero-ecotech{min-height:auto;border-radius:10px}
+  .hero-simexco{min-height:auto;border-radius:10px}
   .hero-title{font-size:20px !important}
   .hero-stats{flex-wrap:wrap;gap:12px}
   .hero-stats > div + div{border-left:none;padding-left:0}
@@ -632,7 +632,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   .kpi-val{font-size:24px}
   .page-title{font-size:18px}
   .page-sub{font-size:12px}
-  .hero-ecotech{padding:18px 14px !important}
+  .hero-simexco{padding:18px 14px !important}
   .hero-stats b{font-size:18px !important}
   .tbl{font-size:10px}
   .chip{font-size:8.5px;padding:2px 4px}
@@ -835,8 +835,8 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   }
 }
 
-/* ── HERO ECOTECH ── */
-.hero-ecotech { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 24px; padding: 36px 32px; min-height: 280px; }
+/* ── HERO SIMEXCO ── */
+.hero-simexco { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 24px; padding: 36px 32px; min-height: 280px; }
 .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(8,40,85,.92) 0%, rgba(17,71,42,.85) 55%, rgba(31,122,71,.78) 100%); }
 .hero-content { position: relative; z-index: 1; max-width: 720px; color: white; }
@@ -856,16 +856,16 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
 .chip-coffee { background: var(--coffee-50); color: var(--coffee-700); border: 1px solid var(--coffee-300); }
 .lot-root.coffee { background: var(--coffee-500); color: #fff; }
 
-/* ── FOOTER ECOTECH ── */
-.footer-ecotech {   background:rgba(5, 5, 5, 0.85); color: rgb(255, 255, 255); padding: 36px 28px 0; }
+/* ── FOOTER SIMEXCO ── */
+.footer-simexco {   background:rgba(5, 5, 5, 0.85); color: rgb(255, 255, 255); padding: 36px 28px 0; }
 .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1280px; margin: auto; }
 .footer-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .footer-brand img { height: 80px; width: auto; margin-bottom: 16px; }
 .footer-tagline { font-family: var(--mono); color: var(--accent-amber); font-size: 14px; text-transform: uppercase; letter-spacing: .1em; margin-top: 8px; }
-.footer-ecotech h4 { font-size: 14px; text-transform: uppercase; letter-spacing: .18em; color: var(--coffee-300); margin-bottom: 16px; }
-.footer-ecotech ul { list-style: none; padding: 0; margin: 0; }
-.footer-ecotech li { margin-bottom: 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.footer-ecotech li i { color: var(--brand-500); }
+.footer-simexco h4 { font-size: 14px; text-transform: uppercase; letter-spacing: .18em; color: var(--coffee-300); margin-bottom: 16px; }
+.footer-simexco ul { list-style: none; padding: 0; margin: 0; }
+.footer-simexco li { margin-bottom: 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.footer-simexco li i { color: var(--brand-500); }
 .footer-partners { border-top: 1px solid rgba(255,255,255,.08); margin-top: 28px; padding: 20px 0; display: flex; flex-direction: column; gap: 12px; max-width: 1280px; margin-left: auto; margin-right: auto; }
 .footer-partners-label { font-size: 14px; text-transform: uppercase; letter-spacing: .18em; color: rgba(255,255,255,.5); }
 .footer-partners-logos { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
@@ -877,7 +877,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   .hero-stats { flex-wrap: wrap; gap: 16px; }
   .hero-stats > div + div { border-left: none; padding-left: 0; }
   .hero-title { font-size: 22px; }
-  .hero-ecotech { padding: 24px 20px; min-height: auto; }
+  .hero-simexco { padding: 24px 20px; min-height: auto; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
 }
 </style>
@@ -890,10 +890,10 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <button class="hamburger" id="menuToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
     <div class="brand" id="sidebarLogo" title="Về Dashboard">
       <div class="logo-wrapper">
-        <img src="ecotech2a/logos/new logo EcoTech 2A 2026_ circular logo.png" alt="EcoTech 2A Logo" class="logo-img">
+        <img src="SMC/logos/simexco-logo.png" alt="Simexco Logo" class="logo-img">
       </div>
       <div class="brand-info">
-        <span class="brand-name">ECOTECH 2A</span>
+        <span class="brand-name">SIMEXCO</span>
         <span class="brand-tagline">CPNX-MES</span>
       </div>
     </div>
@@ -1030,15 +1030,15 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         </div>
       </div>
 
-      <!-- NEW ECOTECH HERO -->
-      <div class="hero-ecotech" style="margin-bottom: 24px; border-radius: 12px; overflow: hidden; position: relative; background: var(--navy-900);">
-        <!-- Background image from ecotech2a folder -->
-        <img src="ecotech2a/banners/factory-hero.jpg" alt="EcoTech 2A Factory" style="position: absolute; top:0; left:0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.4) saturate(1.2);" />
+      <!-- SIMEXCO HERO -->
+      <div class="hero-simexco" style="margin-bottom: 24px; border-radius: 12px; overflow: hidden; position: relative; background: var(--navy-900);">
+        <!-- Background gradient khi chưa có ảnh -->
+        <div style="position: absolute; top:0; left:0; width: 100%; height: 100%; background: linear-gradient(135deg, var(--brand-700) 0%, var(--navy-900) 100%); z-index: 0;"></div>
         
         <div style="position: relative; z-index: 1; padding: 48px 40px; color: #fff;">
           <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
             <span class="chip-green" style="background: rgba(19,138,74,0.2); color: #cdeadd; border-color: rgba(19,138,74,0.5); font-family: var(--mono); font-size: 10px; padding: 4px 10px; backdrop-filter: blur(4px);">CPNX-MES v0.1</span>
-            <span style="font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 0.1em; text-transform: uppercase;"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Đồng Nai, Việt Nam</span>
+            <span style="font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 0.1em; text-transform: uppercase;"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Bình Dương, Việt Nam</span>
           </div>
           
           <h2 class="hero-title" style="font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Số hóa toàn diện nhà máy chế biến<br/>cà phê nhân xanh</h2>
@@ -1732,7 +1732,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
-    <!-- ═════════════ QR PUBLIC PAGE (theo mockup ECOTECH 2A) ═════════════ -->
+    <!-- ═════════════ QR PUBLIC PAGE (theo mockup Simexco) ═════════════ -->
     <section class="view" id="view-qr-public">
       <div class="page-header">
         <div>
@@ -1970,14 +1970,17 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="card-d mt-3" style="background: var(--navy-900); border-color: var(--navy-700); color: #fff;">
         <h5 class="card-d-title" style="color: #fff;"><span class="ic"><i class="bi bi-patch-check-fill" style="color: var(--accent-amber);"></i></span>Chứng nhận đang duy trì</h5>
         <div style="display: flex; gap: 24px; align-items: center; margin-top: 20px; flex-wrap: wrap;">
-          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;">
-            <img src="ecotech2a/certifications/rainforest-alliance.jpg" alt="Rainforest Alliance" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+            <i class="bi bi-tree-fill" style="font-size: 28px; color: var(--green);"></i>
+            <span style="font-size: 9px; color: var(--ink-600); margin-top: 6px; text-align: center; font-weight: 600;">Rainforest Alliance</span>
           </div>
-          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;">
-            <img src="ecotech2a/certifications/usda-organic.svg" alt="USDA Organic" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+            <i class="bi bi-patch-check-fill" style="font-size: 28px; color: var(--brand-500);"></i>
+            <span style="font-size: 9px; color: var(--ink-600); margin-top: 6px; text-align: center; font-weight: 600;">USDA Organic</span>
           </div>
-          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;">
-            <img src="ecotech2a/certifications/fairtrade.svg" alt="Fair Trade" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          <div style="background: #fff; padding: 12px; border-radius: 8px; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+            <i class="bi bi-globe-americas" style="font-size: 28px; color: var(--gold);"></i>
+            <span style="font-size: 9px; color: var(--ink-600); margin-top: 6px; text-align: center; font-weight: 600;">Fair Trade</span>
           </div>
         </div>
       </div>
@@ -2437,7 +2440,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="row g-3 form-d"><div class="col-md-4"><label>Lot TP (chỉ list lot PASS CCP-4)</label><select><option>LOT-...007-S18 (1.756 kg) PASS</option></select></div><div class="col-md-4"><label>SKU</label><select><option>R1-S18-WP-60kg đay</option><option>R1-S18-WP-Bigbag-1000</option></select></div><div class="col-md-4"><label>Pallet đích</label><select><option>P-A-12 (mới)</option></select></div><div class="col-md-3"><label>Số bao</label><input value="29"></div><div class="col-md-3"><label>Net/bao (kg)</label><input value="60.00"></div><div class="col-md-3"><label>Tổng net (kg)</label><input value="1.740" readonly></div><div class="col-md-3"><label>Lệch (kg)</label><input value="16" readonly style="color:var(--amber)"></div></div>
       <button class="btn-green mt-3"><i class="bi bi-printer-fill"></i>In 29 nhãn Zebra ZPL + cấp QR</button></div></div>
       <div class="col-lg-5"><div class="card-d"><h5 class="card-d-title"><span class="ic"><i class="bi bi-tag-fill"></i></span>Nhãn mẫu</h5>
-      <div style="background:#fff;color:#000;padding:14px;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.5"><b style="font-size:13px">ECOTECH 2A · CPNX-MES</b><br>Robusta · Grade R1 · Screen 18<br>Wet Polished · 60.00 kg net<br>Lot: LOT-2026-05-07-NHO01-007-S18<br>BAG-20260507-001423<br>Crop: 2025-2026 · Pack: 07/05/2026<br>EUDR ✓ · 4C ✓ · ICO ECO-2A<br><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><div style="width:48px;height:48px;background:repeating-linear-gradient(45deg,#000,#000 2px,#fff 2px,#fff 4px)"></div><span style="font-size:9px">Quét QR → tra<br>truy xuất chi tiết</span></div></div></div></div></div>
+      <div style="background:#fff;color:#000;padding:14px;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.5"><b style="font-size:13px">SIMEXCO · CPNX-MES</b><br>Robusta · Grade R1 · Screen 18<br>Wet Polished · 60.00 kg net<br>Lot: LOT-2026-05-07-NHO01-007-S18<br>BAG-20260507-001423<br>Crop: 2025-2026 · Pack: 07/05/2026<br>EUDR ✓ · 4C ✓ · ICO SIMEXCO<br><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><div style="width:48px;height:48px;background:repeating-linear-gradient(45deg,#000,#000 2px,#fff 2px,#fff 4px)"></div><span style="font-size:9px">Quét QR → tra<br>truy xuất chi tiết</span></div></div></div></div></div>
     </section>
 
     <!-- ═════════════ MODULE: LÔ XUẤT HÀNG / CARGOLIST (UC-50, UC-51) ═════════════ -->
@@ -3174,12 +3177,12 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   </main>
 </div>
 
-<!-- NEW FOOTER ECOTECH -->
-<footer class="footer-ecotech">
+<!-- SIMEXCO FOOTER -->
+<footer class="footer-simexco">
   <div class="footer-grid">
     <div class="footer-brand">
-      <img src="ecotech2a/logos/new logo EcoTech 2A 2026_ circular logo.png" alt="EcoTech 2A" />
-      <div class="footer-tagline">Technology for Agriculture</div>
+      <img src="SMC/logos/simexco-logo.png" alt="Simexco" />
+      <div class="footer-tagline">Sustainable Coffee Supply Chain</div>
       <p style="margin-top: 16px; font-size: 13px; line-height: 1.6; max-width: 300px;">
         Giải pháp lõi MES tích hợp IoT, GIS và AI dành riêng cho chuỗi cung ứng nông sản <br> bền vững.
       </p>
@@ -3198,9 +3201,9 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <div>
       <h4>Văn phòng & Liên hệ</h4>
       <ul>
-        <li><i class="bi bi-geo-alt"></i> Đồng Nai · Việt Nam</li>
-        <li><i class="bi bi-telephone"></i> +84 976 888 438</li>
-        <li><i class="bi bi-envelope"></i> ecotechnology2a@gmail.com</li>
+        <li><i class="bi bi-geo-alt"></i> 23 Ngô Quyền, TP. Buôn Ma Thuột, Đắk Lắk</li>
+        <li><i class="bi bi-telephone"></i> +84 262 3950787</li>
+        <li><i class="bi bi-envelope"></i> info@simexcodl.com.vn</li>
       </ul>
     </div>
   </div>
@@ -3208,36 +3211,25 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   <div class="footer-partners">
     <div class="footer-partners-label">Đối tác chiến lược & Khách hàng tiêu biểu</div>
     <div class="footer-partners-logos" style="overflow:hidden">
-      <div class="footer-partners-track">
-        <img src="ecotech2a/partners/Nestle.png" alt="Nestlé">
-        <img src="ecotech2a/partners/Lavazza.png" alt="Lavazza">
-        <img src="ecotech2a/partners/Mondelez.png" alt="Mondelēz">
-        <img src="ecotech2a/partners/Olam.png" alt="Olam">
-        <img src="ecotech2a/partners/McCormick.png" alt="McCormick">
-        <img src="ecotech2a/partners/Marubeni.png" alt="Marubeni">
-        <img src="ecotech2a/partners/D.E-Master-Blenders.png" alt="D.E Master Blenders">
-        <img src="ecotech2a/partners/Euroma.png" alt="Euroma">
-        <img src="ecotech2a/partners/Fuchs.png" alt="Fuchs">
-        <img src="ecotech2a/partners/Langdon.png" alt="Langdon">
-        <img src="ecotech2a/partners/Ottogi.png" alt="Ottogi">
-        <!-- duplicate for seamless loop -->
-        <img src="ecotech2a/partners/Nestle.png" alt="Nestlé">
-        <img src="ecotech2a/partners/Lavazza.png" alt="Lavazza">
-        <img src="ecotech2a/partners/Mondelez.png" alt="Mondelēz">
-        <img src="ecotech2a/partners/Olam.png" alt="Olam">
-        <img src="ecotech2a/partners/McCormick.png" alt="McCormick">
-        <img src="ecotech2a/partners/Marubeni.png" alt="Marubeni">
-        <img src="ecotech2a/partners/D.E-Master-Blenders.png" alt="D.E Master Blenders">
-        <img src="ecotech2a/partners/Euroma.png" alt="Euroma">
-        <img src="ecotech2a/partners/Fuchs.png" alt="Fuchs">
-        <img src="ecotech2a/partners/Langdon.png" alt="Langdon">
-        <img src="ecotech2a/partners/Ottogi.png" alt="Ottogi">
+      <div class="footer-partners-track" style="display: flex; align-items: center; gap: 48px; padding: 16px 0;">
+        <!-- Partner logos - placeholder text -->
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Nestlé</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Lavazza</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Mondelēz</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">D.E Master Blenders</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Olam</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">McCormick</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Marubeni</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Euroma</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Fuchs</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Langdon</span>
+        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Ottogi</span>
       </div>
     </div>
   </div>
   
   <div class="footer-bottom">
-    <div>&copy; 2026 ECOTECH 2A JSC. Đã đăng ký bản quyền.</div>
+    <div>&copy; 2026 Simexco Daklak ltd. All Rights Reserved.</div>
     <div style="display: flex; gap: 16px;">
       <a href="#" style="color: inherit;">Điều khoản</a>
       <a href="#" style="color: inherit;">Bảo mật</a>
@@ -3293,10 +3285,10 @@ function goView(name){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-// charts — palette ECOTECH 2A
+// charts — palette Simexco
 window.addEventListener('load',()=>{
   if(typeof Chart==='undefined') return;
-  const BRAND_PRIMARY = getComputedStyle(document.documentElement).getPropertyValue('--brand-500').trim() || '#1f7a47';
+  const BRAND_PRIMARY = getComputedStyle(document.documentElement).getPropertyValue('--brand-500').trim() || '#1454a3';
   Chart.defaults.font.family="'Montserrat',system-ui,sans-serif";
   Chart.defaults.font.size=11;
   Chart.defaults.color='#6b7280';
