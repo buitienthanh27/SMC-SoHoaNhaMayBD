@@ -1015,6 +1015,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <div class="sidebar-section">
       <div class="sidebar-section-title">CHỨNG NHẬN & MINH CHỨNG</div>
       <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Kho minh chứng</span><span class="nav-badge green">CORE</span></div>
+      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge green">MỚI</span></div>
       <div class="nav-item" data-view="cert-status"><span class="ic"><i class="bi bi-shield-check"></i></span><span class="nav-label">Trạng thái chứng nhận</span></div>
       <div class="nav-item" data-view="cert-eudr"><span class="ic"><i class="bi bi-globe-americas"></i></span><span class="nav-label">EUDR · Đối soát vệ tinh</span></div>
       <div class="nav-item" data-view="cert-audit"><span class="ic"><i class="bi bi-folder-check"></i></span><span class="nav-label">Hồ sơ Audit / Xuất gói</span></div>
@@ -3360,6 +3361,64 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
+    <!-- ───────────────────── NHẬT KÝ MẪU VỤ GIÁM ĐỊNH ───────────────────── -->
+    <section class="view" id="view-sample-log">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Nhật ký mẫu vụ giám định <span class="chip chip-dim text-mono">UC-32 mở rộng</span></h1>
+          <div class="page-sub">Số hóa file Excel <code class="text-mono">NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026.xlsx</code> · Trace mẫu gửi → kết quả ĐẠT/KO ĐẠT · Tổng hợp theo khách</div>
+        </div>
+        <div class="page-actions">
+          <select id="sampleLogMonthFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả tháng —</option>
+          </select>
+          <select id="sampleLogCustomerFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả khách —</option>
+          </select>
+          <button class="btn-soft" onclick="exportSampleLogCsv()"><i class="bi bi-download"></i> Xuất CSV</button>
+          <button class="btn-green" onclick="openModal('SampleLog')"><i class="bi bi-plus-circle"></i> Thêm dòng nhật ký</button>
+        </div>
+      </div>
+
+      <!-- KPI summary -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Tổng dòng nhật ký</div><div class="kpi-val" id="kpiSampleTotal">0</div><div class="kpi-delta" id="kpiSampleSheets">— sheet</div></div>
+        <div class="kpi"><div class="kpi-label">Đạt</div><div class="kpi-val" id="kpiSamplePass" style="color:var(--green)">0</div><div class="kpi-delta up" id="kpiSamplePassPct">0%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Không đạt</div><div class="kpi-val" id="kpiSampleFail" style="color:var(--red)">0</div><div class="kpi-delta down" id="kpiSampleFailPct">0%</div></div>
+        <div class="kpi navy"><div class="kpi-label">Khách hàng riêng biệt</div><div class="kpi-val" id="kpiSampleCustomers">0</div><div class="kpi-delta">Top: <span id="kpiSampleTopCustomer">—</span></div></div>
+      </div>
+
+      <!-- Grid 13 cột -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-table"></i></span> Nhật ký chi tiết <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+        <div class="card-d-sub">Đầy đủ 13 cột khớp file Excel gốc · Click cột để sort · ĐẠT (xanh) / KO ĐẠT (đỏ)</div>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table class="tbl" style="font-size:11.5px;min-width:1400px">
+            <thead>
+              <tr>
+                <th style="width:90px">Ngày</th>
+                <th style="width:140px">Khách hàng</th>
+                <th style="width:130px">Hợp đồng</th>
+                <th style="width:90px">Loại hàng</th>
+                <th style="width:90px">Số Lot</th>
+                <th style="width:70px">SL</th>
+                <th style="width:60px">Vị trí</th>
+                <th style="width:70px">Lot CB</th>
+                <th style="width:80px">Kết quả</th>
+                <th style="width:90px">Gởi mẫu</th>
+                <th style="width:50px">UCC</th>
+                <th style="width:80px">Sheet</th>
+                <th style="width:60px"></th>
+              </tr>
+            </thead>
+            <tbody id="sampleLogBody">
+              <tr><td colspan="13" class="muted" style="text-align:center;padding:20px">Chưa có dữ liệu — bấm "Thêm dòng nhật ký" hoặc reload để seed demo từ file Excel</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -3584,6 +3643,60 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: THÊM DÒNG NHẬT KÝ MẪU VỤ GIÁM ĐỊNH -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalSampleLogOverlay"></div>
+<div class="modal-box wide" id="modalSampleLog">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-journal-plus"></i> Thêm dòng nhật ký mẫu vụ giám định</h3>
+    <button class="modal-close" onclick="closeModal('SampleLog')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 form-d">
+      <div class="col-md-3"><label>Ngày <span style="color:var(--red)">*</span></label><input id="slNgay" type="date" value=""></div>
+      <div class="col-md-3"><label>Khách hàng <span style="color:var(--red)">*</span></label><input id="slKhachHang" placeholder="NESTLE/JAPAN, OLAM, MARUBENI..." list="customerList"></div>
+      <datalist id="customerList">
+        <option value="NESTLE/JAPAN"><option value="NESTLE/CHINA"><option value="NESTLE/PORTUGAL"><option value="NESTLE/SPAIN"><option value="NESTLE/PHILIPPINES">
+        <option value="MARUBENI"><option value="JDE"><option value="OLAM"><option value="ETG"><option value="ETG/JDE"><option value="ITOCHU"><option value="ICONA"><option value="SUPER FI"><option value="TOUTON"><option value="MARU/UCC">
+      </datalist>
+      <div class="col-md-3"><label>Hợp đồng</label><input id="slHopDong" placeholder="VD: 2000053076 hoặc KDX/C2526/853-2" class="text-mono"></div>
+      <div class="col-md-3"><label>Loại hàng</label><input id="slLoaiHang" placeholder="R213NE, R116CL..." class="text-mono"></div>
+
+      <div class="col-md-3"><label>Số Lot</label><input id="slSoLot" placeholder="SBD0471, L1..." class="text-mono"></div>
+      <div class="col-md-3"><label>Số lượng</label><input id="slSoLuong" placeholder="20T, 21.6T" class="text-mono"></div>
+      <div class="col-md-3"><label>Vị trí kho</label><input id="slViTri" placeholder="BA1, BB2, BC1..." class="text-mono"></div>
+      <div class="col-md-3"><label>Lot CB (chế biến)</label><input id="slLotCb" placeholder="Số" type="number" class="text-mono"></div>
+
+      <div class="col-md-3"><label>Kết quả</label>
+        <select id="slKetQua">
+          <option value="">— Chưa có —</option>
+          <option value="DAT">Đạt</option>
+          <option value="KO_DAT">Không đạt</option>
+          <option value="CHO">Chờ kết quả</option>
+        </select>
+      </div>
+      <div class="col-md-3"><label>Gởi mẫu cho</label><input id="slGoiMau" placeholder="NESTLE, OMIC, JDE..." list="dispatchList"></div>
+      <datalist id="dispatchList">
+        <option value="NESTLE"><option value="MARUBENI"><option value="JDE"><option value="OMIC"><option value="OLAM"><option value="ETG"><option value="ICONA"><option value="ITOCHU"><option value="TOUTON"><option value="MARU/UCC">
+      </datalist>
+      <div class="col-md-3"><label>UCC</label>
+        <select id="slUcc">
+          <option value="0">Không</option>
+          <option value="1">Có</option>
+        </select>
+      </div>
+      <div class="col-md-3"><label>Sheet / Tháng</label><input id="slSheet" placeholder="T5.2026" class="text-mono"></div>
+
+      <div class="col-12"><label>Ghi chú</label><textarea id="slGhiChu" rows="2" placeholder="Ghi chú..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('SampleLog')">Hủy</button>
+    <button class="btn-green" onclick="saveSampleLog()"><i class="bi bi-check"></i> Lưu dòng nhật ký</button>
+  </div>
+</div>
+
 <script>
 // === SIDEBAR TOGGLE (mobile) ===
 const sidebar = document.getElementById('sidebar');
@@ -3730,7 +3843,8 @@ const MesStorage = {
   KEYS: {
     PO: 'mes_production_orders',
     SAMPLE: 'mes_sample_requests',
-    TRUCK: 'mes_truck_receipts'
+    TRUCK: 'mes_truck_receipts',
+    SAMPLE_LOG: 'mes_sample_inspection_logs'
   },
   list(key) {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); }
@@ -4034,21 +4148,211 @@ function newTruckReceipt() {
   showToast('Mã phiếu mới đã sinh — nhập dữ liệu rồi bấm "Hoàn tất tiếp nhận"', 'info');
 }
 
+// =================================================================
+// === SAMPLE INSPECTION LOG (Nhật ký mẫu vụ giám định) ===========
+// =================================================================
+// Excel serial → JS Date helper (1900 epoch w/ leap bug)
+function excelDateToISO(serial) {
+  if (!serial) return '';
+  const date = new Date(Math.round((serial - 25569) * 86400 * 1000));
+  return date.toISOString().slice(0, 10);
+}
+
+// Seed 35 rows từ file Excel nguồn — chỉ chạy 1 lần khi storage trống
+const SAMPLE_LOG_SEED = [{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0001","so_luong":"21.6T","vi_tri":"BA1","lot_cb":1,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0002","so_luong":"21.6T","vi_tri":"BA1","lot_cb":2,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0003","so_luong":"21.6T","vi_tri":"BA1","lot_cb":3,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0004","so_luong":"21.6T","vi_tri":"BA1","lot_cb":4,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L1","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L2","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L3","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L4","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45979,"khach_hang":"ICONA","hop_dong":"30937","loai_hang":"R116CL","so_lot":"L2","so_luong":"19,2T","vi_tri":"BA1","lot_cb":null,"dat":null,"ko_dat":1,"goi_mau":"ICONA","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45992,"khach_hang":"MARU/UCC","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M31","so_luong":"18T","vi_tri":"BA1","lot_cb":305,"dat":null,"ko_dat":null,"goi_mau":"OMIC","ucc":1,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M32","so_luong":"18T","vi_tri":"BA1","lot_cb":304,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M33","so_luong":"18T","vi_tri":"BA1","lot_cb":309,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M34","so_luong":"18T","vi_tri":"BA1","lot_cb":306,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M36","so_luong":"18T","vi_tri":"BB2","lot_cb":308,"dat":null,"ko_dat":1,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L1","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L2","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L3","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"SUPER FI","hop_dong":"KDX/C2526/372","loai_hang":"R213ST","so_lot":"L1","so_luong":"20T","vi_tri":"BC1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"JDE","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46028,"khach_hang":"NE/SPAIN","hop_dong":"2000051298","loai_hang":"R116CL","so_lot":"SBD0156","so_luong":"21.6T","vi_tri":"BB1","lot_cb":377,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0186","so_luong":"21,6T","vi_tri":"BA1","lot_cb":440,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0187","so_luong":"21,6T","vi_tri":"BA1","lot_cb":441,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0188","so_luong":"21,6T","vi_tri":"BA1","lot_cb":442,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46056,"khach_hang":"MARUBENI","hop_dong":"VE8141","loai_hang":"R116CL","so_lot":"M78","so_luong":"18T","vi_tri":"BB1","lot_cb":429,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0242","so_luong":"21.6T","vi_tri":"BB1","lot_cb":474,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0243","so_luong":"21.6T","vi_tri":"BB1","lot_cb":475,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0244","so_luong":"21.6T","vi_tri":"BB1","lot_cb":476,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0245","so_luong":"21.6T","vi_tri":"BB1","lot_cb":477,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000054134","loai_hang":"R118CL","so_lot":"SBD0241","so_luong":"21.6T","vi_tri":"BB1","lot_cb":479,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0471","so_luong":"20T","vi_tri":"BA2","lot_cb":588,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0472","so_luong":"20T","vi_tri":"BA2","lot_cb":589,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0473","so_luong":"20T","vi_tri":"BA2","lot_cb":595,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0474","so_luong":"20T","vi_tri":"BB2","lot_cb":590,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"}];
+
+function seedSampleLogIfEmpty() {
+  if (MesStorage.list(MesStorage.KEYS.SAMPLE_LOG).length > 0) return;
+  const seeded = SAMPLE_LOG_SEED.map((r, idx) => ({
+    id: Date.now() + idx,
+    inspection_date: excelDateToISO(r.ngay_excel),
+    customer_name: r.khach_hang,
+    contract_no: String(r.hop_dong || ''),
+    product_code: r.loai_hang || '',
+    lot_no: r.so_lot || '',
+    quantity_label: r.so_luong || '',
+    warehouse_position: r.vi_tri || '',
+    processing_lot_no: r.lot_cb || null,
+    result: r.dat === 1 ? 'DAT' : (r.ko_dat === 1 ? 'KO_DAT' : 'CHO'),
+    dispatched_to: r.goi_mau || '',
+    is_ucc: r.ucc === 1,
+    sheet: r.sheet || '',
+    notes: '',
+    created_at: new Date().toISOString()
+  }));
+  localStorage.setItem(MesStorage.KEYS.SAMPLE_LOG, JSON.stringify(seeded));
+}
+
+function saveSampleLog() {
+  const val = id => document.getElementById(id)?.value || '';
+  const customer = val('slKhachHang').trim();
+  const date = val('slNgay');
+  if (!customer || !date) {
+    showToast('Ngày và Khách hàng bắt buộc', 'error');
+    return;
+  }
+  const lotCb = val('slLotCb');
+  const row = {
+    inspection_date: date,
+    customer_name: customer,
+    contract_no: val('slHopDong'),
+    product_code: val('slLoaiHang'),
+    lot_no: val('slSoLot'),
+    quantity_label: val('slSoLuong'),
+    warehouse_position: val('slViTri'),
+    processing_lot_no: lotCb ? parseInt(lotCb, 10) : null,
+    result: val('slKetQua'),
+    dispatched_to: val('slGoiMau'),
+    is_ucc: val('slUcc') === '1',
+    sheet: val('slSheet') || ('T' + (new Date(date).getMonth() + 1) + '.' + new Date(date).getFullYear()),
+    notes: val('slGhiChu')
+  };
+  MesStorage.save(MesStorage.KEYS.SAMPLE_LOG, row);
+  closeModal('SampleLog');
+  renderSampleLogList();
+  showToast('Đã thêm dòng nhật ký mẫu');
+}
+
+function renderSampleLogList() {
+  const tbody = document.getElementById('sampleLogBody');
+  if (!tbody) return;
+  let rows = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG);
+  // Filters
+  const monthFilter = document.getElementById('sampleLogMonthFilter')?.value || '';
+  const customerFilter = document.getElementById('sampleLogCustomerFilter')?.value || '';
+  let filtered = rows;
+  if (monthFilter) filtered = filtered.filter(r => r.sheet === monthFilter);
+  if (customerFilter) filtered = filtered.filter(r => r.customer_name === customerFilter);
+  // Sort by date desc
+  filtered.sort((a, b) => (b.inspection_date || '').localeCompare(a.inspection_date || ''));
+  // Render rows
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" class="muted" style="text-align:center;padding:20px">Không có dòng nào khớp lọc</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(r => {
+      let resultChip;
+      if (r.result === 'DAT') resultChip = '<span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Đạt</span>';
+      else if (r.result === 'KO_DAT') resultChip = '<span class="chip chip-red" style="font-size:9px"><i class="bi bi-x"></i> Ko đạt</span>';
+      else resultChip = '<span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Chờ</span>';
+      return `<tr>
+        <td class="mono">${r.inspection_date || '—'}</td>
+        <td>${r.customer_name}</td>
+        <td class="mono" style="font-size:10.5px">${r.contract_no || '—'}</td>
+        <td class="mono">${r.product_code || '—'}</td>
+        <td class="mono">${r.lot_no || '—'}</td>
+        <td class="mono">${r.quantity_label || '—'}</td>
+        <td class="mono">${r.warehouse_position || '—'}</td>
+        <td class="mono">${r.processing_lot_no || '—'}</td>
+        <td>${resultChip}</td>
+        <td>${r.dispatched_to || '—'}</td>
+        <td>${r.is_ucc ? '<i class="bi bi-check-circle-fill" style="color:var(--brand-500)"></i>' : ''}</td>
+        <td><span class="chip chip-dim" style="font-size:9px">${r.sheet || '—'}</span></td>
+        <td><button class="btn-soft" style="font-size:9px;padding:2px 5px" onclick="deleteSampleLog(${r.id})"><i class="bi bi-trash"></i></button></td>
+      </tr>`;
+    }).join('');
+  }
+  // Populate filter dropdowns + KPI
+  updateSampleLogFilters(rows);
+  updateSampleLogKpi(filtered, rows);
+}
+
+function updateSampleLogFilters(allRows) {
+  const monthSel = document.getElementById('sampleLogMonthFilter');
+  const custSel = document.getElementById('sampleLogCustomerFilter');
+  if (!monthSel || !custSel) return;
+  const currentMonth = monthSel.value;
+  const currentCust = custSel.value;
+  const sheets = [...new Set(allRows.map(r => r.sheet).filter(Boolean))].sort();
+  const custs = [...new Set(allRows.map(r => r.customer_name).filter(Boolean))].sort();
+  monthSel.innerHTML = '<option value="">— Tất cả tháng —</option>' + sheets.map(s => `<option value="${s}"${s === currentMonth ? ' selected' : ''}>${s}</option>`).join('');
+  custSel.innerHTML = '<option value="">— Tất cả khách —</option>' + custs.map(c => `<option value="${c}"${c === currentCust ? ' selected' : ''}>${c}</option>`).join('');
+}
+
+function updateSampleLogKpi(filtered, allRows) {
+  const total = filtered.length;
+  const pass = filtered.filter(r => r.result === 'DAT').length;
+  const fail = filtered.filter(r => r.result === 'KO_DAT').length;
+  const decided = pass + fail;
+  const sheets = [...new Set(allRows.map(r => r.sheet).filter(Boolean))];
+  const custs = [...new Set(filtered.map(r => r.customer_name).filter(Boolean))];
+  // Top customer
+  const counts = {};
+  filtered.forEach(r => { counts[r.customer_name] = (counts[r.customer_name] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('kpiSampleTotal', total);
+  set('kpiSampleSheets', sheets.length + ' sheet');
+  set('kpiSamplePass', pass);
+  set('kpiSamplePassPct', decided ? (Math.round(pass / decided * 1000) / 10) + '%' : '0%');
+  set('kpiSampleFail', fail);
+  set('kpiSampleFailPct', decided ? (Math.round(fail / decided * 1000) / 10) + '%' : '0%');
+  set('kpiSampleCustomers', custs.length);
+  set('kpiSampleTopCustomer', top ? (top[0] + ' (' + top[1] + ')') : '—');
+}
+
+function deleteSampleLog(id) {
+  if (!confirm('Xóa dòng nhật ký này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG).filter(r => r.id !== id);
+  localStorage.setItem(MesStorage.KEYS.SAMPLE_LOG, JSON.stringify(arr));
+  renderSampleLogList();
+  showToast('Đã xóa dòng nhật ký', 'info');
+}
+
+function exportSampleLogCsv() {
+  const rows = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG);
+  if (rows.length === 0) {
+    showToast('Không có dữ liệu để xuất', 'error');
+    return;
+  }
+  const headers = ['Ngày', 'Khách hàng', 'Hợp đồng', 'Loại hàng', 'Số Lot', 'Số lượng', 'Vị trí', 'Lot CB', 'Đạt', 'Ko đạt', 'Gởi mẫu', 'UCC', 'Sheet', 'Ghi chú'];
+  const csv = [headers.join(',')].concat(rows.map(r => [
+    r.inspection_date,
+    '"' + (r.customer_name || '').replace(/"/g, '""') + '"',
+    '"' + (r.contract_no || '') + '"',
+    r.product_code,
+    r.lot_no,
+    r.quantity_label,
+    r.warehouse_position,
+    r.processing_lot_no || '',
+    r.result === 'DAT' ? '1' : '',
+    r.result === 'KO_DAT' ? '1' : '',
+    r.dispatched_to,
+    r.is_ucc ? '1' : '',
+    r.sheet,
+    '"' + (r.notes || '').replace(/"/g, '""') + '"'
+  ].join(','))).join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nhat-ky-mau-vu-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Đã xuất ' + rows.length + ' dòng ra CSV');
+}
+
 // === Reset demo data ===
 function resetDemoData() {
-  if (!confirm('Xóa TOÀN BỘ dữ liệu demo (PO, Sample Request, Phiếu cân)?')) return;
+  if (!confirm('Xóa TOÀN BỘ dữ liệu demo (PO, Sample Request, Phiếu cân, Nhật ký mẫu)?')) return;
   MesStorage.clearAll();
   renderPOList();
   renderSampleList();
   renderTruckList();
-  showToast('Đã xóa dữ liệu demo localStorage', 'info');
+  // Re-seed sample log demo
+  seedSampleLogIfEmpty();
+  renderSampleLogList();
+  showToast('Đã xóa dữ liệu demo · Nhật ký mẫu đã re-seed demo', 'info');
 }
 
 // === Auto-render trên page load ===
 document.addEventListener('DOMContentLoaded', () => {
+  seedSampleLogIfEmpty();
   renderPOList();
   renderSampleList();
   renderTruckList();
+  renderSampleLogList();
 });
 
 // === INTAKE STEPPER — switch between 3 stages ===
