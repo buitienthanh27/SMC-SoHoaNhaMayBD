@@ -113,34 +113,21 @@ a:hover{color:var(--brand-700)}
   align-items: center;
   justify-content: space-between;
   height: var(--topbar-height);
-  background: rgba(255, 255, 255, 0.75); /* Light Frosted Glass */
-  backdrop-filter: blur(25px) saturate(180%);
-  -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.12);
-  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--ink-200);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 0;
   position: fixed;
-  top: 16px;
-  left: 24px;
-  right: 24px;
-  width: calc(100% - 48px);
-  z-index: 1000;
-  color: var(--ink-900);
-  padding: 0 24px;
-  gap: 24px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Scrolled state */
-.topbar.scrolled {
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.9);
-  border-bottom: 1px solid var(--ink-200);
-  height: 58px;
+  z-index: 1000;
+  color: var(--ink-900);
+  padding: 0 24px;
+  gap: 24px;
 }
 
 .topbar-left { display: flex; align-items: center; gap: 16px; }
@@ -283,6 +270,11 @@ a:hover{color:var(--brand-700)}
 .nav-badge.green { background: #dcfce7; color: #166534; }
 .nav-badge.amber { background: #fef3c7; color: #92400e; }
 .nav-badge.red { background: #fee2e2; color: #991b1b; }
+/* Status badges — feature lifecycle */
+.nav-badge.live { background: #dcfce7; color: #138a4a; border:1px solid #bbf7d0; }
+.nav-badge.live::before { content:'\F26B'; font-family:bootstrap-icons; margin-right:2px; font-size:9px }
+.nav-badge.demo { background: #fef3c7; color: #b8862f; border:1px solid #fde68a; }
+.nav-badge.roadmap { background: #f1f5f9; color: #64748b; border:1px solid #e2e8f0; font-style:italic }
 
 .nav-item.active .nav-badge {
   background: rgba(20, 84, 163, 0.15); color: var(--brand-700);
@@ -991,48 +983,36 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="sidebar-section-title">TỔNG QUAN</div>
       <div class="nav-item active" data-view="dashboard"><span class="ic"><i class="bi bi-speedometer2"></i></span><span class="nav-label">Dashboard</span></div>
       <div class="nav-item" data-view="trace-hero"><span class="ic"><i class="bi bi-diagram-3-fill"></i></span><span class="nav-label">Bản đồ truy xuất</span><span class="nav-badge green">Cốt lõi</span></div>
+      <div class="nav-item" data-view="daily-journal"><span class="ic"><i class="bi bi-journals"></i></span><span class="nav-label">Nhật ký SX Tổng hợp</span><span class="nav-badge demo">DEMO</span></div>
     </div>
 
     <div class="sidebar-section">
       <div class="sidebar-section-title">TÍCH HỢP PM KD</div>
-      <div class="nav-item" data-view="kd-customers"><span class="ic"><i class="bi bi-people-fill"></i></span><span class="nav-label">Khách hàng (KD)</span><span class="nav-badge amber">Sync</span></div>
-      <div class="nav-item" data-view="kd-contracts"><span class="ic"><i class="bi bi-file-earmark-medical-fill"></i></span><span class="nav-label">Hợp đồng + Tiêu chuẩn</span><span class="nav-badge amber">Sync</span></div>
-      <div class="nav-item" data-view="kd-processing-plans"><span class="ic"><i class="bi bi-cloud-download"></i></span><span class="nav-label">Kế hoạch chế biến (KD)</span><span class="nav-badge amber">API</span></div>
-      <div class="nav-item" data-view="sample-reconciliation"><span class="ic"><i class="bi bi-clipboard2-data"></i></span><span class="nav-label">Đối chiếu Mẫu vs TP</span><span class="nav-badge green">MỚI</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">NHẬP LIỆU</div>
-      <div class="nav-item" data-view="intake"><span class="ic"><i class="bi bi-truck"></i></span><span class="nav-label">Tiếp nhận xe</span><span class="nav-badge amber">5 chờ</span></div>
+      <div class="nav-item" data-view="kd-customers"><span class="ic"><i class="bi bi-people-fill"></i></span><span class="nav-label">Khách hàng (KD)</span><span class="nav-badge demo">DEMO</span></div>
+      <div class="nav-item" data-view="kd-contracts"><span class="ic"><i class="bi bi-file-earmark-medical-fill"></i></span><span class="nav-label">Hợp đồng + Tiêu chuẩn</span><span class="nav-badge demo">DEMO</span></div>
+      <div class="nav-item" data-view="kd-processing-plans"><span class="ic"><i class="bi bi-cloud-download"></i></span><span class="nav-label">Kế hoạch chế biến (KD)</span><span class="nav-badge demo">DEMO</span></div>
+      <div class="nav-item" data-view="sample-reconciliation"><span class="ic"><i class="bi bi-clipboard2-data"></i></span><span class="nav-label">Đối chiếu Mẫu vs TP</span><span class="nav-badge live">LIVE</span></div>
     </div>
 
     <div class="sidebar-section">
       <div class="sidebar-section-title">SẢN XUẤT</div>
-      <div class="nav-item" data-view="planning"><span class="ic"><i class="bi bi-calendar-week"></i></span><span class="nav-label">Kế hoạch ca · SX</span></div>
-      <div class="nav-item" data-view="shopfloor"><span class="ic"><i class="bi bi-clipboard-pulse"></i></span><span class="nav-label">Nhật ký mẻ</span><span class="nav-badge green">12 mẻ</span></div>
-      <div class="nav-item" data-view="wip"><span class="ic"><i class="bi bi-activity"></i></span><span class="nav-label">Quản lý WIP</span><span class="nav-badge amber">2 máy</span></div>
+      <div class="nav-item" data-view="intake"><span class="ic"><i class="bi bi-truck"></i></span><span class="nav-label">Tiếp nhận xe</span><span class="nav-badge live">LIVE</span></div>
+      <div class="nav-item" data-view="planning"><span class="ic"><i class="bi bi-calendar-week"></i></span><span class="nav-label">Kế hoạch ca · SX</span><span class="nav-badge live">LIVE</span></div>
+      <div class="nav-item" data-view="shopfloor"><span class="ic"><i class="bi bi-clipboard-pulse"></i></span><span class="nav-label">Nhật ký mẻ</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="wip"><span class="ic"><i class="bi bi-activity"></i></span><span class="nav-label">Quản lý WIP</span><span class="nav-badge roadmap">View</span></div>
       <div class="nav-item" data-view="qc"><span class="ic"><i class="bi bi-clipboard-check"></i></span><span class="nav-label">Worklist KCS</span><span class="nav-badge red">3 ❗</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">ĐÓNG GÓI &amp; XUẤT</div>
-      <div class="nav-item" data-view="packing"><span class="ic"><i class="bi bi-bag-check"></i></span><span class="nav-label">Đóng bao &amp; In nhãn</span></div>
-      <div class="nav-item" data-view="estimate-out"><span class="ic"><i class="bi bi-calculator"></i></span><span class="nav-label">Xuất hàng ước tính</span></div>
-      <div class="nav-item" data-view="contracts"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hợp đồng xuất khẩu</span></div>
+      <div class="nav-item" data-view="packing"><span class="ic"><i class="bi bi-bag-check"></i></span><span class="nav-label">Đóng bao &amp; In nhãn</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="estimate-out"><span class="ic"><i class="bi bi-calculator"></i></span><span class="nav-label">Xuất hàng ước tính</span><span class="nav-badge roadmap">View</span></div>
       <div class="nav-item" data-view="dispatch"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span class="nav-label">Lô xuất hàng</span><span class="nav-badge green">MỚI</span></div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">KHO &amp; TỒN KHO</div>
+      <div class="sidebar-section-title">KHO &amp; TRUY XUẤT</div>
       <div class="nav-item" data-view="storage-map"><span class="ic"><i class="bi bi-grid-3x3-gap"></i></span><span class="nav-label">Sơ đồ vị trí kho</span><span class="nav-badge green">MỚI</span></div>
       <div class="nav-item" data-view="silo"><span class="ic"><i class="bi bi-bricks"></i></span><span class="nav-label">Silo &amp; Kho NL</span></div>
       <div class="nav-item" data-view="inventory"><span class="ic"><i class="bi bi-archive-fill"></i></span><span class="nav-label">Kho thành phẩm</span></div>
       <div class="nav-item" data-view="transfer"><span class="ic"><i class="bi bi-arrow-left-right"></i></span><span class="nav-label">Chuyển kho nội bộ</span></div>
       <div class="nav-item" data-view="reconciliation"><span class="ic"><i class="bi bi-check2-square"></i></span><span class="nav-label">Đối chiếu tồn kho</span><span class="nav-badge amber">1 chờ</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">TRUY XUẤT NGUỒN GỐC</div>
       <div class="nav-item" data-view="trace-forward"><span class="ic"><i class="bi bi-arrow-right-circle"></i></span><span class="nav-label">Truy xuôi (bao → xe)</span></div>
       <div class="nav-item" data-view="trace-backward"><span class="ic"><i class="bi bi-arrow-left-circle"></i></span><span class="nav-label">Truy ngược (xe → bao)</span></div>
       <div class="nav-item" data-view="lot-tree"><span class="ic"><i class="bi bi-diagram-2"></i></span><span class="nav-label">Phả hệ lô</span></div>
@@ -1040,23 +1020,19 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">NHẬT KÝ TỔNG HỢP</div>
-      <div class="nav-item" data-view="daily-journal"><span class="ic"><i class="bi bi-journals"></i></span><span class="nav-label">Nhật ký SX Tổng hợp</span><span class="nav-badge green">9 bước</span></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">CHỨNG NHẬN & MINH CHỨNG</div>
+      <div class="sidebar-section-title">CHẤT LƯỢNG &amp; CHỨNG NHẬN</div>
+      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge live">LIVE</span></div>
       <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Kho minh chứng</span><span class="nav-badge green">CORE</span></div>
-      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge green">MỚI</span></div>
       <div class="nav-item" data-view="cert-status"><span class="ic"><i class="bi bi-shield-check"></i></span><span class="nav-label">Trạng thái chứng nhận</span></div>
       <div class="nav-item" data-view="cert-eudr"><span class="ic"><i class="bi bi-globe-americas"></i></span><span class="nav-label">EUDR · Đối soát vệ tinh</span></div>
       <div class="nav-item" data-view="cert-audit"><span class="ic"><i class="bi bi-folder-check"></i></span><span class="nav-label">Hồ sơ Audit / Xuất gói</span></div>
     </div>
 
     <div class="sidebar-section">
-      <div class="sidebar-section-title">BÁO CÁO & QUẢN TRỊ</div>
-      <div class="nav-item" data-view="reports"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hao hụt & Yield</span></div>
-      <div class="nav-item" data-view="master-data"><span class="ic"><i class="bi bi-gear"></i></span><span class="nav-label">Master data & Cấu hình</span></div>
+      <div class="sidebar-section-title">QUẢN TRỊ</div>
+      <div class="nav-item" data-view="contracts"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hợp đồng xuất khẩu</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="reports"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hao hụt &amp; Yield</span><span class="nav-badge roadmap">View</span></div>
+      <div class="nav-item" data-view="master-data"><span class="ic"><i class="bi bi-gear"></i></span><span class="nav-label">Master data &amp; Cấu hình</span><span class="nav-badge roadmap">View</span></div>
     </div>
 
     <div class="sidebar-section" style="margin-top:auto;padding-top:16px;border-top:1px dashed var(--ink-200)">
@@ -2254,7 +2230,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="page-header">
         <div>
           <h1 class="page-title">Kế hoạch ca · Điều phối sản xuất <span class="chip chip-dim text-mono">UC-10/11</span></h1>
-          <div class="page-sub">Số hóa kế hoạch Zalo → Lệnh SX theo format NM1/NM2/MẪU/TỊNH-XUẤT · Worker check-in máy đầu ca</div>
+          <div class="page-sub">Lệnh SX theo NM1/NM2/MẪU/TỊNH-XUẤT · Worker check-in máy đầu ca</div>
         </div>
         <div class="page-actions">
           <button class="btn-soft"><i class="bi bi-calendar3"></i> 14/05/2026</button>
@@ -2263,10 +2239,10 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         </div>
       </div>
 
-      <!-- KẾ HOẠCH NGÀY - Format Zalo -->
+      <!-- KẾ HOẠCH NGÀY -->
       <div class="card-d hl mb-3">
         <h5 class="card-d-title"><span class="ic"><i class="bi bi-chat-square-text-fill"></i></span> KẾ HOẠCH — 14/05/2026 <span class="chip chip-green ms-2">Đã phát hành</span></h5>
-        <div class="card-d-sub">Format Zalo → số hóa thành Production Orders · Quản đốc tạo, hệ thống tự gán vào bảng phân ca</div>
+        <div class="card-d-sub">Số hóa thành Production Orders · Quản đốc tạo, hệ thống tự gán vào bảng phân ca</div>
 
         <div class="row g-3 mt-2">
           <!-- NM1 - Dây chuyền 1 -->
@@ -2456,7 +2432,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
 
       <!-- TỪ ĐIỂN KÝ HIỆU -->
       <div class="card-d mt-3" style="background:var(--ink-50)">
-        <h5 class="card-d-title"><span class="ic"><i class="bi bi-book"></i></span>Từ điển ký hiệu (Giải mã Zalo)</h5>
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-book"></i></span>Từ điển ký hiệu</h5>
         <div class="row g-3" style="font-size:11px">
           <div class="col-md-3">
             <b class="d-block mb-1">Grades:</b>
@@ -4257,7 +4233,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             <tr>
               <td><span class="chip" style="font-size:11px;background:var(--brand-500);color:#fff">4</span></td>
               <td><b>QL Sản xuất / Quản đốc</b></td>
-              <td>Tạo PO theo 2 dây chuyền NM1/NM2 (format Zalo) · Phân công ca/máy</td>
+              <td>Tạo PO theo 2 dây chuyền NM1/NM2 · Phân công ca/máy</td>
               <td>④ Lịch Chế Biến</td>
               <td>view-planning + view-kd-processing-plans</td>
             </tr>
@@ -4357,7 +4333,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
 <div class="modal-overlay" id="modalPOOverlay"></div>
 <div class="modal-box wide" id="modalPO">
   <div class="modal-header">
-    <h3 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo Lệnh Sản Xuất — Format Zalo</h3>
+    <h3 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo Lệnh Sản Xuất</h3>
     <button class="modal-close" onclick="closeModal('PO')"><i class="bi bi-x-lg"></i></button>
   </div>
   <div class="modal-body">
@@ -6157,16 +6133,5 @@ function exportDailyJournal() {
 
 </script>
 
-<script>
-// Scroll interaction for TopBar
-const topbar = document.querySelector('.topbar');
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 20) {
-    topbar.classList.add('scrolled');
-  } else {
-    topbar.classList.remove('scrolled');
-  }
-});
-</script>
 </body>
 </html>
