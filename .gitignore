@@ -1,2 +1,11 @@
 .agents/
 Documents/
+
+.claude/
+.codex/
+
+*.pdf
+*.zip
+
+AGENTS.md
+Web_SimexcoFactory/
