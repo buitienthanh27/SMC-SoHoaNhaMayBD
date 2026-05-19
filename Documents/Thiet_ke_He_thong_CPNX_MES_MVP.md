@@ -8,8 +8,8 @@
 | **Phạm vi** | MVP 2 tháng (8 tuần) — Sản xuất → Chế biến → Chấm công |
 | **Người soạn** | BA — Bùi Tiến Thanh |
 | **Ngày soạn** | 08/05/2026 |
-| **Phiên bản** | 1.3 |
-| **Cập nhật** | 19/05/2026 — Bổ sung mô hình Lô xuất hàng (CargoList, Container, Booking) từ khảo sát Q&A #11 |
+| **Phiên bản** | 1.4 |
+| **Cập nhật** | 19/05/2026 — v1.4: Đóng kín 3 Data Flow Gap (Production Order, Blend Formula, Sample Request) theo đánh giá BA 8.1/10 |
 | **Tài liệu nguồn** | SRS_CPNX_MES_v2.0, KE_HOACH_TRIEN_KHAI_TRUY_XUAT_EUDR.md v1.2 |
 
 > **Hướng dẫn xem**: Mở file này bằng VS Code với extension *Markdown Preview Mermaid Support* hoặc xem trên GitHub/GitLab — các sơ đồ Mermaid sẽ render trực quan.
@@ -53,6 +53,12 @@
 8. **Xuất hàng ước tính** — công nhân đếm bao khi xuất chế biến, không cần cân mỗi lần
 9. **Quản lý WIP** (`machine_wip`) — hàng tồn trên máy đang chế biến, clear cuối ca
 10. **Đối chiếu tồn kho** (`lot_reconciliation`) — reconciliation cuối ca, điều chỉnh chênh lệch
+
+**Bổ sung v1.4 (19/05/2026) — Đóng 3 Data Flow Gap theo BA 8.1/10:**
+
+11. **Lệnh sản xuất** (`production_orders` + `production_order_items`) — số hóa kế hoạch Zalo (NM1/NM2/MẪU/TỊNH-XUẤT), trace KH ↔ TT qua FK process_runs
+12. **Công thức đấu trộn** (`blend_formulas`) — tỷ lệ % thành phần (`13XO+16XO+BIST` …) ràng buộc sum = 100%
+13. **Yêu cầu lấy mẫu khách** (`sample_requests`) — workflow PENDING → SAMPLING → SENT → APPROVED/REJECTED, tách biệt với `samples` (lưu mẫu) và `sample_dispatches` (vận chuyển)
 
 ### 1.3 Nguyên tắc thiết kế
 
@@ -203,7 +209,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Bảo vệ / Cổng cân** | UC-01 | Tiếp nhận xe (cân + KCS sơ bộ + nhập kho) | Mỗi xe vào | P0 |
 | **Quản đốc** | UC-10 | Lập kế hoạch ca (gán worker × máy) | 2 lần/ngày | P0 |
-| | UC-11 | Tạo Production Order từ kho NL | 5-10 lần/ngày | P0 |
+| | UC-11 | Tạo Production Order từ kho NL (NM1/NM2/MẪU/TỊNH-XUẤT theo Zalo + blend formula) (v1.4) | 5-10 lần/ngày | P0 |
 | | UC-12 | Phê duyệt split/merge lot | 3-5 lần/ngày | P0 |
 | **Công nhân** | UC-20 | Check-in máy đầu ca | 1 lần/ca | P0 |
 | | UC-21 | Ghi nhận mẻ (1 form generic) | 5-15 lần/ca | P0 |
@@ -214,6 +220,7 @@ flowchart LR
 | **KCS** | UC-30 | Xem worklist CCP cần kiểm | Liên tục | P0 |
 | | UC-31 | Lấy mẫu + quyết định PASS/REWORK/REJECT/DOWNGRADE | 10-20 lần/ngày | P0 |
 | | UC-32 | Quản lý mẫu lưu + gửi mẫu cho khách | 1-3 lần/tuần | P0 |
+| | UC-33 | **Xử lý yêu cầu lấy mẫu khách hàng** (sample request workflow) (v1.4) | 2-5 lần/tuần | P0 |
 | | **UC-52** | **Đối chiếu tồn kho cuối ca** (v1.1) | 1 lần/ca | P0 |
 | | **UC-53** | **Duyệt chênh lệch > ngưỡng** (v1.1) | Khi cần | P0 |
 | **NV Đóng bao** | UC-40 | Tạo lệnh đóng bao từ lot PASS CCP-4 | 5-10 lần/ngày | P0 |
@@ -1170,6 +1177,8 @@ MACHINE-NM2 (type=MACHINE)
 |---|---|---|---|---|
 | id | BIGINT IDENTITY | PK | NO | |
 | tenant_id | INT | FK | NO | |
+| **production_order_id** | BIGINT | FK → production_orders | YES | **v1.4**: Lệnh SX nguồn (NULL nếu mẻ ad-hoc không theo PO) |
+| **production_order_item_id** | BIGINT | FK → production_order_items | YES | **v1.4**: Item cụ thể trong PO (NM1/NM2/MẪU/TỊNH-XUẤT) |
 | production_lot_id | BIGINT | FK → production_lots | NO | |
 | stage_code | NVARCHAR(20) | FK → process_stage_templates(stage_code) | NO | |
 | machine_id | INT | FK → machines | NO | |
@@ -1185,7 +1194,93 @@ MACHINE-NM2 (type=MACHINE)
 | notes | NVARCHAR(MAX) | | YES | |
 | status | NVARCHAR(20) | | NO | `running/completed/aborted` |
 
-**Index**: `IX_process_runs_lot`, `IX_process_runs_machine_start`, `IX_process_runs_operator_shift`
+**Index**: `IX_process_runs_lot`, `IX_process_runs_machine_start`, `IX_process_runs_operator_shift`, `IX_process_runs_po` (v1.4)
+
+---
+
+#### 5.4.5a `production_orders` — **LỆNH SẢN XUẤT** (mới v1.4 — Gap #1 BA)
+
+> **Mục đích**: Đóng kín gap "Production Order" trong data flow (BA đánh giá 8.1/10).
+> Lưu kế hoạch SX dạng Zalo format (NM1/NM2/MẪU/TỊNH-XUẤT) do tổ trưởng tạo từ bản kế hoạch tuần.
+> Mỗi `process_run` (mẻ thực tế) trace ngược về 1 `production_order` để so sánh KH vs TT.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(40) | UK(tenant,code) | NO | `PO-20260514-001` |
+| order_date | DATE | | NO | Ngày của lệnh (Zalo header) |
+| line_code | NVARCHAR(10) | | NO | `NM1` / `NM2` (1 PO = 1 dây chuyền/ngày) |
+| shift_id | INT | FK → shift_definitions | YES | Ca dự kiến |
+| planned_start | DATETIME2 | | YES | |
+| planned_end | DATETIME2 | | YES | |
+| target_qty_kg | DECIMAL(12,2) | | NO | Tổng tấn KH (sum items) |
+| status | NVARCHAR(20) | | NO | `DRAFT/RELEASED/IN_PROGRESS/COMPLETED/CANCELLED` |
+| released_at | DATETIME2 | | YES | Khi tổ trưởng "Phát hành" |
+| completed_at | DATETIME2 | | YES | |
+| source_message | NVARCHAR(MAX) | | YES | Raw text Zalo gốc (audit) |
+| notes | NVARCHAR(MAX) | | YES | |
+| created_by_employee_id | INT | FK → employees | NO | |
+| created_at | DATETIME2 | | NO | |
+| updated_by_employee_id | INT | FK → employees | YES | |
+| updated_at | DATETIME2 | | YES | |
+
+**Index**: `IX_production_orders_tenant_code` UNIQUE, `IX_production_orders_status`, `IX_production_orders_date_line` `(order_date, line_code)`
+
+**Business rules**:
+- PO `RELEASED` mới được tạo `process_run` từ items
+- Một dây chuyền (`NM1`/`NM2`) chỉ có tối đa 1 PO `IN_PROGRESS` cùng lúc
+- Khi mọi item `COMPLETED` → PO tự chuyển `COMPLETED`
+
+#### 5.4.5b `production_order_items` — Chi tiết lệnh SX
+
+> Mỗi PO chia nhiều dòng theo format Zalo: input lot → output qty/grade. Có thể là blend (nhiều thành phần → 1 sản phẩm) hoặc split (1 lot → nhiều grade).
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| production_order_id | BIGINT | FK → production_orders | NO | |
+| sequence_no | INT | | NO | Thứ tự trong PO (1, 2, 3…) |
+| item_type | NVARCHAR(20) | | NO | `MAU` (mẫu) / `TINH_XUAT` (tinh xuất) / `BLEND` (đấu trộn) / `SPLIT` (tách grade) / `OTHER` |
+| input_lot_codes | NVARCHAR(500) | | YES | CSV mã lot input dự kiến (vd `13XO,16XO,BIST`) |
+| target_machine_id | INT | FK → machines | YES | Máy dự kiến |
+| target_stage_code | NVARCHAR(20) | FK → process_stage_templates(stage_code) | YES | Stage dự kiến |
+| target_grade | NVARCHAR(20) | | YES | Grade output (`S18/S16/G1/G2`…) |
+| target_qty_kg | DECIMAL(12,2) | | NO | KH số lượng output |
+| actual_qty_kg | DECIMAL(12,2) | | YES | Cộng dồn từ process_runs.qty_out_kg |
+| variance_kg | DECIMAL(12,2) | | YES | Computed: actual - target |
+| status | NVARCHAR(20) | | NO | `PENDING/IN_PROGRESS/COMPLETED/CANCELLED` |
+| notes | NVARCHAR(MAX) | | YES | |
+
+**Index**: `IX_po_items_order`, `IX_po_items_status`
+
+**Business rules**:
+- `item_type = BLEND` BẮT BUỘC có ≥ 1 record trong `blend_formulas` với `sum(ratio_pct) = 100`
+- `actual_qty_kg` được cập nhật tự động qua trigger hoặc job khi `process_runs.status = completed`
+
+#### 5.4.5c `blend_formulas` — Công thức đấu trộn (mới v1.4 — Gap #2 BA)
+
+> **Mục đích**: Đóng kín gap "Blend Formula" — Zalo viết "13XO+16XO+BIST" nhưng không nói tỷ lệ. Bảng này lưu tỷ lệ % chi tiết cho từng thành phần.
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| production_order_item_id | BIGINT | FK → production_order_items | NO | |
+| component_no | INT | | NO | 1, 2, 3… (thứ tự thành phần) |
+| input_lot_code | NVARCHAR(50) | | NO | Mã lot input (vd `13XO`) |
+| input_production_lot_id | BIGINT | FK → production_lots | YES | Link cụ thể nếu đã chọn lot |
+| ratio_pct | DECIMAL(5,2) | | NO | Tỷ lệ % (sum trong 1 item phải = 100) |
+| planned_qty_kg | DECIMAL(12,2) | | NO | = target_qty_kg × ratio_pct / 100 |
+| actual_qty_kg | DECIMAL(12,2) | | YES | Thực tế dùng (cập nhật từ lot_silo_consumptions) |
+| notes | NVARCHAR(MAX) | | YES | |
+
+**Index**: UNIQUE `(production_order_item_id, component_no)`, `IX_blend_formulas_item`
+
+**Constraint**: `CHECK (ratio_pct > 0 AND ratio_pct <= 100)`
+
+**Validation app-level**: Khi save PO item type=BLEND, sum(ratio_pct) WHERE production_order_item_id=? phải = 100 ± 0.01
+
+---
 
 #### 5.4.6 `by_products` — **Mã thứ phẩm** (yêu cầu mới P0-4)
 
@@ -1599,6 +1694,7 @@ Yield_actual = qty_output / qty_loaded * 100
 | tenant_id | INT | FK | NO | |
 | code | NVARCHAR(40) | UK | NO | `MLU-260508-PRD007-001` |
 | production_lot_id | BIGINT | FK → production_lots | NO | |
+| **sample_request_id** | BIGINT | FK → sample_requests | YES | **v1.4**: Yêu cầu mẫu nguồn (NULL nếu mẫu lưu định kỳ, không theo request) |
 | qc_inspection_id | BIGINT | FK → qc_inspections | YES | |
 | weight_g | INT | | NO | ≥ 300 |
 | stored_location | NVARCHAR(100) | | NO | Tủ mẫu A · Ngăn 12 |
@@ -1620,6 +1716,52 @@ Yield_actual = qty_output / qty_loaded * 100
 | courier_tracking_no | NVARCHAR(50) | | YES | |
 | dispatched_by_employee_id | INT | FK → employees | NO | |
 | customer_response | NVARCHAR(MAX) | | YES | |
+
+#### 5.5.5 `sample_requests` — **YÊU CẦU LẤY MẪU** (mới v1.4 — Gap #3 BA)
+
+> **Mục đích**: Đóng kín gap "Sample Request" — workflow yêu cầu mẫu từ khách hàng (sales/PM) → KCS lấy mẫu → gửi đi → nhận phản hồi APPROVED/REJECTED. Tách biệt với `samples` (mẫu lưu định kỳ) và `sample_dispatches` (vận chuyển).
+
+| Cột | Type | Key | Null | Mô tả |
+|---|---|---|---|---|
+| id | BIGINT IDENTITY | PK | NO | |
+| tenant_id | INT | FK | NO | |
+| code | NVARCHAR(40) | UK(tenant,code) | NO | `SR-20260514-001` |
+| customer_id | INT | FK → customers | YES | NULL nếu khách chưa có trong master |
+| customer_name | NVARCHAR(200) | | NO | Tên khách yêu cầu (fallback nếu không có customer_id) |
+| customer_contact | NVARCHAR(200) | | YES | SĐT/email/người liên hệ |
+| product_code_id | INT | FK → product_codes | YES | Mã hàng dự kiến (nếu đã chốt) |
+| target_grade | NVARCHAR(20) | | YES | Grade yêu cầu (`S18`, `S16`…) |
+| target_qty_g | INT | | NO | Khối lượng mẫu yêu cầu (gram), default 500 |
+| sample_count | INT | | NO | Số bao mẫu yêu cầu, default 1 |
+| request_date | DATE | | NO | Ngày khách yêu cầu |
+| required_by_date | DATE | | YES | Hạn gửi mẫu |
+| purpose | NVARCHAR(100) | | YES | `pre_order` / `quality_check` / `tender` / `complaint` |
+| linked_lot_ids | NVARCHAR(500) | | YES | CSV id production_lots dự kiến lấy mẫu (10/12 lots…) |
+| status | NVARCHAR(20) | | NO | `PENDING/SAMPLING/SENT/APPROVED/REJECTED/CANCELLED` |
+| sampling_started_at | DATETIME2 | | YES | |
+| sent_at | DATETIME2 | | YES | |
+| customer_decision_at | DATETIME2 | | YES | |
+| customer_feedback | NVARCHAR(MAX) | | YES | Lý do reject hoặc note approved |
+| linked_sample_id | BIGINT | FK → samples | YES | Mẫu lưu kết quả (tạo khi SAMPLING) |
+| linked_dispatch_id | BIGINT | FK → sample_dispatches | YES | Lệnh gửi (tạo khi SENT) |
+| created_by_employee_id | INT | FK → employees | NO | Sales/PM tạo |
+| handled_by_employee_id | INT | FK → employees | YES | KCS xử lý |
+| created_at | DATETIME2 | | NO | |
+| updated_at | DATETIME2 | | YES | |
+
+**Index**: `IX_sample_requests_tenant_code` UNIQUE, `IX_sample_requests_status`, `IX_sample_requests_customer`, `IX_sample_requests_request_date`
+
+**Workflow state machine**:
+```
+PENDING ─(KCS nhận)→ SAMPLING ─(đã có mẫu)→ SENT ─→ APPROVED
+   │                     │                    │       │
+   └─(hủy)→ CANCELLED ───┴────────────────────┴───→ REJECTED
+```
+
+**Business rules**:
+- Mỗi request có tối đa 1 `linked_sample_id` (mẫu lưu nguồn)
+- Khi chuyển `SAMPLING → SENT`: BẮT BUỘC có `linked_dispatch_id`
+- `linked_lot_ids` CSV: dùng để traceback "mẫu này gồm hỗn hợp lot nào" (10/12 lots theo UI demo)
 
 ### 5.6 Chi tiết các bảng PERFORMANCE & SHIFT
 
@@ -2006,9 +2148,18 @@ gantt
 | | | | • Đơn giản hóa vai trò: 8 → 3 (director, operation, staff) |
 | | | | • Cập nhật WIP: SMC chạy hết ca, WIP cuối ca = 0 |
 | | | | • Cấu hình: 2 dây chuyền, 6 người/ca, chỉ tổ trưởng nhập liệu |
+| 1.3 | 19/05/2026 | BA Bùi Tiến Thanh | Bổ sung mô hình Lô xuất hàng (CargoList, Container, Booking) từ khảo sát Q&A #11 |
+| 1.4 | 19/05/2026 | BA Bùi Tiến Thanh | **Đóng kín 3 Data Flow Gap (đánh giá BA 8.1/10):** |
+| | | | • Thêm `production_orders` (5.4.5a) — lưu lệnh SX format Zalo NM1/NM2/MẪU/TỊNH-XUẤT |
+| | | | • Thêm `production_order_items` (5.4.5b) — chi tiết từng dòng input→output |
+| | | | • Thêm `blend_formulas` (5.4.5c) — tỷ lệ % thành phần đấu trộn (`13XO+16XO+BIST` …) với CHECK sum=100% |
+| | | | • Thêm `sample_requests` (5.5.5) — workflow yêu cầu mẫu khách (PENDING→SAMPLING→SENT→APPROVED/REJECTED) |
+| | | | • `process_runs` thêm FK `production_order_id`, `production_order_item_id` (trace KH↔TT) |
+| | | | • `samples` thêm FK `sample_request_id` |
+| | | | • UI demo `index.html` đã có modal "Tạo Lệnh SX" và "Yêu cầu mẫu" sử dụng schema này |
 
 ---
 
 *— Hết tài liệu —*
 
-*Thiết kế hệ thống · CPNX-MES MVP · v1.2 · 19/05/2026 · Nội bộ EcoTech2A*
+*Thiết kế hệ thống · CPNX-MES MVP · v1.4 · 19/05/2026 · Nội bộ Simexco Daklak*

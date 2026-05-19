@@ -317,6 +317,20 @@ a:hover{color:var(--brand-700)}
 .btn-outline:hover{background:var(--brand-50)}
 .btn-soft i,.btn-green i,.btn-outline i{font-size:14px}
 
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;opacity:0;visibility:hidden;transition:all .2s ease;backdrop-filter:blur(4px)}
+.modal-overlay.show{opacity:1;visibility:visible}
+.modal-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);background:#fff;border-radius:14px;width:90%;max-width:720px;max-height:85vh;overflow:hidden;z-index:101;opacity:0;visibility:hidden;transition:all .25s cubic-bezier(.4,0,.2,1);box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
+.modal-box.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+.modal-box.wide{max-width:960px}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--ink-100);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:17px;font-weight:700;color:var(--ink-900);margin:0;display:flex;align-items:center;gap:10px}
+.modal-title i{color:var(--brand-500)}
+.modal-close{width:36px;height:36px;border-radius:8px;border:none;background:var(--ink-50);color:var(--ink-600);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--ink-100);color:var(--ink-900)}
+.modal-body{padding:24px;overflow-y:auto;max-height:calc(85vh - 140px)}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--ink-100);display:flex;justify-content:flex-end;gap:10px;background:var(--ink-50)}
+
 /* ── CARDS ── */
 .card-d{background:#fff;border:1px solid var(--ink-200);border-radius:12px;padding:20px;box-shadow:var(--shadow-card)}
 .card-d.hl{border-color:var(--brand-100);box-shadow:0 0 0 1px var(--brand-100) inset, var(--shadow-card)}
@@ -471,10 +485,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 /* STEPPER (3-stage workflow) */
 .stepper{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin-bottom:18px;background:#fff;border:1px solid var(--ink-200);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow-card)}
 .step-box{padding:8px 4px;text-align:center;border-radius:8px;transition:all .18s}
-.step-box.done{background:var(--green-50)}
-.step-box.active{background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand-100)}
+.step-box.done{background:var(--brand-50);opacity:.85}
+.step-box.active{background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand-500)}
 .step-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:13px;font-family:var(--mono);color:#fff;margin-bottom:4px}
-.step-box.done .step-num{background:var(--green)}
+.step-box.done .step-num{background:var(--brand-600)}
 .step-box.active .step-num{background:var(--brand-500);box-shadow:0 0 0 4px var(--brand-100)}
 .step-box .step-num{background:var(--ink-300)}
 .step-label{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-600);margin-bottom:2px}
@@ -487,8 +501,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .step-box.done .step-num::before{font-size:14px}
 
 /* Auto-data callouts (Stage 1) */
-.auto-data{background:linear-gradient(135deg,var(--green-50) 0%,#fff 100%);border:1px solid var(--green-100);border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12.5px}
-.auto-data .auto-icon{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.auto-data{background:linear-gradient(135deg,var(--brand-50) 0%,#fff 100%);border:1px solid var(--brand-100);border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.auto-data .auto-icon{width:28px;height:28px;border-radius:50%;background:var(--brand-500);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
 .auto-data .auto-label{font-size:10.5px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
 .auto-data .auto-value{font-weight:700;font-family:var(--mono);color:var(--ink-900)}
 
@@ -1296,21 +1310,21 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         </div>
       </div>
 
-      <!-- 3-STAGE STEPPER -->
-      <div class="stepper">
-        <div class="step-box done">
+      <!-- 3-STAGE STEPPER (clickable) -->
+      <div class="stepper" id="intakeStepper">
+        <div class="step-box done" data-stage="1" onclick="switchIntakeStage(1)" style="cursor:pointer">
           <div class="step-num">1</div>
           <div class="step-label">Trạm cân</div>
           <div class="step-desc">Tiếp nhận sơ bộ · Dữ liệu tự động</div>
         </div>
         <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box active">
+        <div class="step-box active" data-stage="2" onclick="switchIntakeStage(2)" style="cursor:pointer">
           <div class="step-num">2</div>
           <div class="step-label">KCS Entry</div>
           <div class="step-desc">Kiểm chất lượng trên Tablet · gắn Lot ID</div>
         </div>
         <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box">
+        <div class="step-box" data-stage="3" onclick="switchIntakeStage(3)" style="cursor:pointer">
           <div class="step-num">3</div>
           <div class="step-label">Lưu kho & Chế biến sơ cấp</div>
           <div class="step-desc">Sàng → Silo → Pallet · in QR truy xuất</div>
@@ -1320,8 +1334,8 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="row g-3">
         <div class="col-lg-7">
           <!-- ═══ STAGE 1: TRẠM CÂN ═══ -->
-          <div class="card-d mb-3">
-            <h5 class="card-d-title"><span class="ic"><i class="bi bi-1-circle-fill"></i></span>Giai đoạn 1 · Trạm cân — Dữ liệu tự động <span class="chip chip-green ms-auto"><i class="bi bi-broadcast"></i> Stream từ thiết bị</span></h5>
+          <div class="card-d mb-3 intake-stage" data-stage-content="1" style="display:none">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-1-circle-fill"></i></span>Giai đoạn 1 · Trạm cân — Dữ liệu tự động <span class="chip chip-blue ms-auto"><i class="bi bi-broadcast"></i> Stream từ thiết bị</span></h5>
             <div class="card-d-sub">Khi xe vào cổng, các thiết bị tự động ghi dữ liệu vào hệ thống — nhân viên KHÔNG nhập tay các trường này. Đồng thời truyền song song sang ERP/WMS.</div>
 
             <div class="row g-2 mb-3">
@@ -1335,7 +1349,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
               <div class="col-md-3"><label>Mã phiếu cân</label><input type="text" value="CAN-20260507-006" readonly></div>
               <div class="col-md-3"><label>Tài xế</label><input type="text" placeholder="Họ tên tài xế"></div>
               <div class="col-md-3"><label>Tare (kg)</label><input type="text" value="180" class="text-mono"></div>
-              <div class="col-md-3"><label>Net (kg) auto</label><input type="text" value="6.240" readonly class="text-mono" style="color:var(--green);font-weight:700"></div>
+              <div class="col-md-3"><label>Net (kg) auto</label><input type="text" value="6.240" readonly class="text-mono" style="color:var(--brand-600);font-weight:700"></div>
 
               <div class="col-md-6"><label>HarvestEvent (sync từ FMS)</label>
                 <select>
@@ -1346,7 +1360,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
                 </select>
               </div>
               <div class="col-md-6"><label>Nông hộ / Vùng trồng (auto-fill)</label>
-                <input value="NHO01 · FRM01-B03 · Krông Búk · Robusta TR4 · 6.2 ha" readonly style="color:var(--green)">
+                <input value="NHO01 · FRM01-B03 · Krông Búk · Robusta TR4 · 6.2 ha" readonly style="color:var(--brand-600)">
               </div>
 
               <div class="col-md-4"><label>Loại NL</label><select><option>Robusta · Khô (Natural)</option><option>Robusta · Ướt (Washed)</option><option>Arabica · Honey</option></select></div>
@@ -1358,7 +1372,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
           </div>
 
           <!-- ═══ STAGE 2: QC ENTRY ═══ -->
-          <div class="card-d mb-3 hl">
+          <div class="card-d mb-3 hl intake-stage" data-stage-content="2">
             <h5 class="card-d-title"><span class="ic"><i class="bi bi-2-circle-fill"></i></span>Giai đoạn 2 · QC Entry trên Tablet — Gắn Lot ID lên bao 60kg <span class="chip chip-amber ms-auto"><i class="bi bi-tablet"></i> Đang nhập</span></h5>
             <div class="card-d-sub">KCS lấy mẫu 100% bao · nhập trực tiếp trên Tablet ngay tại điểm cân · Lot ID gắn kết với phiếu cân (Stage 1) → mọi đo đạc QC sau này đều trỏ về cùng Lot</div>
 
@@ -1367,7 +1381,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
               <div class="col-md-4"><label>Số bao 60kg trong xe</label><input type="text" value="104" class="text-mono"></div>
               <div class="col-md-4"><label>KCS phụ trách</label><input type="text" value="Trần Thị Lan"></div>
 
-              <div class="col-md-3"><label>Ẩm Kett (số đọc) <i class="bi bi-broadcast" style="color:var(--green)"></i></label><input type="text" value="148" class="text-mono"></div>
+              <div class="col-md-3"><label>Ẩm Kett (số đọc) <i class="bi bi-broadcast" style="color:var(--brand-500)"></i></label><input type="text" value="148" class="text-mono"></div>
               <div class="col-md-3"><label>% Ẩm thực tế <span class="muted" style="text-transform:none;font-size:9.5px;letter-spacing:0">ngưỡng ≤12.5% (sau sấy)</span></label><input type="text" value="12.9%" readonly class="text-mono"></div>
               <div class="col-md-3"><label>Đen vỡ %</label><input type="text" value="5.4" class="text-mono"></div>
               <div class="col-md-3"><label>Mốc %</label><input type="text" value="0.6" class="text-mono"></div>
@@ -1379,7 +1393,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
                 <div class="col-md-3"><label>Rác / vỏ cà / cành%</label><input type="text" value="1.2" class="text-mono"></div>
                 <div class="col-md-3"><label>Đá / sỏi %</label><input type="text" value="0.4" class="text-mono"></div>
                 <div class="col-md-3"><label>Que / cuống %</label><input type="text" value="0.5" class="text-mono"></div>
-                <div class="col-md-3"><label>Tổng tạp chất</label><input type="text" value="2.1%" readonly class="text-mono" style="color:var(--green);font-weight:700"></div>
+                <div class="col-md-3"><label>Tổng tạp chất</label><input type="text" value="2.1%" readonly class="text-mono" style="color:var(--brand-600);font-weight:700"></div>
               </div>
             </div>
 
@@ -1394,7 +1408,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
           </div>
 
           <!-- ═══ STAGE 3: LƯU KHO & CHẾ BIẾN SƠ CẤP ═══ -->
-          <div class="card-d">
+          <div class="card-d intake-stage" data-stage-content="3" style="display:none">
             <h5 class="card-d-title"><span class="ic"><i class="bi bi-3-circle-fill"></i></span>Giai đoạn 3 · Lưu kho & Chế biến sơ cấp <span class="chip chip-dim ms-auto">Sàng tạp → Silo → Pallet</span></h5>
             <div class="card-d-sub">Định tuyến lô NL theo phương án chế biến · in nhãn QR truy xuất gắn lên từng bao 60kg / pallet</div>
 
@@ -1437,24 +1451,24 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             <div class="device-list">
               <div class="device-item">
                 <div class="device-info">
-                  <div class="device-icon" style="background:var(--green-50); color:var(--green)"><i class="bi bi-speedometer2"></i></div>
+                  <div class="device-icon" style="background:var(--brand-50); color:var(--brand-500)"><i class="bi bi-speedometer2"></i></div>
                   <div class="device-text">
                     <span class="device-name">Cân điện tử Mettler</span>
                     <span class="device-meta">RS232 · Industrial Scale</span>
                   </div>
                 </div>
-                <div class="device-status"><span class="chip chip-green">Đang kết nối · 6.420kg</span></div>
+                <div class="device-status"><span class="chip chip-blue">Đang kết nối · 6.420kg</span></div>
               </div>
 
               <div class="device-item">
                 <div class="device-info">
-                  <div class="device-icon" style="background:var(--green-50); color:var(--green)"><i class="bi bi-droplet"></i></div>
+                  <div class="device-icon" style="background:var(--brand-50); color:var(--brand-500)"><i class="bi bi-droplet"></i></div>
                   <div class="device-text">
                     <span class="device-name">Máy đo độ ẩm Kett</span>
                     <span class="device-meta">RS232 · Moisture Analyzer</span>
                   </div>
                 </div>
-                <div class="device-status"><span class="chip chip-green">Đang kết nối · 14.8%</span></div>
+                <div class="device-status"><span class="chip chip-blue">Đang kết nối · 14.8%</span></div>
               </div>
 
               <div class="device-item">
@@ -2081,7 +2095,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         <div class="page-actions">
           <button class="btn-soft"><i class="bi bi-calendar3"></i> 14/05/2026</button>
           <button class="btn-soft"><i class="bi bi-clock"></i> Ca sáng</button>
-          <button class="btn-green"><i class="bi bi-plus"></i> Tạo kế hoạch mới</button>
+          <button class="btn-green" onclick="openModal('PO')"><i class="bi bi-plus"></i> Tạo kế hoạch mới</button>
         </div>
       </div>
 
@@ -2185,7 +2199,10 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         <div class="row g-3 mt-2">
           <div class="col-lg-6">
             <div style="background:var(--teal-dim);border-radius:8px;padding:16px;border-left:4px solid var(--teal)">
-              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:var(--teal);margin-bottom:12px"><i class="bi bi-3-circle-fill me-1"></i> MẪU — Lấy mẫu gửi khách duyệt</h6>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:var(--teal)"><i class="bi bi-3-circle-fill me-1"></i> MẪU — Lấy mẫu gửi khách duyệt</h6>
+                <button class="btn-soft" style="font-size:10px;padding:4px 10px" onclick="openModal('Sample')"><i class="bi bi-plus"></i> Thêm mẫu</button>
+              </div>
               <table class="tbl" style="font-size:11px">
                 <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Số lot</th><th>TT</th></tr></thead>
                 <tbody>
@@ -2330,6 +2347,33 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
               <div style="font-size:11px;color:var(--muted);margin-top:4px">5.000 kg · từ Silo S-01 · Robusta R1<br>Bắt đầu 09:30 · Hiện 12:05</div>
             </div>
             <button class="btn-soft w-100 mt-2"><i class="bi bi-qr-code-scan"></i>Quét QR đổi lot</button>
+          </div>
+
+          <!-- Production Order Item đang thực hiện (Sprint 3 - UI-3.5) -->
+          <div class="card-d mt-3">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-file-earmark-text"></i></span>Lệnh SX đang thực hiện</h5>
+            <div style="background:var(--brand-50);padding:12px;border-radius:8px;border-left:3px solid var(--brand-500)">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-mono" style="font-weight:700;color:var(--brand-600);font-size:12px">PO-20260514-001 · NM1</div>
+                  <div style="font-size:11px;color:var(--ink-600);margin-top:4px">
+                    <code style="background:var(--coffee-100);padding:1px 5px;border-radius:3px;font-size:10px">18XO → NẠP WP</code>
+                  </div>
+                  <div style="font-size:10px;color:var(--ink-500);margin-top:4px">
+                    <i class="bi bi-box me-1"></i>SP: <span class="text-mono">18WP</span> ·
+                    <i class="bi bi-bag ms-2 me-1"></i>Bao: <span class="text-mono">BB1200</span>
+                  </div>
+                </div>
+                <span class="chip chip-green" style="font-size:9px"><i class="bi bi-play-fill"></i> Đang chạy</span>
+              </div>
+              <div class="dotted my-2"></div>
+              <div style="font-size:10px;color:var(--ink-500)">
+                <i class="bi bi-clipboard-check me-1"></i>Chỉ tiêu: <span class="text-mono">Yield ≥ 95%</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn-soft w-100" style="font-size:11px"><i class="bi bi-eye"></i> Xem lệnh gốc</button>
+            </div>
           </div>
         </div>
 
@@ -3177,65 +3221,226 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
   </main>
 </div>
 
-<!-- SIMEXCO FOOTER -->
-<footer class="footer-simexco">
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <img src="SMC/logos/simexco-logo.png" alt="Simexco" />
-      <div class="footer-tagline">Sustainable Coffee Supply Chain</div>
-      <p style="margin-top: 16px; font-size: 13px; line-height: 1.6; max-width: 300px;">
-        Giải pháp lõi MES tích hợp IoT, GIS và AI dành riêng cho chuỗi cung ứng nông sản <br> bền vững.
-      </p>
-    </div>
-    
-    <div>
-      <h4>Hệ sinh thái</h4>
-      <ul>
-        <li><i class="bi bi-box"></i> CPNX-MES (Nhà máy)</li>
-        <li><i class="bi bi-tree"></i> CPNX-FMS (Vùng trồng)</li>
-        <li><i class="bi bi-globe-americas"></i> GeoTrace (Truy xuất)</li>
-        <li><i class="bi bi-cloud-check"></i> Carbon Sync (Net Zero)</li>
-      </ul>
-    </div>
-    
-    <div>
-      <h4>Văn phòng & Liên hệ</h4>
-      <ul>
-        <li><i class="bi bi-geo-alt"></i> 23 Ngô Quyền, TP. Buôn Ma Thuột, Đắk Lắk</li>
-        <li><i class="bi bi-telephone"></i> +84 262 3950787</li>
-        <li><i class="bi bi-envelope"></i> info@simexcodl.com.vn</li>
-      </ul>
-    </div>
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: TẠO LỆNH SẢN XUẤT (Production Order) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalPOOverlay"></div>
+<div class="modal-box wide" id="modalPO">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo Lệnh Sản Xuất — Format Zalo</h3>
+    <button class="modal-close" onclick="closeModal('PO')"><i class="bi bi-x-lg"></i></button>
   </div>
-  
-  <div class="footer-partners">
-    <div class="footer-partners-label">Đối tác chiến lược & Khách hàng tiêu biểu</div>
-    <div class="footer-partners-logos" style="overflow:hidden">
-      <div class="footer-partners-track" style="display: flex; align-items: center; gap: 48px; padding: 16px 0;">
-        <!-- Partner logos - placeholder text -->
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Nestlé</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Lavazza</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Mondelēz</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">D.E Master Blenders</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Olam</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">McCormick</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Marubeni</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Euroma</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Fuchs</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Langdon</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Ottogi</span>
+  <div class="modal-body">
+    <div class="row g-3 form-d mb-4">
+      <div class="col-md-3">
+        <label>Mã lệnh SX</label>
+        <input value="PO-20260514-002" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-md-3">
+        <label>Ngày kế hoạch <span style="color:var(--red)">*</span></label>
+        <input type="date" value="2026-05-14">
+      </div>
+      <div class="col-md-3">
+        <label>Ca sản xuất</label>
+        <select><option>Ca sáng (06:00-14:00)</option><option>Ca chiều (14:00-22:00)</option><option>Ca đêm (22:00-06:00)</option></select>
+      </div>
+      <div class="col-md-3">
+        <label>Trạng thái</label>
+        <select><option>Bản nháp</option><option selected>Phát hành</option></select>
+      </div>
+    </div>
+
+    <!-- NM1 Items -->
+    <div style="background:var(--brand-50);border-radius:10px;padding:16px;margin-bottom:16px;border-left:4px solid var(--brand-500)">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:var(--brand-600)"><i class="bi bi-1-circle-fill me-1"></i> NM1 — Dây chuyền 1</h6>
+        <button class="btn-soft" style="font-size:11px;padding:4px 10px"><i class="bi bi-plus"></i> Thêm dòng</button>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input placeholder="NL đầu vào" value="18XO" class="text-mono"></div>
+        <div class="col-md-2"><input placeholder="Quy trình" value="NẠP WP"></div>
+        <div class="col-md-2"><input placeholder="SP đầu ra" value="18WP" class="text-mono"></div>
+        <div class="col-md-2"><input placeholder="Loại bao" value="BB1200"></div>
+        <div class="col-md-2"><input placeholder="Khách hàng" value=""></div>
+        <div class="col-md-2"><input placeholder="KL (tấn)" value="" class="text-mono"></div>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input value="16XO" class="text-mono"></div>
+        <div class="col-md-2"><input value="BẮN MÀU 2 LẦN"></div>
+        <div class="col-md-2"><input value="16CL" class="text-mono"></div>
+        <div class="col-md-2"><input value="BBB1.0"></div>
+        <div class="col-md-2"><input value="UCC"></div>
+        <div class="col-md-2"><input value="" class="text-mono"></div>
+      </div>
+      <div class="row g-2" style="font-size:11px">
+        <div class="col-md-2"><input value="18XO" class="text-mono"></div>
+        <div class="col-md-2"><input value="BẮN MÀU 2 LẦN"></div>
+        <div class="col-md-2"><input value="18CL" class="text-mono"></div>
+        <div class="col-md-2"><input value="BBA1.3"></div>
+        <div class="col-md-2"><input value="ALJAWHARA"></div>
+        <div class="col-md-2"><input value="260" class="text-mono"></div>
+      </div>
+      <div class="mt-2" style="font-size:10px;color:var(--ink-500)"><i class="bi bi-info-circle"></i> Chỉ tiêu: NU&lt;2%, Lỗi&lt;6.5%, Tiêu chuẩn cơ lý</div>
+    </div>
+
+    <!-- NM2 Items -->
+    <div style="background:linear-gradient(135deg,#0e3a6b 0%,#082855 100%);border-radius:10px;padding:16px;margin-bottom:16px;color:#fff">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:rgba(255,255,255,.7)"><i class="bi bi-2-circle-fill me-1"></i> NM2 — Dây chuyền 2</h6>
+        <button class="btn-soft" style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"><i class="bi bi-plus"></i> Thêm dòng</button>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input placeholder="NL đầu vào" value="13XO+16XO+BIST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Quy trình" value="BẮN MÀU HẠT ĐEN" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="SP đầu ra" value="R2NE" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Loại bao" value="BBB1.0" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Khách hàng" value="NESTRADE" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="KL (tấn)" value="" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+      </div>
+      <div class="row g-2" style="font-size:11px">
+        <div class="col-md-2"><input value="R4ST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="R4ST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="BBB1.0" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="NHẬT QUANG" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="60" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+      </div>
+      <div class="mt-2" style="font-size:10px;color:rgba(255,255,255,.6)"><i class="bi bi-info-circle"></i> Tiêu chuẩn Nestle · TC=7, ĐV=35-80/13-90/11, 610g/l</div>
+    </div>
+
+    <!-- Blend Formula (hiện khi có dấu +) -->
+    <div class="alert-d amber mb-3" style="font-size:12px">
+      <i class="bi bi-shuffle"></i>
+      <div>
+        <b>Công thức trộn cho 13XO+16XO+BIST:</b>
+        <div class="row g-2 mt-2" style="font-size:11px">
+          <div class="col-md-3"><span class="text-mono">13XO</span>: <input value="40" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="text-mono">16XO</span>: <input value="35" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="text-mono">BIST</span>: <input value="25" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="chip chip-green">Tổng: 100%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 form-d">
+      <div class="col-12">
+        <label>Ghi chú</label>
+        <textarea rows="2" placeholder="Ghi chú cho lệnh sản xuất..."></textarea>
       </div>
     </div>
   </div>
-  
-  <div class="footer-bottom">
-    <div>&copy; 2026 Simexco Daklak ltd. All Rights Reserved.</div>
-    <div style="display: flex; gap: 16px;">
-      <a href="#" style="color: inherit;">Điều khoản</a>
-      <a href="#" style="color: inherit;">Bảo mật</a>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('PO')">Hủy</button>
+    <button class="btn-soft"><i class="bi bi-save"></i> Lưu nháp</button>
+    <button class="btn-green"><i class="bi bi-send"></i> Phát hành lệnh</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: YÊU CẦU LẤY MẪU (Sample Request) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalSampleOverlay"></div>
+<div class="modal-box" id="modalSample">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-droplet"></i> Yêu cầu lấy mẫu gửi khách</h3>
+    <button class="modal-close" onclick="closeModal('Sample')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 form-d">
+      <div class="col-md-4">
+        <label>Mã yêu cầu</label>
+        <input value="SAM-20260514-003" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-md-4">
+        <label>Ngày yêu cầu</label>
+        <input type="date" value="2026-05-14">
+      </div>
+      <div class="col-md-4">
+        <label>Trạng thái</label>
+        <select>
+          <option value="PENDING" selected>Chờ lấy mẫu</option>
+          <option value="SAMPLING">Đang lấy mẫu</option>
+          <option value="SENT">Đã gửi khách</option>
+          <option value="APPROVED">Khách duyệt</option>
+          <option value="REJECTED">Khách từ chối</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label>Sản phẩm <span style="color:var(--red)">*</span></label>
+        <select>
+          <option value="">-- Chọn sản phẩm --</option>
+          <option value="16CL">16CL - Clean S16</option>
+          <option value="18CL">18CL - Clean S18</option>
+          <option value="R2NE" selected>R2NE - Robusta Grade 2 Nestle</option>
+          <option value="16ST">16ST - Standard S16</option>
+          <option value="R3ST">R3ST - Robusta Grade 3 Standard</option>
+          <option value="R4ST">R4ST - Robusta Grade 4 Standard</option>
+          <option value="18WP">18WP - Wet Polished S18</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label>Khách hàng <span style="color:var(--red)">*</span></label>
+        <input placeholder="Tên khách hàng" value="NESTRADE">
+      </div>
+      <div class="col-md-4">
+        <label>Số lot cần lấy mẫu <span style="color:var(--red)">*</span></label>
+        <input type="number" value="10" class="text-mono">
+      </div>
+      <div class="col-md-4">
+        <label>Khối lượng mẫu/lot (kg)</label>
+        <input type="number" value="2" class="text-mono">
+      </div>
+      <div class="col-md-4">
+        <label>Tổng mẫu gửi (kg)</label>
+        <input value="20" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-12">
+        <label>Chọn Lot để lấy mẫu</label>
+        <div style="background:var(--ink-50);padding:12px;border-radius:8px;max-height:150px;overflow-y:auto">
+          <div class="d-flex flex-wrap gap-2">
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-001</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-002</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-003</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-004</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-005</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-006</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-007</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-008</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-009</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-010</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1"> LOT-R2NE-011</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1"> LOT-R2NE-012</label>
+          </div>
+        </div>
+        <div class="muted mt-1" style="font-size:10px">Đã chọn: 10/12 lot khả dụng</div>
+      </div>
+      <div class="col-md-6">
+        <label>Người liên hệ</label>
+        <input placeholder="Tên người nhận mẫu">
+      </div>
+      <div class="col-md-6">
+        <label>Email</label>
+        <input type="email" placeholder="email@customer.com">
+      </div>
+      <div class="col-12">
+        <label>Ghi chú</label>
+        <textarea rows="2" placeholder="Yêu cầu đặc biệt, tiêu chuẩn chất lượng...">Tiêu chuẩn Nestle. Gửi kèm COA.</textarea>
+      </div>
+    </div>
+
+    <!-- Timeline trạng thái -->
+    <div class="mt-4">
+      <h6 class="text-uppercase muted mb-2" style="font-size:10px;letter-spacing:1.5px"><i class="bi bi-clock-history me-1"></i> Lịch sử trạng thái</h6>
+      <div style="font-size:11px;border-left:2px solid var(--ink-200);padding-left:16px;margin-left:8px">
+        <div class="mb-2"><span class="chip chip-green" style="font-size:9px">PENDING</span> <span class="muted">14/05 09:30</span> — Tạo yêu cầu bởi Nguyễn Văn A</div>
+      </div>
     </div>
   </div>
-</footer>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('Sample')">Hủy</button>
+    <button class="btn-green"><i class="bi bi-check"></i> Lưu yêu cầu</button>
+  </div>
+</div>
 
 <script>
 // === SIDEBAR TOGGLE (mobile) ===
@@ -3336,6 +3541,60 @@ window.addEventListener('load',()=>{
     });
   }
 });
+
+// === MODAL FUNCTIONS ===
+function openModal(name) {
+  const modal = document.getElementById('modal' + name);
+  const overlay = document.getElementById('modal' + name + 'Overlay');
+  if (modal && overlay) {
+    overlay.classList.add('show');
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(name) {
+  const modal = document.getElementById('modal' + name);
+  const overlay = document.getElementById('modal' + name + 'Overlay');
+  if (modal && overlay) {
+    overlay.classList.remove('show');
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', () => {
+    const name = overlay.id.replace('modal', '').replace('Overlay', '');
+    closeModal(name);
+  });
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-box.show').forEach(modal => {
+      const name = modal.id.replace('modal', '');
+      closeModal(name);
+    });
+  }
+});
+
+// === INTAKE STEPPER — switch between 3 stages ===
+function switchIntakeStage(stage) {
+  document.querySelectorAll('.intake-stage').forEach(el => {
+    el.style.display = (el.getAttribute('data-stage-content') === String(stage)) ? '' : 'none';
+  });
+  const stepper = document.getElementById('intakeStepper');
+  if (!stepper) return;
+  stepper.querySelectorAll('.step-box').forEach(box => {
+    const n = parseInt(box.getAttribute('data-stage'), 10);
+    box.classList.remove('done', 'active');
+    if (n < stage) box.classList.add('done');
+    else if (n === stage) box.classList.add('active');
+  });
+}
 </script>
 
 <script>
