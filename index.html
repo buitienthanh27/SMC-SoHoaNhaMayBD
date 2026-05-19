@@ -317,6 +317,20 @@ a:hover{color:var(--brand-700)}
 .btn-outline:hover{background:var(--brand-50)}
 .btn-soft i,.btn-green i,.btn-outline i{font-size:14px}
 
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;opacity:0;visibility:hidden;transition:all .2s ease;backdrop-filter:blur(4px)}
+.modal-overlay.show{opacity:1;visibility:visible}
+.modal-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);background:#fff;border-radius:14px;width:90%;max-width:720px;max-height:85vh;overflow:hidden;z-index:101;opacity:0;visibility:hidden;transition:all .25s cubic-bezier(.4,0,.2,1);box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
+.modal-box.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+.modal-box.wide{max-width:960px}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--ink-100);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:17px;font-weight:700;color:var(--ink-900);margin:0;display:flex;align-items:center;gap:10px}
+.modal-title i{color:var(--brand-500)}
+.modal-close{width:36px;height:36px;border-radius:8px;border:none;background:var(--ink-50);color:var(--ink-600);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--ink-100);color:var(--ink-900)}
+.modal-body{padding:24px;overflow-y:auto;max-height:calc(85vh - 140px)}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--ink-100);display:flex;justify-content:flex-end;gap:10px;background:var(--ink-50)}
+
 /* ── CARDS ── */
 .card-d{background:#fff;border:1px solid var(--ink-200);border-radius:12px;padding:20px;box-shadow:var(--shadow-card)}
 .card-d.hl{border-color:var(--brand-100);box-shadow:0 0 0 1px var(--brand-100) inset, var(--shadow-card)}
@@ -471,10 +485,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 /* STEPPER (3-stage workflow) */
 .stepper{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin-bottom:18px;background:#fff;border:1px solid var(--ink-200);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow-card)}
 .step-box{padding:8px 4px;text-align:center;border-radius:8px;transition:all .18s}
-.step-box.done{background:var(--green-50)}
-.step-box.active{background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand-100)}
+.step-box.done{background:var(--brand-50);opacity:.85}
+.step-box.active{background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand-500)}
 .step-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:13px;font-family:var(--mono);color:#fff;margin-bottom:4px}
-.step-box.done .step-num{background:var(--green)}
+.step-box.done .step-num{background:var(--brand-600)}
 .step-box.active .step-num{background:var(--brand-500);box-shadow:0 0 0 4px var(--brand-100)}
 .step-box .step-num{background:var(--ink-300)}
 .step-label{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-600);margin-bottom:2px}
@@ -487,8 +501,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .step-box.done .step-num::before{font-size:14px}
 
 /* Auto-data callouts (Stage 1) */
-.auto-data{background:linear-gradient(135deg,var(--green-50) 0%,#fff 100%);border:1px solid var(--green-100);border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12.5px}
-.auto-data .auto-icon{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.auto-data{background:linear-gradient(135deg,var(--brand-50) 0%,#fff 100%);border:1px solid var(--brand-100);border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.auto-data .auto-icon{width:28px;height:28px;border-radius:50%;background:var(--brand-500);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
 .auto-data .auto-label{font-size:10.5px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
 .auto-data .auto-value{font-weight:700;font-family:var(--mono);color:var(--ink-900)}
 
@@ -1001,6 +1015,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
     <div class="sidebar-section">
       <div class="sidebar-section-title">CHỨNG NHẬN & MINH CHỨNG</div>
       <div class="nav-item" data-view="cert-vault"><span class="ic"><i class="bi bi-patch-check-fill"></i></span><span class="nav-label">Kho minh chứng</span><span class="nav-badge green">CORE</span></div>
+      <div class="nav-item" data-view="sample-log"><span class="ic"><i class="bi bi-journal-bookmark-fill"></i></span><span class="nav-label">Nhật ký mẫu vụ</span><span class="nav-badge green">MỚI</span></div>
       <div class="nav-item" data-view="cert-status"><span class="ic"><i class="bi bi-shield-check"></i></span><span class="nav-label">Trạng thái chứng nhận</span></div>
       <div class="nav-item" data-view="cert-eudr"><span class="ic"><i class="bi bi-globe-americas"></i></span><span class="nav-label">EUDR · Đối soát vệ tinh</span></div>
       <div class="nav-item" data-view="cert-audit"><span class="ic"><i class="bi bi-folder-check"></i></span><span class="nav-label">Hồ sơ Audit / Xuất gói</span></div>
@@ -1010,6 +1025,11 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       <div class="sidebar-section-title">BÁO CÁO & QUẢN TRỊ</div>
       <div class="nav-item" data-view="reports"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span class="nav-label">Hao hụt & Yield</span></div>
       <div class="nav-item" data-view="master-data"><span class="ic"><i class="bi bi-gear"></i></span><span class="nav-label">Master data & Cấu hình</span></div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;padding-top:16px;border-top:1px dashed var(--ink-200)">
+      <div class="sidebar-section-title">DEMO · LOCAL STORAGE</div>
+      <div class="nav-item" onclick="resetDemoData()" style="cursor:pointer;color:var(--red)"><span class="ic"><i class="bi bi-trash3"></i></span><span class="nav-label">Reset dữ liệu demo</span></div>
     </div>
 
   </aside>
@@ -1291,26 +1311,26 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
           <div class="page-sub">Quy trình tiếp nhận & kiểm soát kỹ thuật số — bám 3 giai đoạn của infographic SMC · <span class="chip chip-red">CCP-0</span></div>
         </div>
         <div class="page-actions">
-          <button class="btn-soft"><i class="bi bi-list"></i>Danh sách phiếu hôm nay (5)</button>
-          <button class="btn-green"><i class="bi bi-plus-circle"></i>Tạo phiếu cân mới</button>
+          <button class="btn-soft" id="intakeListBtn" onclick="document.getElementById('intakeReceiptListBox').scrollIntoView({behavior:'smooth'})"><i class="bi bi-list"></i>Danh sách phiếu hôm nay (0)</button>
+          <button class="btn-green" onclick="newTruckReceipt()"><i class="bi bi-plus-circle"></i>Tạo phiếu cân mới</button>
         </div>
       </div>
 
-      <!-- 3-STAGE STEPPER -->
-      <div class="stepper">
-        <div class="step-box done">
+      <!-- 3-STAGE STEPPER (clickable) -->
+      <div class="stepper" id="intakeStepper">
+        <div class="step-box done" data-stage="1" onclick="switchIntakeStage(1)" style="cursor:pointer">
           <div class="step-num">1</div>
           <div class="step-label">Trạm cân</div>
           <div class="step-desc">Tiếp nhận sơ bộ · Dữ liệu tự động</div>
         </div>
         <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box active">
+        <div class="step-box active" data-stage="2" onclick="switchIntakeStage(2)" style="cursor:pointer">
           <div class="step-num">2</div>
           <div class="step-label">KCS Entry</div>
           <div class="step-desc">Kiểm chất lượng trên Tablet · gắn Lot ID</div>
         </div>
         <div class="step-arrow"><i class="bi bi-chevron-right"></i></div>
-        <div class="step-box">
+        <div class="step-box" data-stage="3" onclick="switchIntakeStage(3)" style="cursor:pointer">
           <div class="step-num">3</div>
           <div class="step-label">Lưu kho & Chế biến sơ cấp</div>
           <div class="step-desc">Sàng → Silo → Pallet · in QR truy xuất</div>
@@ -1319,82 +1339,202 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
 
       <div class="row g-3">
         <div class="col-lg-7">
-          <!-- ═══ STAGE 1: TRẠM CÂN ═══ -->
-          <div class="card-d mb-3">
-            <h5 class="card-d-title"><span class="ic"><i class="bi bi-1-circle-fill"></i></span>Giai đoạn 1 · Trạm cân — Dữ liệu tự động <span class="chip chip-green ms-auto"><i class="bi bi-broadcast"></i> Stream từ thiết bị</span></h5>
-            <div class="card-d-sub">Khi xe vào cổng, các thiết bị tự động ghi dữ liệu vào hệ thống — nhân viên KHÔNG nhập tay các trường này. Đồng thời truyền song song sang ERP/WMS.</div>
+          <!-- ═══ STAGE 1: TRẠM CÂN — PHIẾU CÂN XE (Simexco format) ═══ -->
+          <div class="card-d mb-3 intake-stage" data-stage-content="1" style="display:none" id="intakeStage1">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-1-circle-fill"></i></span>Giai đoạn 1 · Phiếu cân xe <span class="chip chip-blue ms-auto"><i class="bi bi-broadcast"></i> Stream từ thiết bị</span></h5>
+            <div class="card-d-sub">Format Simexco — Số phiếu <code class="text-mono">3PC{tháng}.{năm}/{stt}</code> · Cân điện tử tự ghi GROSS/TARE/NET · Bảng bao bì chi tiết</div>
 
+            <!-- Auto data từ thiết bị -->
             <div class="row g-2 mb-3">
-              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-camera-video-fill"></i></div><div><div class="auto-label">Camera cổng · OCR biển số</div><div class="auto-value">47C-87651</div></div></div></div>
-              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-cpu-fill"></i></div><div><div class="auto-label">RFID · Thẻ xe</div><div class="auto-value">RFID-EPC-A8B27F · NCC NHO01</div></div></div></div>
-              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-speedometer2"></i></div><div><div class="auto-label">Cân điện tử Mettler · GROSS</div><div class="auto-value">6.420 kg · 14:23:08</div></div></div></div>
-              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-clock-fill"></i></div><div><div class="auto-label">Giờ vào cổng</div><div class="auto-value">07/05/2026 14:23</div></div></div></div>
+              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-camera-video-fill"></i></div><div><div class="auto-label">OCR biển số</div><div class="auto-value" id="ocrPlate">47C 17069</div></div></div></div>
+              <div class="col-md-6"><div class="auto-data"><div class="auto-icon"><i class="bi bi-cpu-fill"></i></div><div><div class="auto-label">RFID · Thẻ xe</div><div class="auto-value">RFID-EPC-A8B27F</div></div></div></div>
             </div>
 
-            <div class="row g-3 form-d">
-              <div class="col-md-3"><label>Mã phiếu cân</label><input type="text" value="CAN-20260507-006" readonly></div>
-              <div class="col-md-3"><label>Tài xế</label><input type="text" placeholder="Họ tên tài xế"></div>
-              <div class="col-md-3"><label>Tare (kg)</label><input type="text" value="180" class="text-mono"></div>
-              <div class="col-md-3"><label>Net (kg) auto</label><input type="text" value="6.240" readonly class="text-mono" style="color:var(--green);font-weight:700"></div>
-
-              <div class="col-md-6"><label>HarvestEvent (sync từ FMS)</label>
-                <select>
-                  <option>HRV-20260504-FRM01-B03-01 · 1.820kg · NHO01 / Lô B03</option>
-                  <option>HRV-20260505-FRM01-B03-02 · 1.950kg · NHO01 / Lô B03</option>
-                  <option>HRV-20260506-FRM01-B03-03 · 1.810kg · NHO01 / Lô B03</option>
-                  <option>+ Quét QR phiếu hái từ tài xế</option>
+            <!-- Header phiếu cân -->
+            <div class="row g-3 form-d mb-2">
+              <div class="col-md-3"><label>Số phiếu</label><input id="trSoPhieu" value="3PC10.25/008" class="text-mono" readonly style="background:var(--ink-50)"></div>
+              <div class="col-md-3"><label>Số xe <span style="color:var(--red)">*</span></label><input id="trSoXe" value="47C 17069" class="text-mono"></div>
+              <div class="col-md-3"><label>Kiểu cân</label>
+                <select id="trKieuCan">
+                  <option value="Hàng nhập" selected>Hàng nhập</option>
+                  <option value="Hàng xuất">Hàng xuất</option>
+                  <option value="Chuyển kho">Chuyển kho</option>
                 </select>
               </div>
-              <div class="col-md-6"><label>Nông hộ / Vùng trồng (auto-fill)</label>
-                <input value="NHO01 · FRM01-B03 · Krông Búk · Robusta TR4 · 6.2 ha" readonly style="color:var(--green)">
+              <div class="col-md-3"><label>Tên kho</label>
+                <select id="trTenKho">
+                  <option selected>Chi Nhánh Bình Dương</option>
+                  <option>Kho Buôn Ma Thuột</option>
+                  <option>Kho Krông Búk</option>
+                </select>
               </div>
-
-              <div class="col-md-4"><label>Loại NL</label><select><option>Robusta · Khô (Natural)</option><option>Robusta · Ướt (Washed)</option><option>Arabica · Honey</option></select></div>
-              <div class="col-md-4"><label>Phương pháp</label><select><option>Parchment</option><option>Cherry</option><option>Natural Hulled</option></select></div>
-              <div class="col-md-4"><label>Đơn giá (₫/kg)</label><input type="text" value="68.500" class="text-mono"></div>
+              <div class="col-md-6"><label>Tên khách hàng <span style="color:var(--red)">*</span></label><input id="trKhachHang" placeholder="Tên khách / NCC" value="Chi nhánh Hòa Phú"></div>
+              <div class="col-md-6"><label>Tên hàng</label><input id="trTenHang" value="Robusta Loại 1, sàng 16, đánh bóng"></div>
             </div>
 
-            <div class="alert-d blue mt-3"><i class="bi bi-arrow-up-right-circle-fill"></i><div><b>Tự động truyền sang ERP/WMS</b> ngay khi cân ổn định — hệ thống không chờ KCS xong (đảm bảo Gross/Tare/Net vào sổ kế toán đúng thời điểm xe vào cổng).</div></div>
+            <!-- Trọng lượng cân -->
+            <div style="background:var(--brand-50);border-radius:8px;padding:12px;border-left:3px solid var(--brand-500);margin-bottom:8px">
+              <div class="eyebrow mb-2" style="color:var(--brand-700)"><i class="bi bi-speedometer2 me-1"></i> Cân điện tử Mettler RS232 — tự động ghi</div>
+              <div class="row g-2 form-d">
+                <div class="col-md-3"><label>Gross — Xe + hàng (kg)</label><input id="trGross" value="48.700" class="text-mono" style="font-weight:700"></div>
+                <div class="col-md-3"><label>Tare — Xe (kg)</label><input id="trTare" value="15.290" class="text-mono"></div>
+                <div class="col-md-3"><label>Net — Hàng (kg)</label><input id="trNet" value="33.410" readonly class="text-mono" style="background:#fff;color:var(--brand-600);font-weight:700"></div>
+                <div class="col-md-3"><label>Bao bì (kg)</label><input id="trBaoBi" value="80" class="text-mono"></div>
+                <div class="col-md-3"><label>Ngày giờ vào cân</label><input id="trGioVao" type="datetime-local" value="2026-05-19T14:11" class="text-mono" style="font-size:12px"></div>
+                <div class="col-md-3"><label>Ngày giờ ra cân</label><input id="trGioRa" type="datetime-local" value="2026-05-19T15:02" class="text-mono" style="font-size:12px"></div>
+                <div class="col-md-3"><label>Lái xe</label><input id="trLaiXe" placeholder="Họ tên tài xế"></div>
+                <div class="col-md-3"><label>Đơn giá (₫/kg)</label><input id="trDonGia" value="68.500" class="text-mono"></div>
+              </div>
+            </div>
+
+            <!-- Bảng loại bao -->
+            <div class="mt-3" style="background:var(--ink-50);border-radius:8px;padding:12px">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="eyebrow" style="color:var(--ink-700)"><i class="bi bi-bag-fill me-1"></i> Bảng bao bì</div>
+                <button class="btn-soft" style="font-size:10px;padding:3px 8px" onclick="addBagRow()"><i class="bi bi-plus"></i> Thêm bao</button>
+              </div>
+              <table class="tbl" style="font-size:12px" id="bagTable">
+                <thead><tr><th style="width:40%">Loại bao</th><th style="width:25%">Số bao</th><th style="width:25%">TL bao (g)</th><th style="width:10%"></th></tr></thead>
+                <tbody id="bagTableBody">
+                  <tr><td><input value="BBB1.0" class="text-mono" style="border:none;background:transparent;width:100%"></td><td><input value="32.00" class="text-mono" style="border:none;background:transparent;width:100%"></td><td><input value="2,500.00" class="text-mono" style="border:none;background:transparent;width:100%"></td><td><button class="btn-soft" style="font-size:9px;padding:2px 5px" onclick="this.closest('tr').remove()"><i class="bi bi-x"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="row g-3 form-d mt-3">
+              <div class="col-md-4"><label>Trọng lượng thực hàng (kg)</label><input id="trThucHang" value="33.330" class="text-mono" style="color:var(--brand-600);font-weight:700"></div>
+              <div class="col-md-4"><label>HarvestEvent (sync từ FMS)</label>
+                <select id="trHarvest">
+                  <option value="">— Chọn —</option>
+                  <option selected>HRV-20260504-FRM01-B03-01 · 1.820kg · NHO01</option>
+                  <option>HRV-20260505-FRM01-B03-02 · 1.950kg · NHO01</option>
+                </select>
+              </div>
+              <div class="col-md-4"><label>Loại NL</label>
+                <select id="trLoaiNL">
+                  <option>Robusta · Khô (Natural)</option>
+                  <option>Robusta · Ướt (Washed)</option>
+                  <option>Arabica · Honey</option>
+                </select>
+              </div>
+              <div class="col-12"><label>Ghi chú</label><textarea id="trGhiChu" rows="2" placeholder="Ghi chú phiếu cân..."></textarea></div>
+            </div>
+
+            <div class="alert-d blue mt-3"><i class="bi bi-arrow-up-right-circle-fill"></i><div><b>Tự động truyền sang ERP/WMS</b> ngay khi cân ổn định — Gross/Tare/Net vào sổ kế toán đúng thời điểm xe vào cổng.</div></div>
           </div>
 
-          <!-- ═══ STAGE 2: QC ENTRY ═══ -->
-          <div class="card-d mb-3 hl">
-            <h5 class="card-d-title"><span class="ic"><i class="bi bi-2-circle-fill"></i></span>Giai đoạn 2 · QC Entry trên Tablet — Gắn Lot ID lên bao 60kg <span class="chip chip-amber ms-auto"><i class="bi bi-tablet"></i> Đang nhập</span></h5>
-            <div class="card-d-sub">KCS lấy mẫu 100% bao · nhập trực tiếp trên Tablet ngay tại điểm cân · Lot ID gắn kết với phiếu cân (Stage 1) → mọi đo đạc QC sau này đều trỏ về cùng Lot</div>
+          <!-- ═══ STAGE 2: KCS — PHIẾU KIỂM TRA CHẤT LƯỢNG (Simexco format) ═══ -->
+          <div class="card-d mb-3 hl intake-stage" data-stage-content="2" id="intakeStage2">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-2-circle-fill"></i></span>Giai đoạn 2 · Phiếu kiểm tra chất lượng (KCS) <span class="chip chip-amber ms-auto"><i class="bi bi-tablet"></i> Đang nhập</span></h5>
+            <div class="card-d-sub">Format Simexco — Số phiếu <code class="text-mono">3KT{tháng}.{năm}/{stt}</code> · 2 KCS đối chứng · Lot ID gắn kết phiếu cân</div>
 
+            <!-- Header KCS -->
             <div class="row g-3 form-d">
-              <div class="col-md-4"><label>Lot ID gắn kết <span style="color:var(--red)">*</span></label><input type="text" value="LOT-20260507-NHO01-006" readonly style="color:var(--brand-600);font-weight:700"></div>
-              <div class="col-md-4"><label>Số bao 60kg trong xe</label><input type="text" value="104" class="text-mono"></div>
-              <div class="col-md-4"><label>KCS phụ trách</label><input type="text" value="Trần Thị Lan"></div>
+              <div class="col-md-3"><label>Thông tin QR</label><input id="kcsQR" placeholder="Quét QR phiếu cân" value="LOT-20260507-NHO01-006" class="text-mono"></div>
+              <div class="col-md-3"><label>Chứng nhận</label>
+                <select id="kcsChungNhan">
+                  <option value="">— Chọn —</option>
+                  <option>4C</option>
+                  <option>RFA</option>
+                  <option>UTZ</option>
+                  <option>Organic</option>
+                  <option selected>Không chứng nhận</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label>Số kiểm tra</label><input id="kcsSoKt" value="3KT05.26/229" class="text-mono" readonly style="background:var(--ink-50)"></div>
+              <div class="col-md-3"><label>Ngày lập</label><input id="kcsNgayLap" type="date" value="2026-05-19"></div>
 
-              <div class="col-md-3"><label>Ẩm Kett (số đọc) <i class="bi bi-broadcast" style="color:var(--green)"></i></label><input type="text" value="148" class="text-mono"></div>
-              <div class="col-md-3"><label>% Ẩm thực tế <span class="muted" style="text-transform:none;font-size:9.5px;letter-spacing:0">ngưỡng ≤12.5% (sau sấy)</span></label><input type="text" value="12.9%" readonly class="text-mono"></div>
-              <div class="col-md-3"><label>Đen vỡ %</label><input type="text" value="5.4" class="text-mono"></div>
-              <div class="col-md-3"><label>Mốc %</label><input type="text" value="0.6" class="text-mono"></div>
+              <div class="col-md-3"><label>Số hợp đồng cân</label><input id="kcsSoHopDong" placeholder="HĐ liên kết" class="text-mono"></div>
+              <div class="col-md-3"><label>Mã vật tư</label><input id="kcsMaVatTu" value="RXOST" class="text-mono"></div>
+              <div class="col-md-3"><label>STT đăng tài</label><input id="kcsSttDangTai" placeholder="STT" class="text-mono"></div>
+              <div class="col-md-3"><label>Trạng thái</label>
+                <select id="kcsTrangThai">
+                  <option value="1">1. Lập chứng từ</option>
+                  <option value="2">2. Đã duyệt</option>
+                  <option value="3">3. Đã chốt</option>
+                </select>
+              </div>
+
+              <div class="col-md-3"><label>KCS1 <span style="color:var(--red)">*</span></label><input id="kcsKCS1" value="Trần Thị Lan"></div>
+              <div class="col-md-3"><label>KCS2</label><input id="kcsKCS2" value="Trịnh Văn Bằng"></div>
+              <div class="col-md-3"><label>STT Mẫu</label><input id="kcsSttMau" value="19HN" class="text-mono"></div>
+              <div class="col-md-3"><label>Diễn giải</label><input id="kcsDienGiai" value="PHÁT"></div>
+
+              <div class="col-12"><label>Số xe / Khách hàng (tham chiếu Stage 1)</label><input id="kcsXeKhach" value="49H 01468 · CÔNG TY TNHH CÀ PHÊ PHÚC NGHI" readonly style="background:var(--ink-50);font-size:11.5px"></div>
             </div>
 
-            <div class="mt-3" style="background:var(--ink-50);border:1px solid var(--ink-200);border-radius:8px;padding:12px 14px">
-              <div class="eyebrow mb-2" style="color:var(--ink-700)"><i class="bi bi-funnel-fill me-1"></i>Tạp chất — phân loại chi tiết (theo HACCP-CNBD)</div>
+            <!-- Tab switcher -->
+            <div class="kcs-tabs mt-3" style="display:flex;gap:0;border-bottom:2px solid var(--brand-500)">
+              <button class="kcs-tab active" data-kcs-tab="cafe" onclick="switchKcsTab('cafe')" style="padding:8px 14px;border:none;background:var(--brand-500);color:#fff;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px 6px 0 0">Thông số hàng hóa cafe</button>
+              <button class="kcs-tab" data-kcs-tab="tieu" onclick="switchKcsTab('tieu')" style="padding:8px 14px;border:none;background:transparent;color:var(--ink-600);font-size:12px;font-weight:600;cursor:pointer;border-radius:6px 6px 0 0">Thông số hàng hóa tiêu</button>
+              <button class="kcs-tab" data-kcs-tab="canxe" onclick="switchKcsTab('canxe')" style="padding:8px 14px;border:none;background:transparent;color:var(--ink-600);font-size:12px;font-weight:600;cursor:pointer;border-radius:6px 6px 0 0">Thông tin Cân xe</button>
+            </div>
+
+            <!-- Tab content: Cafe -->
+            <div class="kcs-tab-content" data-kcs-content="cafe" style="padding:16px;background:var(--brand-50);border-radius:0 0 8px 8px">
               <div class="row g-3 form-d">
-                <div class="col-md-3"><label>Rác / vỏ cà / cành%</label><input type="text" value="1.2" class="text-mono"></div>
-                <div class="col-md-3"><label>Đá / sỏi %</label><input type="text" value="0.4" class="text-mono"></div>
-                <div class="col-md-3"><label>Que / cuống %</label><input type="text" value="0.5" class="text-mono"></div>
-                <div class="col-md-3"><label>Tổng tạp chất</label><input type="text" value="2.1%" readonly class="text-mono" style="color:var(--green);font-weight:700"></div>
+                <div class="col-md-3"><label>Độ ẩm <i class="bi bi-broadcast" style="color:var(--brand-500)"></i></label><input id="kcsDoAm" value="15.20" class="text-mono"></div>
+                <div class="col-md-3"><label>Hạt xốp</label><input id="kcsHatXop" value="0.00" class="text-mono"></div>
+                <div class="col-md-3"><label>W thực tế</label><input id="kcsWThucTe" value="0.00" class="text-mono"></div>
+                <div class="col-md-3"><label>Quả bị</label><input id="kcsQuaBi" value="0.00" class="text-mono"></div>
+
+                <div class="col-md-3"><label>Tạp chất</label><input id="kcsTapChat" value="1.17" class="text-mono"></div>
+                <div class="col-md-3"><label>Mốc</label><input id="kcsMoc" value="0.20" class="text-mono"></div>
+                <div class="col-md-3"><label>Đen vỡ</label><input id="kcsDenVo" value="4.00" class="text-mono"></div>
+                <div class="col-md-3"><label>Nâu</label><input id="kcsNau" value="5.00" class="text-mono"></div>
+
+                <div class="col-md-3"><label>Cháy</label><input id="kcsChay" value="0.40" class="text-mono"></div>
+                <div class="col-md-3"><label>Khác loại</label><input id="kcsKhacLoai" value="0.50" class="text-mono"></div>
+                <div class="col-md-3"><label>Sàng 18</label><input id="kcsSang18" value="85" class="text-mono"></div>
+                <div class="col-md-3"><label>Sàng 16</label><input id="kcsSang16" value="90" class="text-mono"></div>
+
+                <div class="col-md-3"><label>Sàng 13</label><input id="kcsSang13" value="59" class="text-mono"></div>
+                <div class="col-md-3"><label>Sàng 12</label><input id="kcsSang12" value="98" class="text-mono"></div>
+                <div class="col-md-3"><label>TLN1</label><input id="kcsTLN1" value="13.00" class="text-mono"></div>
+                <div class="col-md-3"><label>TLN2</label><input id="kcsTLN2" value="23.10" class="text-mono"></div>
+
+                <div class="col-12"><label>Chất lượng khác</label><input id="kcsCLKhac" placeholder="Mô tả chất lượng khác (nếu có)"></div>
+                <div class="col-md-6"><label>Đơn vị giám định</label>
+                  <select id="kcsDonViGD">
+                    <option selected>Tự Kiểm</option>
+                    <option>Cafecontrol</option>
+                    <option>SGS</option>
+                    <option>Vinacontrol</option>
+                  </select>
+                </div>
+                <div class="col-md-6"><label>Cỡ hạt trên Sàng (raw)</label><input id="kcsCoHat" value="59/18; 85/16; 90/13; 98/12" class="text-mono" style="font-size:11.5px"></div>
+
+                <div class="col-12"><label>Ghi chú</label><textarea id="kcsGhiChu" rows="2" placeholder="Ghi chú KCS..."></textarea></div>
               </div>
             </div>
 
-            <div class="row g-3 form-d mt-1">
-              <div class="col-md-3"><label>Lọt sàng %</label><input type="text" value="3.8" class="text-mono"></div>
-              <div class="col-md-3"><label>Hạt khác loài %</label><input type="text" value="1.2" class="text-mono"></div>
-              <div class="col-md-3"><label>Ảnh mẫu (≥2)</label><div class="d-flex gap-1"><div style="height:38px;width:38px;background:var(--ink-50);border:1px dashed var(--ink-300);border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--ink-400)"><i class="bi bi-camera"></i></div><div style="height:38px;width:38px;background:var(--ink-50);border:1px dashed var(--ink-300);border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--ink-400)"><i class="bi bi-camera"></i></div></div></div>
-              <div class="col-md-3"><label>Mẫu lưu (≥300g/6 tháng)</label><input type="text" value="MLU-20260507-006"></div>
+            <!-- Tab content: Tiêu (placeholder) -->
+            <div class="kcs-tab-content" data-kcs-content="tieu" style="display:none;padding:16px;background:var(--brand-50);border-radius:0 0 8px 8px">
+              <div class="muted text-center py-4" style="font-size:13px"><i class="bi bi-info-circle"></i> Form chỉ tiêu hàng hóa tiêu — sẽ kích hoạt khi sản phẩm là tiêu (chưa áp dụng MVP cafe).</div>
             </div>
 
-            <div class="alert-d green mt-3"><i class="bi bi-check-circle-fill"></i><div><b>Đạt ngưỡng HACCP-CNBD</b> — Ẩm 148 (12.9%) ≤ 180 · Tạp chất 2.1% ≤ 3% · Đen vỡ 5.4% ≤ 8% · Mốc 0.6% ≤ 1.5% → <b>Cho phép chuyển Stage 3 (lưu kho)</b></div></div>
+            <!-- Tab content: Cân xe -->
+            <div class="kcs-tab-content" data-kcs-content="canxe" style="display:none;padding:16px;background:var(--brand-50);border-radius:0 0 8px 8px">
+              <div class="row g-3 form-d">
+                <div class="col-md-3"><label>Số phiếu cân</label><input value="3PC10.25/008" class="text-mono" readonly style="background:#fff"></div>
+                <div class="col-md-3"><label>Trọng lượng xe + hàng</label><input value="48.700 kg" class="text-mono" readonly style="background:#fff"></div>
+                <div class="col-md-3"><label>Trọng lượng xe</label><input value="15.290 kg" class="text-mono" readonly style="background:#fff"></div>
+                <div class="col-md-3"><label>Trọng lượng hàng</label><input value="33.410 kg" class="text-mono" readonly style="background:#fff"></div>
+                <div class="col-12 muted" style="font-size:11px"><i class="bi bi-link-45deg"></i> Dữ liệu sync từ Phiếu cân Stage 1.</div>
+              </div>
+            </div>
+
+            <!-- Tổng SL / Tổng số bao -->
+            <div class="row g-3 form-d mt-3">
+              <div class="col-md-6"><label>Tổng SL cân (kg)</label><input id="kcsTongSL" value="43.490,00" class="text-mono" style="font-weight:700"></div>
+              <div class="col-md-6"><label>Tổng số bao</label><input id="kcsTongBao" value="504 PPA60 * 120.00 Gram" class="text-mono"></div>
+            </div>
+
+            <div class="alert-d green mt-3"><i class="bi bi-check-circle-fill"></i><div><b>Đạt ngưỡng HACCP-CNBD</b> — Độ ẩm 15.20 ≤ 15.50 · Tạp chất 1.17% ≤ 3% · Đen vỡ 4.00% ≤ 8% · Mốc 0.20% ≤ 1.5% → <b>Cho phép chuyển Stage 3 (lưu kho)</b></div></div>
           </div>
 
           <!-- ═══ STAGE 3: LƯU KHO & CHẾ BIẾN SƠ CẤP ═══ -->
-          <div class="card-d">
+          <div class="card-d intake-stage" data-stage-content="3" style="display:none">
             <h5 class="card-d-title"><span class="ic"><i class="bi bi-3-circle-fill"></i></span>Giai đoạn 3 · Lưu kho & Chế biến sơ cấp <span class="chip chip-dim ms-auto">Sàng tạp → Silo → Pallet</span></h5>
             <div class="card-d-sub">Định tuyến lô NL theo phương án chế biến · in nhãn QR truy xuất gắn lên từng bao 60kg / pallet</div>
 
@@ -1423,10 +1563,16 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             </div>
 
             <div class="d-flex gap-2 mt-3 flex-wrap">
-              <button class="btn-green"><i class="bi bi-check2-circle"></i>Hoàn tất tiếp nhận · Đẩy ERP/WMS · In 104 nhãn QR</button>
+              <button class="btn-green" onclick="saveTruckReceipt()"><i class="bi bi-check2-circle"></i>Hoàn tất tiếp nhận · Đẩy ERP/WMS · In 104 nhãn QR</button>
               <button class="btn-soft"><i class="bi bi-x-circle"></i>Trả hàng (xe rời cổng)</button>
               <button class="btn-soft"><i class="bi bi-printer"></i>In phiếu nhập kho</button>
             </div>
+          </div>
+
+          <!-- DANH SÁCH PHIẾU CÂN ĐÃ LƯU -->
+          <div class="card-d mt-3" id="intakeReceiptListBox">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-archive"></i></span> Phiếu cân đã lưu hôm nay <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+            <div id="intakeReceiptList"></div>
           </div>
         </div>
 
@@ -1437,24 +1583,24 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             <div class="device-list">
               <div class="device-item">
                 <div class="device-info">
-                  <div class="device-icon" style="background:var(--green-50); color:var(--green)"><i class="bi bi-speedometer2"></i></div>
+                  <div class="device-icon" style="background:var(--brand-50); color:var(--brand-500)"><i class="bi bi-speedometer2"></i></div>
                   <div class="device-text">
                     <span class="device-name">Cân điện tử Mettler</span>
                     <span class="device-meta">RS232 · Industrial Scale</span>
                   </div>
                 </div>
-                <div class="device-status"><span class="chip chip-green">Đang kết nối · 6.420kg</span></div>
+                <div class="device-status"><span class="chip chip-blue">Đang kết nối · 6.420kg</span></div>
               </div>
 
               <div class="device-item">
                 <div class="device-info">
-                  <div class="device-icon" style="background:var(--green-50); color:var(--green)"><i class="bi bi-droplet"></i></div>
+                  <div class="device-icon" style="background:var(--brand-50); color:var(--brand-500)"><i class="bi bi-droplet"></i></div>
                   <div class="device-text">
                     <span class="device-name">Máy đo độ ẩm Kett</span>
                     <span class="device-meta">RS232 · Moisture Analyzer</span>
                   </div>
                 </div>
-                <div class="device-status"><span class="chip chip-green">Đang kết nối · 14.8%</span></div>
+                <div class="device-status"><span class="chip chip-blue">Đang kết nối · 14.8%</span></div>
               </div>
 
               <div class="device-item">
@@ -2081,7 +2227,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         <div class="page-actions">
           <button class="btn-soft"><i class="bi bi-calendar3"></i> 14/05/2026</button>
           <button class="btn-soft"><i class="bi bi-clock"></i> Ca sáng</button>
-          <button class="btn-green"><i class="bi bi-plus"></i> Tạo kế hoạch mới</button>
+          <button class="btn-green" onclick="openModal('PO')"><i class="bi bi-plus"></i> Tạo kế hoạch mới</button>
         </div>
       </div>
 
@@ -2185,7 +2331,10 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
         <div class="row g-3 mt-2">
           <div class="col-lg-6">
             <div style="background:var(--teal-dim);border-radius:8px;padding:16px;border-left:4px solid var(--teal)">
-              <h6 class="text-uppercase" style="font-size:11px;letter-spacing:1.5px;color:var(--teal);margin-bottom:12px"><i class="bi bi-3-circle-fill me-1"></i> MẪU — Lấy mẫu gửi khách duyệt</h6>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:var(--teal)"><i class="bi bi-3-circle-fill me-1"></i> MẪU — Lấy mẫu gửi khách duyệt</h6>
+                <button class="btn-soft" style="font-size:10px;padding:4px 10px" onclick="openModal('Sample')"><i class="bi bi-plus"></i> Thêm mẫu</button>
+              </div>
               <table class="tbl" style="font-size:11px">
                 <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Số lot</th><th>TT</th></tr></thead>
                 <tbody>
@@ -2194,6 +2343,7 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
                   <tr><td class="mono">16ST</td><td>PSS/NAMYANG</td><td class="mono">16</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
                   <tr><td class="mono">R3ST</td><td>PSS/CCL</td><td class="mono">2</td><td><span class="chip chip-dim" style="font-size:9px">Chờ</span></td></tr>
                 </tbody>
+                <tbody id="sampleRequestList"></tbody>
               </table>
             </div>
           </div>
@@ -2213,6 +2363,16 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- LỆNH SX ĐÃ TẠO QUA APP (localStorage) -->
+      <div class="card-d mb-3">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-clipboard-check"></i></span> Lệnh SX đã tạo qua app <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+        <div class="card-d-sub">Các lệnh SX được tạo từ button "Tạo kế hoạch mới" — lưu trong localStorage trình duyệt</div>
+        <table class="tbl mt-2" style="font-size:12px">
+          <thead><tr><th>Mã PO</th><th>Ngày</th><th>Items</th><th>KL (T)</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody id="poListBody"></tbody>
+        </table>
       </div>
 
       <!-- BẢNG PHÂN CA -->
@@ -2330,6 +2490,33 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
               <div style="font-size:11px;color:var(--muted);margin-top:4px">5.000 kg · từ Silo S-01 · Robusta R1<br>Bắt đầu 09:30 · Hiện 12:05</div>
             </div>
             <button class="btn-soft w-100 mt-2"><i class="bi bi-qr-code-scan"></i>Quét QR đổi lot</button>
+          </div>
+
+          <!-- Production Order Item đang thực hiện (Sprint 3 - UI-3.5) -->
+          <div class="card-d mt-3">
+            <h5 class="card-d-title"><span class="ic"><i class="bi bi-file-earmark-text"></i></span>Lệnh SX đang thực hiện</h5>
+            <div style="background:var(--brand-50);padding:12px;border-radius:8px;border-left:3px solid var(--brand-500)">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="text-mono" style="font-weight:700;color:var(--brand-600);font-size:12px">PO-20260514-001 · NM1</div>
+                  <div style="font-size:11px;color:var(--ink-600);margin-top:4px">
+                    <code style="background:var(--coffee-100);padding:1px 5px;border-radius:3px;font-size:10px">18XO → NẠP WP</code>
+                  </div>
+                  <div style="font-size:10px;color:var(--ink-500);margin-top:4px">
+                    <i class="bi bi-box me-1"></i>SP: <span class="text-mono">18WP</span> ·
+                    <i class="bi bi-bag ms-2 me-1"></i>Bao: <span class="text-mono">BB1200</span>
+                  </div>
+                </div>
+                <span class="chip chip-green" style="font-size:9px"><i class="bi bi-play-fill"></i> Đang chạy</span>
+              </div>
+              <div class="dotted my-2"></div>
+              <div style="font-size:10px;color:var(--ink-500)">
+                <i class="bi bi-clipboard-check me-1"></i>Chỉ tiêu: <span class="text-mono">Yield ≥ 95%</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn-soft w-100" style="font-size:11px"><i class="bi bi-eye"></i> Xem lệnh gốc</button>
+            </div>
           </div>
         </div>
 
@@ -3174,68 +3361,341 @@ hr{border:none;border-top:1px solid var(--ink-200);margin:14px 0}
       </div>
     </section>
 
+    <!-- ───────────────────── NHẬT KÝ MẪU VỤ GIÁM ĐỊNH ───────────────────── -->
+    <section class="view" id="view-sample-log">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Nhật ký mẫu vụ giám định <span class="chip chip-dim text-mono">UC-32 mở rộng</span></h1>
+          <div class="page-sub">Số hóa file Excel <code class="text-mono">NHẬT KÝ MẪU VỤ GIÁM ĐỊNH 2025_2026.xlsx</code> · Trace mẫu gửi → kết quả ĐẠT/KO ĐẠT · Tổng hợp theo khách</div>
+        </div>
+        <div class="page-actions">
+          <select id="sampleLogMonthFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả tháng —</option>
+          </select>
+          <select id="sampleLogCustomerFilter" onchange="renderSampleLogList()" style="height:34px;padding:0 10px;border:1px solid var(--ink-200);border-radius:6px;font-size:12px">
+            <option value="">— Tất cả khách —</option>
+          </select>
+          <button class="btn-soft" onclick="exportSampleLogCsv()"><i class="bi bi-download"></i> Xuất CSV</button>
+          <button class="btn-green" onclick="openModal('SampleLog')"><i class="bi bi-plus-circle"></i> Thêm dòng nhật ký</button>
+        </div>
+      </div>
+
+      <!-- KPI summary -->
+      <div class="kpi-grid mb-3">
+        <div class="kpi"><div class="kpi-label">Tổng dòng nhật ký</div><div class="kpi-val" id="kpiSampleTotal">0</div><div class="kpi-delta" id="kpiSampleSheets">— sheet</div></div>
+        <div class="kpi"><div class="kpi-label">Đạt</div><div class="kpi-val" id="kpiSamplePass" style="color:var(--green)">0</div><div class="kpi-delta up" id="kpiSamplePassPct">0%</div></div>
+        <div class="kpi amber"><div class="kpi-label">Không đạt</div><div class="kpi-val" id="kpiSampleFail" style="color:var(--red)">0</div><div class="kpi-delta down" id="kpiSampleFailPct">0%</div></div>
+        <div class="kpi navy"><div class="kpi-label">Khách hàng riêng biệt</div><div class="kpi-val" id="kpiSampleCustomers">0</div><div class="kpi-delta">Top: <span id="kpiSampleTopCustomer">—</span></div></div>
+      </div>
+
+      <!-- Grid 13 cột -->
+      <div class="card-d">
+        <h5 class="card-d-title"><span class="ic"><i class="bi bi-table"></i></span> Nhật ký chi tiết <span class="chip chip-blue ms-auto" style="font-size:10px"><i class="bi bi-database"></i> Lưu local</span></h5>
+        <div class="card-d-sub">Đầy đủ 13 cột khớp file Excel gốc · Click cột để sort · ĐẠT (xanh) / KO ĐẠT (đỏ)</div>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table class="tbl" style="font-size:11.5px;min-width:1400px">
+            <thead>
+              <tr>
+                <th style="width:90px">Ngày</th>
+                <th style="width:140px">Khách hàng</th>
+                <th style="width:130px">Hợp đồng</th>
+                <th style="width:90px">Loại hàng</th>
+                <th style="width:90px">Số Lot</th>
+                <th style="width:70px">SL</th>
+                <th style="width:60px">Vị trí</th>
+                <th style="width:70px">Lot CB</th>
+                <th style="width:80px">Kết quả</th>
+                <th style="width:90px">Gởi mẫu</th>
+                <th style="width:50px">UCC</th>
+                <th style="width:80px">Sheet</th>
+                <th style="width:60px"></th>
+              </tr>
+            </thead>
+            <tbody id="sampleLogBody">
+              <tr><td colspan="13" class="muted" style="text-align:center;padding:20px">Chưa có dữ liệu — bấm "Thêm dòng nhật ký" hoặc reload để seed demo từ file Excel</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
-<!-- SIMEXCO FOOTER -->
-<footer class="footer-simexco">
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <img src="SMC/logos/simexco-logo.png" alt="Simexco" />
-      <div class="footer-tagline">Sustainable Coffee Supply Chain</div>
-      <p style="margin-top: 16px; font-size: 13px; line-height: 1.6; max-width: 300px;">
-        Giải pháp lõi MES tích hợp IoT, GIS và AI dành riêng cho chuỗi cung ứng nông sản <br> bền vững.
-      </p>
-    </div>
-    
-    <div>
-      <h4>Hệ sinh thái</h4>
-      <ul>
-        <li><i class="bi bi-box"></i> CPNX-MES (Nhà máy)</li>
-        <li><i class="bi bi-tree"></i> CPNX-FMS (Vùng trồng)</li>
-        <li><i class="bi bi-globe-americas"></i> GeoTrace (Truy xuất)</li>
-        <li><i class="bi bi-cloud-check"></i> Carbon Sync (Net Zero)</li>
-      </ul>
-    </div>
-    
-    <div>
-      <h4>Văn phòng & Liên hệ</h4>
-      <ul>
-        <li><i class="bi bi-geo-alt"></i> 23 Ngô Quyền, TP. Buôn Ma Thuột, Đắk Lắk</li>
-        <li><i class="bi bi-telephone"></i> +84 262 3950787</li>
-        <li><i class="bi bi-envelope"></i> info@simexcodl.com.vn</li>
-      </ul>
-    </div>
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: TẠO LỆNH SẢN XUẤT (Production Order) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalPOOverlay"></div>
+<div class="modal-box wide" id="modalPO">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo Lệnh Sản Xuất — Format Zalo</h3>
+    <button class="modal-close" onclick="closeModal('PO')"><i class="bi bi-x-lg"></i></button>
   </div>
-  
-  <div class="footer-partners">
-    <div class="footer-partners-label">Đối tác chiến lược & Khách hàng tiêu biểu</div>
-    <div class="footer-partners-logos" style="overflow:hidden">
-      <div class="footer-partners-track" style="display: flex; align-items: center; gap: 48px; padding: 16px 0;">
-        <!-- Partner logos - placeholder text -->
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Nestlé</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Lavazza</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Mondelēz</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">D.E Master Blenders</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Olam</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">McCormick</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Marubeni</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Euroma</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Fuchs</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Langdon</span>
-        <span style="color: var(--ink-400); font-size: 13px; font-weight: 600; white-space: nowrap;">Ottogi</span>
+  <div class="modal-body">
+    <div class="row g-3 form-d mb-4">
+      <div class="col-md-3">
+        <label>Mã lệnh SX</label>
+        <input value="PO-20260514-002" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-md-3">
+        <label>Ngày kế hoạch <span style="color:var(--red)">*</span></label>
+        <input type="date" value="2026-05-14">
+      </div>
+      <div class="col-md-3">
+        <label>Ca sản xuất</label>
+        <select><option>Ca sáng (06:00-14:00)</option><option>Ca chiều (14:00-22:00)</option><option>Ca đêm (22:00-06:00)</option></select>
+      </div>
+      <div class="col-md-3">
+        <label>Trạng thái</label>
+        <select><option>Bản nháp</option><option selected>Phát hành</option></select>
+      </div>
+    </div>
+
+    <!-- NM1 Items -->
+    <div style="background:var(--brand-50);border-radius:10px;padding:16px;margin-bottom:16px;border-left:4px solid var(--brand-500)">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:var(--brand-600)"><i class="bi bi-1-circle-fill me-1"></i> NM1 — Dây chuyền 1</h6>
+        <button class="btn-soft" style="font-size:11px;padding:4px 10px"><i class="bi bi-plus"></i> Thêm dòng</button>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input placeholder="NL đầu vào" value="18XO" class="text-mono"></div>
+        <div class="col-md-2"><input placeholder="Quy trình" value="NẠP WP"></div>
+        <div class="col-md-2"><input placeholder="SP đầu ra" value="18WP" class="text-mono"></div>
+        <div class="col-md-2"><input placeholder="Loại bao" value="BB1200"></div>
+        <div class="col-md-2"><input placeholder="Khách hàng" value=""></div>
+        <div class="col-md-2"><input placeholder="KL (tấn)" value="" class="text-mono"></div>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input value="16XO" class="text-mono"></div>
+        <div class="col-md-2"><input value="BẮN MÀU 2 LẦN"></div>
+        <div class="col-md-2"><input value="16CL" class="text-mono"></div>
+        <div class="col-md-2"><input value="BBB1.0"></div>
+        <div class="col-md-2"><input value="UCC"></div>
+        <div class="col-md-2"><input value="" class="text-mono"></div>
+      </div>
+      <div class="row g-2" style="font-size:11px">
+        <div class="col-md-2"><input value="18XO" class="text-mono"></div>
+        <div class="col-md-2"><input value="BẮN MÀU 2 LẦN"></div>
+        <div class="col-md-2"><input value="18CL" class="text-mono"></div>
+        <div class="col-md-2"><input value="BBA1.3"></div>
+        <div class="col-md-2"><input value="ALJAWHARA"></div>
+        <div class="col-md-2"><input value="260" class="text-mono"></div>
+      </div>
+      <div class="mt-2" style="font-size:10px;color:var(--ink-500)"><i class="bi bi-info-circle"></i> Chỉ tiêu: NU&lt;2%, Lỗi&lt;6.5%, Tiêu chuẩn cơ lý</div>
+    </div>
+
+    <!-- NM2 Items -->
+    <div style="background:linear-gradient(135deg,#0e3a6b 0%,#082855 100%);border-radius:10px;padding:16px;margin-bottom:16px;color:#fff">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="text-uppercase m-0" style="font-size:11px;letter-spacing:1.5px;color:rgba(255,255,255,.7)"><i class="bi bi-2-circle-fill me-1"></i> NM2 — Dây chuyền 2</h6>
+        <button class="btn-soft" style="font-size:11px;padding:4px 10px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"><i class="bi bi-plus"></i> Thêm dòng</button>
+      </div>
+      <div class="row g-2 mb-2" style="font-size:11px">
+        <div class="col-md-2"><input placeholder="NL đầu vào" value="13XO+16XO+BIST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Quy trình" value="BẮN MÀU HẠT ĐEN" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="SP đầu ra" value="R2NE" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Loại bao" value="BBB1.0" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="Khách hàng" value="NESTRADE" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input placeholder="KL (tấn)" value="" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+      </div>
+      <div class="row g-2" style="font-size:11px">
+        <div class="col-md-2"><input value="R4ST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="R4ST" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="BBB1.0" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="NHẬT QUANG" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+        <div class="col-md-2"><input value="60" class="text-mono" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff"></div>
+      </div>
+      <div class="mt-2" style="font-size:10px;color:rgba(255,255,255,.6)"><i class="bi bi-info-circle"></i> Tiêu chuẩn Nestle · TC=7, ĐV=35-80/13-90/11, 610g/l</div>
+    </div>
+
+    <!-- Blend Formula (hiện khi có dấu +) -->
+    <div class="alert-d amber mb-3" style="font-size:12px">
+      <i class="bi bi-shuffle"></i>
+      <div>
+        <b>Công thức trộn cho 13XO+16XO+BIST:</b>
+        <div class="row g-2 mt-2" style="font-size:11px">
+          <div class="col-md-3"><span class="text-mono">13XO</span>: <input value="40" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="text-mono">16XO</span>: <input value="35" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="text-mono">BIST</span>: <input value="25" class="text-mono" style="width:50px;display:inline"> %</div>
+          <div class="col-md-3"><span class="chip chip-green">Tổng: 100%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 form-d">
+      <div class="col-12">
+        <label>Ghi chú</label>
+        <textarea rows="2" placeholder="Ghi chú cho lệnh sản xuất..."></textarea>
       </div>
     </div>
   </div>
-  
-  <div class="footer-bottom">
-    <div>&copy; 2026 Simexco Daklak ltd. All Rights Reserved.</div>
-    <div style="display: flex; gap: 16px;">
-      <a href="#" style="color: inherit;">Điều khoản</a>
-      <a href="#" style="color: inherit;">Bảo mật</a>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('PO')">Hủy</button>
+    <button class="btn-soft" onclick="savePO(true)"><i class="bi bi-save"></i> Lưu nháp</button>
+    <button class="btn-green" onclick="savePO(false)"><i class="bi bi-send"></i> Phát hành lệnh</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: YÊU CẦU LẤY MẪU (Sample Request) -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalSampleOverlay"></div>
+<div class="modal-box" id="modalSample">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-droplet"></i> Yêu cầu lấy mẫu gửi khách</h3>
+    <button class="modal-close" onclick="closeModal('Sample')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 form-d">
+      <div class="col-md-4">
+        <label>Mã yêu cầu</label>
+        <input value="SAM-20260514-003" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-md-4">
+        <label>Ngày yêu cầu</label>
+        <input type="date" value="2026-05-14">
+      </div>
+      <div class="col-md-4">
+        <label>Trạng thái</label>
+        <select>
+          <option value="PENDING" selected>Chờ lấy mẫu</option>
+          <option value="SAMPLING">Đang lấy mẫu</option>
+          <option value="SENT">Đã gửi khách</option>
+          <option value="APPROVED">Khách duyệt</option>
+          <option value="REJECTED">Khách từ chối</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label>Sản phẩm <span style="color:var(--red)">*</span></label>
+        <select>
+          <option value="">-- Chọn sản phẩm --</option>
+          <option value="16CL">16CL - Clean S16</option>
+          <option value="18CL">18CL - Clean S18</option>
+          <option value="R2NE" selected>R2NE - Robusta Grade 2 Nestle</option>
+          <option value="16ST">16ST - Standard S16</option>
+          <option value="R3ST">R3ST - Robusta Grade 3 Standard</option>
+          <option value="R4ST">R4ST - Robusta Grade 4 Standard</option>
+          <option value="18WP">18WP - Wet Polished S18</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label>Khách hàng <span style="color:var(--red)">*</span></label>
+        <input placeholder="Tên khách hàng" value="NESTRADE">
+      </div>
+      <div class="col-md-4">
+        <label>Số lot cần lấy mẫu <span style="color:var(--red)">*</span></label>
+        <input type="number" value="10" class="text-mono">
+      </div>
+      <div class="col-md-4">
+        <label>Khối lượng mẫu/lot (kg)</label>
+        <input type="number" value="2" class="text-mono">
+      </div>
+      <div class="col-md-4">
+        <label>Tổng mẫu gửi (kg)</label>
+        <input value="20" class="text-mono" readonly style="background:var(--ink-50)">
+      </div>
+      <div class="col-12">
+        <label>Chọn Lot để lấy mẫu</label>
+        <div style="background:var(--ink-50);padding:12px;border-radius:8px;max-height:150px;overflow-y:auto">
+          <div class="d-flex flex-wrap gap-2">
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-001</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-002</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-003</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-004</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-005</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-006</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-007</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-008</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-009</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1" checked> LOT-R2NE-010</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1"> LOT-R2NE-011</label>
+            <label class="chip chip-dim" style="cursor:pointer"><input type="checkbox" class="me-1"> LOT-R2NE-012</label>
+          </div>
+        </div>
+        <div class="muted mt-1" style="font-size:10px">Đã chọn: 10/12 lot khả dụng</div>
+      </div>
+      <div class="col-md-6">
+        <label>Người liên hệ</label>
+        <input placeholder="Tên người nhận mẫu">
+      </div>
+      <div class="col-md-6">
+        <label>Email</label>
+        <input type="email" placeholder="email@customer.com">
+      </div>
+      <div class="col-12">
+        <label>Ghi chú</label>
+        <textarea rows="2" placeholder="Yêu cầu đặc biệt, tiêu chuẩn chất lượng...">Tiêu chuẩn Nestle. Gửi kèm COA.</textarea>
+      </div>
+    </div>
+
+    <!-- Timeline trạng thái -->
+    <div class="mt-4">
+      <h6 class="text-uppercase muted mb-2" style="font-size:10px;letter-spacing:1.5px"><i class="bi bi-clock-history me-1"></i> Lịch sử trạng thái</h6>
+      <div style="font-size:11px;border-left:2px solid var(--ink-200);padding-left:16px;margin-left:8px">
+        <div class="mb-2"><span class="chip chip-green" style="font-size:9px">PENDING</span> <span class="muted">14/05 09:30</span> — Tạo yêu cầu bởi Nguyễn Văn A</div>
+      </div>
     </div>
   </div>
-</footer>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('Sample')">Hủy</button>
+    <button class="btn-green" onclick="saveSampleRequest()"><i class="bi bi-check"></i> Lưu yêu cầu</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODAL: THÊM DÒNG NHẬT KÝ MẪU VỤ GIÁM ĐỊNH -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalSampleLogOverlay"></div>
+<div class="modal-box wide" id="modalSampleLog">
+  <div class="modal-header">
+    <h3 class="modal-title"><i class="bi bi-journal-plus"></i> Thêm dòng nhật ký mẫu vụ giám định</h3>
+    <button class="modal-close" onclick="closeModal('SampleLog')"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 form-d">
+      <div class="col-md-3"><label>Ngày <span style="color:var(--red)">*</span></label><input id="slNgay" type="date" value=""></div>
+      <div class="col-md-3"><label>Khách hàng <span style="color:var(--red)">*</span></label><input id="slKhachHang" placeholder="NESTLE/JAPAN, OLAM, MARUBENI..." list="customerList"></div>
+      <datalist id="customerList">
+        <option value="NESTLE/JAPAN"><option value="NESTLE/CHINA"><option value="NESTLE/PORTUGAL"><option value="NESTLE/SPAIN"><option value="NESTLE/PHILIPPINES">
+        <option value="MARUBENI"><option value="JDE"><option value="OLAM"><option value="ETG"><option value="ETG/JDE"><option value="ITOCHU"><option value="ICONA"><option value="SUPER FI"><option value="TOUTON"><option value="MARU/UCC">
+      </datalist>
+      <div class="col-md-3"><label>Hợp đồng</label><input id="slHopDong" placeholder="VD: 2000053076 hoặc KDX/C2526/853-2" class="text-mono"></div>
+      <div class="col-md-3"><label>Loại hàng</label><input id="slLoaiHang" placeholder="R213NE, R116CL..." class="text-mono"></div>
+
+      <div class="col-md-3"><label>Số Lot</label><input id="slSoLot" placeholder="SBD0471, L1..." class="text-mono"></div>
+      <div class="col-md-3"><label>Số lượng</label><input id="slSoLuong" placeholder="20T, 21.6T" class="text-mono"></div>
+      <div class="col-md-3"><label>Vị trí kho</label><input id="slViTri" placeholder="BA1, BB2, BC1..." class="text-mono"></div>
+      <div class="col-md-3"><label>Lot CB (chế biến)</label><input id="slLotCb" placeholder="Số" type="number" class="text-mono"></div>
+
+      <div class="col-md-3"><label>Kết quả</label>
+        <select id="slKetQua">
+          <option value="">— Chưa có —</option>
+          <option value="DAT">Đạt</option>
+          <option value="KO_DAT">Không đạt</option>
+          <option value="CHO">Chờ kết quả</option>
+        </select>
+      </div>
+      <div class="col-md-3"><label>Gởi mẫu cho</label><input id="slGoiMau" placeholder="NESTLE, OMIC, JDE..." list="dispatchList"></div>
+      <datalist id="dispatchList">
+        <option value="NESTLE"><option value="MARUBENI"><option value="JDE"><option value="OMIC"><option value="OLAM"><option value="ETG"><option value="ICONA"><option value="ITOCHU"><option value="TOUTON"><option value="MARU/UCC">
+      </datalist>
+      <div class="col-md-3"><label>UCC</label>
+        <select id="slUcc">
+          <option value="0">Không</option>
+          <option value="1">Có</option>
+        </select>
+      </div>
+      <div class="col-md-3"><label>Sheet / Tháng</label><input id="slSheet" placeholder="T5.2026" class="text-mono"></div>
+
+      <div class="col-12"><label>Ghi chú</label><textarea id="slGhiChu" rows="2" placeholder="Ghi chú..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-soft" onclick="closeModal('SampleLog')">Hủy</button>
+    <button class="btn-green" onclick="saveSampleLog()"><i class="bi bi-check"></i> Lưu dòng nhật ký</button>
+  </div>
+</div>
 
 <script>
 // === SIDEBAR TOGGLE (mobile) ===
@@ -3336,6 +3796,579 @@ window.addEventListener('load',()=>{
     });
   }
 });
+
+// === MODAL FUNCTIONS ===
+function openModal(name) {
+  const modal = document.getElementById('modal' + name);
+  const overlay = document.getElementById('modal' + name + 'Overlay');
+  if (modal && overlay) {
+    overlay.classList.add('show');
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(name) {
+  const modal = document.getElementById('modal' + name);
+  const overlay = document.getElementById('modal' + name + 'Overlay');
+  if (modal && overlay) {
+    overlay.classList.remove('show');
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', () => {
+    const name = overlay.id.replace('modal', '').replace('Overlay', '');
+    closeModal(name);
+  });
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-box.show').forEach(modal => {
+      const name = modal.id.replace('modal', '');
+      closeModal(name);
+    });
+  }
+});
+
+// =================================================================
+// === LOCAL STORAGE PERSISTENCE (Sprint 3 demo) ===================
+// =================================================================
+const MesStorage = {
+  KEYS: {
+    PO: 'mes_production_orders',
+    SAMPLE: 'mes_sample_requests',
+    TRUCK: 'mes_truck_receipts',
+    SAMPLE_LOG: 'mes_sample_inspection_logs'
+  },
+  list(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+    catch (e) { return []; }
+  },
+  save(key, item) {
+    const arr = this.list(key);
+    item.id = item.id || Date.now();
+    item.created_at = item.created_at || new Date().toISOString();
+    arr.unshift(item);
+    localStorage.setItem(key, JSON.stringify(arr));
+    return item;
+  },
+  clearAll() {
+    Object.values(this.KEYS).forEach(k => localStorage.removeItem(k));
+  }
+};
+
+function showToast(msg, type) {
+  type = type || 'success';
+  const colors = { success: '#138a4a', error: '#c0392b', info: '#1454a3' };
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;background:${colors[type]};color:#fff;padding:12px 18px;border-radius:6px;font-size:13px;z-index:10000;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:380px`;
+  t.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>' + msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// === Production Orders ===
+function savePO(asDraft) {
+  const modal = document.getElementById('modalPO');
+  if (!modal) return;
+  const inputs = modal.querySelectorAll('input, select, textarea');
+  const code = inputs[0]?.value || ('PO-' + Date.now());
+  const orderDate = inputs[1]?.value || '';
+  const shift = inputs[2]?.value || '';
+  const statusSel = inputs[3]?.value || '';
+  // Collect NM1 + NM2 rows: each row has 6 cells (NL, Quy trình, SP đầu ra, Loại bao, Khách, KL)
+  const lineBlocks = modal.querySelectorAll('.modal-body > div[style*="border-radius:10px"]');
+  const items = [];
+  lineBlocks.forEach((block, blockIdx) => {
+    const lineCode = blockIdx === 0 ? 'NM1' : 'NM2';
+    const rows = block.querySelectorAll('.row.g-2');
+    rows.forEach((row, rowIdx) => {
+      const cells = row.querySelectorAll('input');
+      if (cells.length >= 6) {
+        const qty = cells[5].value.trim();
+        if (cells[0].value.trim() || qty) {
+          items.push({
+            line_code: lineCode,
+            sequence_no: rowIdx + 1,
+            input_lot_codes: cells[0].value.trim(),
+            target_stage_code: cells[1].value.trim(),
+            target_grade: cells[2].value.trim(),
+            bag_type: cells[3].value.trim(),
+            customer: cells[4].value.trim(),
+            target_qty_kg: parseFloat(qty || '0') * 1000
+          });
+        }
+      }
+    });
+  });
+  if (items.length === 0) {
+    showToast('Phải có ít nhất 1 dòng input/output', 'error');
+    return;
+  }
+  const notes = modal.querySelector('textarea')?.value || '';
+  const po = {
+    code,
+    order_date: orderDate,
+    shift,
+    status: asDraft ? 'DRAFT' : (statusSel.includes('nháp') ? 'DRAFT' : 'RELEASED'),
+    items,
+    notes,
+    target_qty_kg: items.reduce((s, it) => s + (it.target_qty_kg || 0), 0)
+  };
+  MesStorage.save(MesStorage.KEYS.PO, po);
+  closeModal('PO');
+  renderPOList();
+  showToast(asDraft ? 'Đã lưu nháp lệnh SX ' + code : 'Đã phát hành lệnh SX ' + code);
+}
+
+function renderPOList() {
+  const tbody = document.getElementById('poListBody');
+  if (!tbody) return;
+  const rows = MesStorage.list(MesStorage.KEYS.PO);
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:16px">Chưa có lệnh SX nào — bấm "Tạo kế hoạch mới"</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(po => {
+    const badge = po.status === 'RELEASED'
+      ? '<span class="chip chip-green" style="font-size:9px"><i class="bi bi-send"></i> Phát hành</span>'
+      : '<span class="chip chip-amber" style="font-size:9px"><i class="bi bi-pencil"></i> Nháp</span>';
+    const itemSummary = po.items.map(it => `${it.line_code}·${it.input_lot_codes}→${it.target_grade}`).join(' / ');
+    return `<tr>
+      <td class="mono">${po.code}</td>
+      <td>${po.order_date || '—'}</td>
+      <td style="font-size:10.5px">${itemSummary}</td>
+      <td class="mono">${(po.target_qty_kg / 1000).toFixed(1)}T</td>
+      <td>${badge}</td>
+      <td><button class="btn-soft" style="font-size:10px;padding:2px 8px" onclick="deletePO(${po.id})"><i class="bi bi-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deletePO(id) {
+  if (!confirm('Xóa lệnh SX này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.PO).filter(p => p.id !== id);
+  localStorage.setItem(MesStorage.KEYS.PO, JSON.stringify(arr));
+  renderPOList();
+  showToast('Đã xóa lệnh SX', 'info');
+}
+
+// === Sample Requests ===
+function saveSampleRequest() {
+  const modal = document.getElementById('modalSample');
+  if (!modal) return;
+  const inputs = modal.querySelectorAll('input:not([type="checkbox"]), select, textarea');
+  const code = inputs[0]?.value || ('SR-' + Date.now());
+  const requestDate = inputs[1]?.value || '';
+  const status = inputs[2]?.value || 'PENDING';
+  const productCode = inputs[3]?.value || '';
+  const customer = inputs[4]?.value.trim() || '';
+  const lotCount = inputs[5]?.value || '';
+  const qtyPerLot = inputs[6]?.value || '';
+  const totalQty = inputs[7]?.value || '';
+  const contactName = inputs[8]?.value || '';
+  const email = inputs[9]?.value || '';
+  const notes = modal.querySelector('textarea')?.value || '';
+  const linkedLots = Array.from(modal.querySelectorAll('input[type="checkbox"]:checked'))
+    .map(cb => cb.parentElement.textContent.trim());
+  if (!customer) {
+    showToast('Tên khách hàng bắt buộc', 'error');
+    return;
+  }
+  const sr = {
+    code,
+    request_date: requestDate,
+    status,
+    product_code: productCode,
+    customer_name: customer,
+    sample_count: parseInt(lotCount || '0', 10),
+    qty_per_lot_kg: parseFloat(qtyPerLot || '0'),
+    total_qty_kg: parseFloat(totalQty || '0'),
+    contact_name: contactName,
+    customer_email: email,
+    linked_lot_ids: linkedLots.join(','),
+    notes
+  };
+  MesStorage.save(MesStorage.KEYS.SAMPLE, sr);
+  closeModal('Sample');
+  renderSampleList();
+  showToast('Đã lưu yêu cầu mẫu ' + code);
+}
+
+function renderSampleList() {
+  const tbody = document.getElementById('sampleRequestList');
+  if (!tbody) return;
+  const rows = MesStorage.list(MesStorage.KEYS.SAMPLE);
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    return;
+  }
+  const statusLabel = {
+    PENDING: { txt: 'Chờ lấy', cls: 'chip-dim' },
+    SAMPLING: { txt: 'Đang lấy', cls: 'chip-amber' },
+    SENT: { txt: 'Đã gửi', cls: 'chip-blue' },
+    APPROVED: { txt: 'Duyệt', cls: 'chip-green' },
+    REJECTED: { txt: 'Từ chối', cls: 'chip-red' }
+  };
+  tbody.innerHTML = rows.map(sr => {
+    const s = statusLabel[sr.status] || statusLabel.PENDING;
+    return `<tr style="background:var(--brand-50)">
+      <td class="mono">${sr.product_code || '—'}</td>
+      <td>${sr.customer_name}</td>
+      <td class="mono">${sr.sample_count}</td>
+      <td><span class="chip ${s.cls}" style="font-size:9px">${s.txt}</span> <button class="btn-soft" style="font-size:9px;padding:1px 5px" onclick="deleteSample(${sr.id})"><i class="bi bi-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteSample(id) {
+  if (!confirm('Xóa yêu cầu mẫu này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.SAMPLE).filter(s => s.id !== id);
+  localStorage.setItem(MesStorage.KEYS.SAMPLE, JSON.stringify(arr));
+  renderSampleList();
+  showToast('Đã xóa yêu cầu mẫu', 'info');
+}
+
+// === Truck Receipts (Intake) — Phiếu cân xe Simexco format ===
+function saveTruckReceipt() {
+  const val = id => document.getElementById(id)?.value || '';
+  const code = val('trSoPhieu') || ('CAN-' + Date.now());
+  const customer = val('trKhachHang').trim();
+  if (!customer) {
+    showToast('Tên khách hàng bắt buộc', 'error');
+    switchIntakeStage(1);
+    return;
+  }
+  // Bag list
+  const bags = [];
+  document.querySelectorAll('#bagTableBody tr').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs[0]?.value.trim() || inputs[1]?.value.trim()) {
+      bags.push({
+        bag_type: inputs[0].value.trim(),
+        bag_count: parseFloat(inputs[1].value.replace(/,/g, '') || '0'),
+        bag_weight_g: parseFloat(inputs[2].value.replace(/,/g, '') || '0')
+      });
+    }
+  });
+  const tr = {
+    code,
+    plate_no: val('trSoXe'),
+    weigh_type: val('trKieuCan'),
+    warehouse: val('trTenKho'),
+    customer_name: customer,
+    product_name: val('trTenHang'),
+    gross_kg: parseFloat(val('trGross').replace(/\./g, '').replace(',', '.') || '0'),
+    tare_kg: parseFloat(val('trTare').replace(/\./g, '').replace(',', '.') || '0'),
+    net_kg: parseFloat(val('trNet').replace(/\./g, '').replace(',', '.') || '0'),
+    packaging_kg: parseFloat(val('trBaoBi') || '0'),
+    weigh_in: val('trGioVao'),
+    weigh_out: val('trGioRa'),
+    driver: val('trLaiXe'),
+    unit_price: val('trDonGia'),
+    actual_kg: parseFloat(val('trThucHang').replace(/\./g, '').replace(',', '.') || '0'),
+    harvest_event: val('trHarvest'),
+    material_type: val('trLoaiNL'),
+    notes: val('trGhiChu'),
+    bags,
+    status: 'COMPLETED'
+  };
+  MesStorage.save(MesStorage.KEYS.TRUCK, tr);
+  renderTruckList();
+  showToast('Đã lưu phiếu cân ' + code);
+}
+
+// === KCS Tab Switcher (Stage 2) ===
+function switchKcsTab(tab) {
+  document.querySelectorAll('.kcs-tab').forEach(btn => {
+    const active = btn.getAttribute('data-kcs-tab') === tab;
+    btn.classList.toggle('active', active);
+    btn.style.background = active ? 'var(--brand-500)' : 'transparent';
+    btn.style.color = active ? '#fff' : 'var(--ink-600)';
+  });
+  document.querySelectorAll('.kcs-tab-content').forEach(c => {
+    c.style.display = c.getAttribute('data-kcs-content') === tab ? '' : 'none';
+  });
+}
+
+// === Add bag row trong bảng bao bì Stage 1 ===
+function addBagRow() {
+  const tbody = document.getElementById('bagTableBody');
+  if (!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="text-mono" style="border:none;background:transparent;width:100%" placeholder="Loại bao"></td><td><input class="text-mono" style="border:none;background:transparent;width:100%" placeholder="0"></td><td><input class="text-mono" style="border:none;background:transparent;width:100%" placeholder="0.00"></td><td><button class="btn-soft" style="font-size:9px;padding:2px 5px" onclick="this.closest(\'tr\').remove()"><i class="bi bi-x"></i></button></td>';
+  tbody.appendChild(tr);
+}
+
+function renderTruckList() {
+  const btn = document.getElementById('intakeListBtn');
+  if (!btn) return;
+  const rows = MesStorage.list(MesStorage.KEYS.TRUCK);
+  btn.innerHTML = `<i class="bi bi-list"></i>Danh sách phiếu hôm nay (${rows.length})`;
+  const list = document.getElementById('intakeReceiptList');
+  if (!list) return;
+  if (rows.length === 0) {
+    list.innerHTML = '<div class="muted" style="font-size:11px;padding:8px">Chưa có phiếu nào</div>';
+    return;
+  }
+  list.innerHTML = rows.map(tr => `
+    <div style="background:var(--brand-50);border-left:3px solid var(--brand-500);padding:8px 10px;border-radius:4px;margin-bottom:6px;font-size:11px">
+      <div class="d-flex justify-content-between">
+        <span class="text-mono" style="font-weight:700;color:var(--brand-600)">${tr.code}</span>
+        <button class="btn-soft" style="font-size:9px;padding:1px 5px" onclick="deleteTruck(${tr.id})"><i class="bi bi-trash"></i></button>
+      </div>
+      <div class="muted" style="font-size:10px">${tr.supplier || '—'} · NET ${tr.net_kg}kg · ${tr.driver || 'N/A'}</div>
+    </div>`).join('');
+}
+
+function deleteTruck(id) {
+  if (!confirm('Xóa phiếu cân này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.TRUCK).filter(t => t.id !== id);
+  localStorage.setItem(MesStorage.KEYS.TRUCK, JSON.stringify(arr));
+  renderTruckList();
+  showToast('Đã xóa phiếu cân', 'info');
+}
+
+function newTruckReceipt() {
+  switchIntakeStage(1);
+  const view = document.getElementById('view-intake');
+  const codeInput = view?.querySelector('[data-stage-content="1"] input');
+  if (codeInput) {
+    const now = new Date();
+    const ymd = now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    codeInput.value = 'CAN-' + ymd + '-' + String(MesStorage.list(MesStorage.KEYS.TRUCK).length + 1).padStart(3, '0');
+    codeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  showToast('Mã phiếu mới đã sinh — nhập dữ liệu rồi bấm "Hoàn tất tiếp nhận"', 'info');
+}
+
+// =================================================================
+// === SAMPLE INSPECTION LOG (Nhật ký mẫu vụ giám định) ===========
+// =================================================================
+// Excel serial → JS Date helper (1900 epoch w/ leap bug)
+function excelDateToISO(serial) {
+  if (!serial) return '';
+  const date = new Date(Math.round((serial - 25569) * 86400 * 1000));
+  return date.toISOString().slice(0, 10);
+}
+
+// Seed 35 rows từ file Excel nguồn — chỉ chạy 1 lần khi storage trống
+const SAMPLE_LOG_SEED = [{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0001","so_luong":"21.6T","vi_tri":"BA1","lot_cb":1,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0002","so_luong":"21.6T","vi_tri":"BA1","lot_cb":2,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0003","so_luong":"21.6T","vi_tri":"BA1","lot_cb":3,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45933,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000048034","loai_hang":"R116CL","so_lot":"SBD0004","so_luong":"21.6T","vi_tri":"BA1","lot_cb":4,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T10.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L1","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L2","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L3","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45967,"khach_hang":"OLAM","hop_dong":"P079010-1","loai_hang":"R116CL","so_lot":"L4","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"OLAM","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45979,"khach_hang":"ICONA","hop_dong":"30937","loai_hang":"R116CL","so_lot":"L2","so_luong":"19,2T","vi_tri":"BA1","lot_cb":null,"dat":null,"ko_dat":1,"goi_mau":"ICONA","ucc":null,"sheet":"T11.2025"},{"ngay_excel":45992,"khach_hang":"MARU/UCC","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M31","so_luong":"18T","vi_tri":"BA1","lot_cb":305,"dat":null,"ko_dat":null,"goi_mau":"OMIC","ucc":1,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M32","so_luong":"18T","vi_tri":"BA1","lot_cb":304,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M33","so_luong":"18T","vi_tri":"BA1","lot_cb":309,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M34","so_luong":"18T","vi_tri":"BA1","lot_cb":306,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":45992,"khach_hang":"MARUBENI","hop_dong":"VE8191","loai_hang":"R116CL","so_lot":"M36","so_luong":"18T","vi_tri":"BB2","lot_cb":308,"dat":null,"ko_dat":1,"goi_mau":"OMIC","ucc":null,"sheet":"T12.2025"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L1","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L2","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"ETG","hop_dong":"25-1000619-1","loai_hang":"R118CL","so_lot":"L3","so_luong":"20T","vi_tri":"BB1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"ETG","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46027,"khach_hang":"SUPER FI","hop_dong":"KDX/C2526/372","loai_hang":"R213ST","so_lot":"L1","so_luong":"20T","vi_tri":"BC1","lot_cb":null,"dat":1,"ko_dat":null,"goi_mau":"JDE","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46028,"khach_hang":"NE/SPAIN","hop_dong":"2000051298","loai_hang":"R116CL","so_lot":"SBD0156","so_luong":"21.6T","vi_tri":"BB1","lot_cb":377,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T1.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0186","so_luong":"21,6T","vi_tri":"BA1","lot_cb":440,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0187","so_luong":"21,6T","vi_tri":"BA1","lot_cb":441,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46055,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000051300","loai_hang":"R116CL","so_lot":"SBD0188","so_luong":"21,6T","vi_tri":"BA1","lot_cb":442,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46056,"khach_hang":"MARUBENI","hop_dong":"VE8141","loai_hang":"R116CL","so_lot":"M78","so_luong":"18T","vi_tri":"BB1","lot_cb":429,"dat":1,"ko_dat":null,"goi_mau":"OMIC","ucc":null,"sheet":"T2.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0242","so_luong":"21.6T","vi_tri":"BB1","lot_cb":474,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0243","so_luong":"21.6T","vi_tri":"BB1","lot_cb":475,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0244","so_luong":"21.6T","vi_tri":"BB1","lot_cb":476,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PHILIPPINES","hop_dong":"2000051885","loai_hang":"R213NE","so_lot":"SBD0245","so_luong":"21.6T","vi_tri":"BB1","lot_cb":477,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46083,"khach_hang":"NESTLE/PORTUGAL","hop_dong":"2000054134","loai_hang":"R118CL","so_lot":"SBD0241","so_luong":"21.6T","vi_tri":"BB1","lot_cb":479,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T3.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0471","so_luong":"20T","vi_tri":"BA2","lot_cb":588,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0472","so_luong":"20T","vi_tri":"BA2","lot_cb":589,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0473","so_luong":"20T","vi_tri":"BA2","lot_cb":595,"dat":1,"ko_dat":null,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"},{"ngay_excel":46114,"khach_hang":"NESTLE/JAPAN","hop_dong":"2000053076","loai_hang":"R213NE","so_lot":"SBD0474","so_luong":"20T","vi_tri":"BB2","lot_cb":590,"dat":null,"ko_dat":1,"goi_mau":"NESTLE","ucc":null,"sheet":"T4.2026"}];
+
+function seedSampleLogIfEmpty() {
+  if (MesStorage.list(MesStorage.KEYS.SAMPLE_LOG).length > 0) return;
+  const seeded = SAMPLE_LOG_SEED.map((r, idx) => ({
+    id: Date.now() + idx,
+    inspection_date: excelDateToISO(r.ngay_excel),
+    customer_name: r.khach_hang,
+    contract_no: String(r.hop_dong || ''),
+    product_code: r.loai_hang || '',
+    lot_no: r.so_lot || '',
+    quantity_label: r.so_luong || '',
+    warehouse_position: r.vi_tri || '',
+    processing_lot_no: r.lot_cb || null,
+    result: r.dat === 1 ? 'DAT' : (r.ko_dat === 1 ? 'KO_DAT' : 'CHO'),
+    dispatched_to: r.goi_mau || '',
+    is_ucc: r.ucc === 1,
+    sheet: r.sheet || '',
+    notes: '',
+    created_at: new Date().toISOString()
+  }));
+  localStorage.setItem(MesStorage.KEYS.SAMPLE_LOG, JSON.stringify(seeded));
+}
+
+function saveSampleLog() {
+  const val = id => document.getElementById(id)?.value || '';
+  const customer = val('slKhachHang').trim();
+  const date = val('slNgay');
+  if (!customer || !date) {
+    showToast('Ngày và Khách hàng bắt buộc', 'error');
+    return;
+  }
+  const lotCb = val('slLotCb');
+  const row = {
+    inspection_date: date,
+    customer_name: customer,
+    contract_no: val('slHopDong'),
+    product_code: val('slLoaiHang'),
+    lot_no: val('slSoLot'),
+    quantity_label: val('slSoLuong'),
+    warehouse_position: val('slViTri'),
+    processing_lot_no: lotCb ? parseInt(lotCb, 10) : null,
+    result: val('slKetQua'),
+    dispatched_to: val('slGoiMau'),
+    is_ucc: val('slUcc') === '1',
+    sheet: val('slSheet') || ('T' + (new Date(date).getMonth() + 1) + '.' + new Date(date).getFullYear()),
+    notes: val('slGhiChu')
+  };
+  MesStorage.save(MesStorage.KEYS.SAMPLE_LOG, row);
+  closeModal('SampleLog');
+  renderSampleLogList();
+  showToast('Đã thêm dòng nhật ký mẫu');
+}
+
+function renderSampleLogList() {
+  const tbody = document.getElementById('sampleLogBody');
+  if (!tbody) return;
+  let rows = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG);
+  // Filters
+  const monthFilter = document.getElementById('sampleLogMonthFilter')?.value || '';
+  const customerFilter = document.getElementById('sampleLogCustomerFilter')?.value || '';
+  let filtered = rows;
+  if (monthFilter) filtered = filtered.filter(r => r.sheet === monthFilter);
+  if (customerFilter) filtered = filtered.filter(r => r.customer_name === customerFilter);
+  // Sort by date desc
+  filtered.sort((a, b) => (b.inspection_date || '').localeCompare(a.inspection_date || ''));
+  // Render rows
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" class="muted" style="text-align:center;padding:20px">Không có dòng nào khớp lọc</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(r => {
+      let resultChip;
+      if (r.result === 'DAT') resultChip = '<span class="chip chip-green" style="font-size:9px"><i class="bi bi-check"></i> Đạt</span>';
+      else if (r.result === 'KO_DAT') resultChip = '<span class="chip chip-red" style="font-size:9px"><i class="bi bi-x"></i> Ko đạt</span>';
+      else resultChip = '<span class="chip chip-amber" style="font-size:9px"><i class="bi bi-hourglass"></i> Chờ</span>';
+      return `<tr>
+        <td class="mono">${r.inspection_date || '—'}</td>
+        <td>${r.customer_name}</td>
+        <td class="mono" style="font-size:10.5px">${r.contract_no || '—'}</td>
+        <td class="mono">${r.product_code || '—'}</td>
+        <td class="mono">${r.lot_no || '—'}</td>
+        <td class="mono">${r.quantity_label || '—'}</td>
+        <td class="mono">${r.warehouse_position || '—'}</td>
+        <td class="mono">${r.processing_lot_no || '—'}</td>
+        <td>${resultChip}</td>
+        <td>${r.dispatched_to || '—'}</td>
+        <td>${r.is_ucc ? '<i class="bi bi-check-circle-fill" style="color:var(--brand-500)"></i>' : ''}</td>
+        <td><span class="chip chip-dim" style="font-size:9px">${r.sheet || '—'}</span></td>
+        <td><button class="btn-soft" style="font-size:9px;padding:2px 5px" onclick="deleteSampleLog(${r.id})"><i class="bi bi-trash"></i></button></td>
+      </tr>`;
+    }).join('');
+  }
+  // Populate filter dropdowns + KPI
+  updateSampleLogFilters(rows);
+  updateSampleLogKpi(filtered, rows);
+}
+
+function updateSampleLogFilters(allRows) {
+  const monthSel = document.getElementById('sampleLogMonthFilter');
+  const custSel = document.getElementById('sampleLogCustomerFilter');
+  if (!monthSel || !custSel) return;
+  const currentMonth = monthSel.value;
+  const currentCust = custSel.value;
+  const sheets = [...new Set(allRows.map(r => r.sheet).filter(Boolean))].sort();
+  const custs = [...new Set(allRows.map(r => r.customer_name).filter(Boolean))].sort();
+  monthSel.innerHTML = '<option value="">— Tất cả tháng —</option>' + sheets.map(s => `<option value="${s}"${s === currentMonth ? ' selected' : ''}>${s}</option>`).join('');
+  custSel.innerHTML = '<option value="">— Tất cả khách —</option>' + custs.map(c => `<option value="${c}"${c === currentCust ? ' selected' : ''}>${c}</option>`).join('');
+}
+
+function updateSampleLogKpi(filtered, allRows) {
+  const total = filtered.length;
+  const pass = filtered.filter(r => r.result === 'DAT').length;
+  const fail = filtered.filter(r => r.result === 'KO_DAT').length;
+  const decided = pass + fail;
+  const sheets = [...new Set(allRows.map(r => r.sheet).filter(Boolean))];
+  const custs = [...new Set(filtered.map(r => r.customer_name).filter(Boolean))];
+  // Top customer
+  const counts = {};
+  filtered.forEach(r => { counts[r.customer_name] = (counts[r.customer_name] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('kpiSampleTotal', total);
+  set('kpiSampleSheets', sheets.length + ' sheet');
+  set('kpiSamplePass', pass);
+  set('kpiSamplePassPct', decided ? (Math.round(pass / decided * 1000) / 10) + '%' : '0%');
+  set('kpiSampleFail', fail);
+  set('kpiSampleFailPct', decided ? (Math.round(fail / decided * 1000) / 10) + '%' : '0%');
+  set('kpiSampleCustomers', custs.length);
+  set('kpiSampleTopCustomer', top ? (top[0] + ' (' + top[1] + ')') : '—');
+}
+
+function deleteSampleLog(id) {
+  if (!confirm('Xóa dòng nhật ký này?')) return;
+  const arr = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG).filter(r => r.id !== id);
+  localStorage.setItem(MesStorage.KEYS.SAMPLE_LOG, JSON.stringify(arr));
+  renderSampleLogList();
+  showToast('Đã xóa dòng nhật ký', 'info');
+}
+
+function exportSampleLogCsv() {
+  const rows = MesStorage.list(MesStorage.KEYS.SAMPLE_LOG);
+  if (rows.length === 0) {
+    showToast('Không có dữ liệu để xuất', 'error');
+    return;
+  }
+  const headers = ['Ngày', 'Khách hàng', 'Hợp đồng', 'Loại hàng', 'Số Lot', 'Số lượng', 'Vị trí', 'Lot CB', 'Đạt', 'Ko đạt', 'Gởi mẫu', 'UCC', 'Sheet', 'Ghi chú'];
+  const csv = [headers.join(',')].concat(rows.map(r => [
+    r.inspection_date,
+    '"' + (r.customer_name || '').replace(/"/g, '""') + '"',
+    '"' + (r.contract_no || '') + '"',
+    r.product_code,
+    r.lot_no,
+    r.quantity_label,
+    r.warehouse_position,
+    r.processing_lot_no || '',
+    r.result === 'DAT' ? '1' : '',
+    r.result === 'KO_DAT' ? '1' : '',
+    r.dispatched_to,
+    r.is_ucc ? '1' : '',
+    r.sheet,
+    '"' + (r.notes || '').replace(/"/g, '""') + '"'
+  ].join(','))).join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nhat-ky-mau-vu-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Đã xuất ' + rows.length + ' dòng ra CSV');
+}
+
+// === Reset demo data ===
+function resetDemoData() {
+  if (!confirm('Xóa TOÀN BỘ dữ liệu demo (PO, Sample Request, Phiếu cân, Nhật ký mẫu)?')) return;
+  MesStorage.clearAll();
+  renderPOList();
+  renderSampleList();
+  renderTruckList();
+  // Re-seed sample log demo
+  seedSampleLogIfEmpty();
+  renderSampleLogList();
+  showToast('Đã xóa dữ liệu demo · Nhật ký mẫu đã re-seed demo', 'info');
+}
+
+// === Auto-render trên page load ===
+document.addEventListener('DOMContentLoaded', () => {
+  seedSampleLogIfEmpty();
+  renderPOList();
+  renderSampleList();
+  renderTruckList();
+  renderSampleLogList();
+});
+
+// === INTAKE STEPPER — switch between 3 stages ===
+function switchIntakeStage(stage) {
+  document.querySelectorAll('.intake-stage').forEach(el => {
+    el.style.display = (el.getAttribute('data-stage-content') === String(stage)) ? '' : 'none';
+  });
+  const stepper = document.getElementById('intakeStepper');
+  if (!stepper) return;
+  stepper.querySelectorAll('.step-box').forEach(box => {
+    const n = parseInt(box.getAttribute('data-stage'), 10);
+    box.classList.remove('done', 'active');
+    if (n < stage) box.classList.add('done');
+    else if (n === stage) box.classList.add('active');
+  });
+}
 </script>
 
 <script>
